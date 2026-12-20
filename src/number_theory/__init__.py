@@ -4,10 +4,12 @@ from number_theory.arithmetic import (
     extended_gcd,
     gcd_euclidean,
     gcd_recursive,
+    lcm,
 )
 
 __all__ = [
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",
+    "lcm",
 ]

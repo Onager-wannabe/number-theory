@@ -33,6 +33,7 @@ def test_top_level_all():
         "extended_gcd",
         "gcd_euclidean",
         "gcd_recursive",
+        "lcm",
     }
 
 
@@ -43,4 +44,5 @@ def test_arithmetic_all():
         "extended_gcd",
         "gcd_euclidean",
         "gcd_recursive",
+        "lcm",
     }
