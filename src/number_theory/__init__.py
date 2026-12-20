@@ -5,6 +5,7 @@ from number_theory.arithmetic import (
     gcd_euclidean,
     gcd_recursive,
     lcm,
+    mod_inverse,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "gcd_euclidean",
     "gcd_recursive",
     "lcm",
+    "mod_inverse",
 ]

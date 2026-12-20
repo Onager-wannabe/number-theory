@@ -34,6 +34,7 @@ def test_top_level_all():
         "gcd_euclidean",
         "gcd_recursive",
         "lcm",
+        "mod_inverse",
     }
 
 
@@ -45,4 +46,5 @@ def test_arithmetic_all():
         "gcd_euclidean",
         "gcd_recursive",
         "lcm",
+        "mod_inverse",
     }
