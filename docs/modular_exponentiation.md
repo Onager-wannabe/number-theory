@@ -8,16 +8,13 @@ Modular exponentiation calculates
 a^e \bmod m
 \]
 
-without constructing the potentially enormous intermediate value
-\(a^e\).
+without constructing the potentially enormous intermediate value \(a^e\).
 
-It is an important operation in computational number theory and
-cryptography.
+It is an important operation in computational number theory and cryptography.
 
 ## Binary Exponentiation
 
-The implementation uses binary exponentiation, also known as repeated
-squaring.
+The implementation uses binary exponentiation, also known as repeated squaring.
 
 The key identities are
 
@@ -31,8 +28,8 @@ and
 a^{2k+1} = a(a^k)^2.
 \]
 
-By repeatedly squaring the base and halving the exponent, the number
-of iterations is logarithmic in the exponent.
+By repeatedly squaring the base and halving the exponent, the
+number of iterations is logarithmic in the exponent.
 
 All intermediate values are reduced modulo \(m\).
 
@@ -66,11 +63,12 @@ Boolean values are rejected even though `bool` is a subclass of `int`.
 
 ### Returns
 
-The result is an integer in the interval `0 <= r < m`.
+The result is an integer in the interval \(0 \leq r < m\).
 
 For modulus 1, the result is always 0.
 
-For exponent 0, the result is `1 % m`, including when the base is zero.
+For exponent 0, the result is `1 % m`, including when the base
+is zero. Consequently, `modular_pow(0, 0, 7)` returns 1.
 
 ### Exceptions
 
@@ -79,13 +77,30 @@ For exponent 0, the result is `1 % m`, including when the base is zero.
 
 ## Examples
 
-Import `modular_pow` from `number_theory` and call it with a base, exponent and modulus. For example, `modular_pow(2, 10, 1000)` returns `24`.
+```python
+from number_theory import modular_pow
+
+print(modular_pow(2, 10, 1000))  # 24
+print(modular_pow(3, 0, 11))     # 1
+print(modular_pow(0, 0, 7))      # 1
+print(modular_pow(-2, 5, 13))    # 7
+print(modular_pow(2, 10, 1))     # 0
+```
 
 ## Complexity Analysis
 
-The exponent is halved at every iteration. For an exponent e, the algorithm performs O(log e) modular multiplication operations and uses O(1) auxiliary variables.
+For a positive exponent \(e\), the algorithm performs
+\(O(\log e)\) modular multiplication operations because the
+exponent is halved at every iteration.
 
-These bounds count arithmetic operations. With arbitrary-precision integers, the bit complexity of multiplication and remainder operations also depends on the operand sizes.
+For exponent zero, the function returns after constant-time
+initialisation and validation.
+
+The algorithm uses \(O(1)\) auxiliary variables.
+
+These bounds count arithmetic operations. With arbitrary-precision
+integers, the bit complexity of multiplication and remainder
+operations also depends on the operand sizes.
 
 ## Testing
 
@@ -93,21 +108,39 @@ The test suite covers:
 
 - Positive and negative bases.
 - Zero and positive exponents.
+- The special case \(0^0 \bmod m\), as defined by the implementation.
 - Modulus 1.
 - Invalid argument types, including booleans.
 - Negative exponents and non-positive moduli.
 - Very large exponents.
 - Result normalisation.
-- Comparison with Python built-in modular `pow`.
+- Comparison with Python's built-in modular `pow`.
 - Algebraic identities.
 
 ## Benchmarking
 
-The implementation is benchmarked against Python built-in modular exponentiation, `pow(base, exponent, modulus)`.
+The implementation is benchmarked against Python's built-in
+modular exponentiation, `pow(base, exponent, modulus)`.
 
-Times are median execution times per call.
+The benchmark uses five repetitions and reports the median
+execution time per call.
 
-| Input | Our algorithm (µs) | Python pow (µs) | Relative slowdown |
+### Input values and repetitions
+
+| Input | Base | Exponent | Modulus | Calls per repetition |
+|---|---|---|---|---:|
+| Small | `17` | `43` | `101` | 10,000 |
+| Medium | `10**50 + 3` | `10**25 + 7` | `10**30 + 151` | 2,000 |
+| Large | `10**200 + 3` | `10**100 + 7` | `10**150 + 87` | 500 |
+| Very large | `10**1000 + 3` | `10**500 + 7` | `10**750 + 151` | 50 |
+
+The benchmark verifies that both implementations return identical results for every test case.
+
+### Results
+
+Execution time in microseconds per call:
+
+| Input | Our algorithm (µs) | Python `pow` (µs) | Relative slowdown |
 |---|---:|---:|---:|
 | Small | 0.8301 | 0.1675 | 4.95x |
 | Medium | 24.1844 | 16.2098 | 1.49x |
@@ -116,10 +149,18 @@ Times are median execution times per call.
 
 ### Observations
 
-- Python built-in `pow` is faster in all measured cases.
+- Python's built-in `pow` is faster in all measured cases.
 - The relative performance gap decreases as the operand sizes grow.
 - For very large inputs, our implementation is approximately 1.28 times slower.
-- The built-in function benefits from its low-level implementation in CPython, whereas our algorithm executes its exponentiation loop in Python.
+- The built-in function benefits from its low-level implementation
+  in CPython, whereas our algorithm executes its exponentiation
+  loop in Python.
 - Results depend on the Python version and hardware.
 
-The benchmark also verifies that both implementations return identical results for every test case.
+These measurements should not be treated as universal performance guarantees.
+
+The benchmark can be reproduced using:
+
+```bash
+python benchmarks/benchmark_modular_exponentiation.py
+```
