@@ -48,6 +48,7 @@ def test_top_level_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "prime_factorisation",
         "sieve_of_eratosthenes",
         "lcm",
         "mod_inverse",
@@ -63,6 +64,7 @@ def test_arithmetic_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "prime_factorisation",
         "sieve_of_eratosthenes",
         "lcm",
         "mod_inverse",
@@ -82,3 +84,17 @@ def test_sieve_of_eratosthenes_public_api():
     assert arithmetic_sieve(10) == expected
     assert "sieve_of_eratosthenes" in top_level_all
     assert "sieve_of_eratosthenes" in arithmetic_all
+
+
+def test_prime_factorisation_public_api() -> None:
+    from number_theory import __all__ as top_level_all
+    from number_theory import prime_factorisation
+    from number_theory.arithmetic import __all__ as arithmetic_all
+    from number_theory.arithmetic import prime_factorisation as arithmetic_factorisation
+
+    expected = {2: 3, 3: 2, 5: 1}
+
+    assert prime_factorisation(360) == expected
+    assert arithmetic_factorisation(360) == expected
+    assert "prime_factorisation" in top_level_all
+    assert "prime_factorisation" in arithmetic_all

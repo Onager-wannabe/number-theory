@@ -1,5 +1,6 @@
 """Elementary arithmetic algorithms."""
 
+from number_theory.arithmetic.factorisation import prime_factorisation
 from number_theory.arithmetic.gcd import (
     extended_gcd,
     gcd_euclidean,
@@ -16,6 +17,7 @@ __all__ = [
     "gcd_euclidean",
     "gcd_recursive",
     "is_prime",
+    "prime_factorisation",
     "sieve_of_eratosthenes",
     "lcm",
     "mod_inverse",

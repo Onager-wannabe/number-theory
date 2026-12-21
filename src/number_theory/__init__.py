@@ -8,6 +8,7 @@ from number_theory.arithmetic import (
     lcm,
     mod_inverse,
     modular_pow,
+    prime_factorisation,
     sieve_of_eratosthenes,
 )
 
@@ -16,6 +17,7 @@ __all__ = [
     "gcd_euclidean",
     "gcd_recursive",
     "is_prime",
+    "prime_factorisation",
     "sieve_of_eratosthenes",
     "lcm",
     "mod_inverse",

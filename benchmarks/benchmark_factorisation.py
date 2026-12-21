@@ -1,0 +1,53 @@
+"""Benchmark prime factorisation against SymPy."""
+
+from timeit import repeat
+
+from sympy import factorint
+
+from number_theory import prime_factorisation
+
+
+def benchmark(function, number: int, repetitions: int = 5) -> float:
+    """Return the best execution time in milliseconds."""
+    times = repeat(
+        lambda: function(number),
+        number=1,
+        repeat=repetitions,
+    )
+    return min(times) * 1000
+
+
+def main() -> None:
+    numbers = [
+        999_999_937,
+        1_000_003 * 1_000_033,
+        1_000_000_007,
+        999_999_1,
+        999_999_937 * 1_000_003,
+    ]
+
+    print(
+        f"{'Number':>22} | {'Our algorithm (ms)':>19} | "
+        f"{'SymPy (ms)':>12} | {'Speedup':>10}"
+    )
+    print("-" * 75)
+
+    for number in numbers:
+        our_result = prime_factorisation(number)
+        sympy_result = factorint(number)
+
+        assert our_result == sympy_result
+
+        our_time = benchmark(prime_factorisation, number)
+        sympy_time = benchmark(factorint, number)
+
+        speedup = sympy_time / our_time
+
+        print(
+            f"{number:>22,} | {our_time:>19.3f} | "
+            f"{sympy_time:>12.3f} | {speedup:>9.3f}x"
+        )
+
+
+if __name__ == "__main__":
+    main()
