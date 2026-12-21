@@ -11,6 +11,7 @@ from number_theory.arithmetic.gcd import (
 )
 from number_theory.arithmetic.jacobi import jacobi_symbol
 from number_theory.arithmetic.lcm import lcm
+from number_theory.arithmetic.legendre import legendre_symbol
 from number_theory.arithmetic.mobius import mobius
 from number_theory.arithmetic.modular import mod_inverse
 from number_theory.arithmetic.modular_exponentiation import modular_pow
@@ -26,6 +27,7 @@ __all__ = [
     "gcd_recursive",
     "is_prime",
     "jacobi_symbol",
+    "legendre_symbol",
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "sigma",
