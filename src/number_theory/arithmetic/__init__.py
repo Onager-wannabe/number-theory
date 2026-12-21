@@ -9,12 +9,14 @@ from number_theory.arithmetic.lcm import lcm
 from number_theory.arithmetic.modular import mod_inverse
 from number_theory.arithmetic.modular_exponentiation import modular_pow
 from number_theory.arithmetic.primality import is_prime
+from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 
 __all__ = [
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",
     "is_prime",
+    "sieve_of_eratosthenes",
     "lcm",
     "mod_inverse",
     "modular_pow",

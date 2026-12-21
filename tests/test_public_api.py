@@ -48,6 +48,7 @@ def test_top_level_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "sieve_of_eratosthenes",
         "lcm",
         "mod_inverse",
         "modular_pow",
@@ -62,7 +63,22 @@ def test_arithmetic_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "sieve_of_eratosthenes",
         "lcm",
         "mod_inverse",
         "modular_pow",
     }
+
+
+def test_sieve_of_eratosthenes_public_api():
+    from number_theory import __all__ as top_level_all
+    from number_theory import sieve_of_eratosthenes
+    from number_theory.arithmetic import __all__ as arithmetic_all
+    from number_theory.arithmetic import sieve_of_eratosthenes as arithmetic_sieve
+
+    expected = [2, 3, 5, 7]
+
+    assert sieve_of_eratosthenes(10) == expected
+    assert arithmetic_sieve(10) == expected
+    assert "sieve_of_eratosthenes" in top_level_all
+    assert "sieve_of_eratosthenes" in arithmetic_all
