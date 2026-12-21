@@ -1,6 +1,7 @@
 """A Python library for computational number theory."""
 
 from number_theory.arithmetic import (
+    carmichael_lambda,
     euler_totient,
     extended_gcd,
     gcd_euclidean,
@@ -17,6 +18,7 @@ from number_theory.arithmetic import (
 )
 
 __all__ = [
+    "carmichael_lambda",
     "euler_totient",
     "extended_gcd",
     "gcd_euclidean",

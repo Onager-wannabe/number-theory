@@ -44,6 +44,7 @@ def test_top_level_all():
     from number_theory import __all__
 
     assert set(__all__) == {
+        "carmichael_lambda",
         "euler_totient",
         "extended_gcd",
         "gcd_euclidean",
@@ -64,6 +65,7 @@ def test_arithmetic_all():
     from number_theory.arithmetic import __all__
 
     assert set(__all__) == {
+        "carmichael_lambda",
         "euler_totient",
         "extended_gcd",
         "gcd_euclidean",
@@ -144,3 +146,13 @@ def test_tau_public_api() -> None:
     assert top_level_tau(1) == 1
     assert top_level_tau(12) == 6
     assert top_level_tau(360) == 24
+
+
+def test_carmichael_lambda_public_api() -> None:
+    from number_theory import carmichael_lambda as top_level_lambda
+    from number_theory.arithmetic import carmichael_lambda as arithmetic_lambda
+
+    assert top_level_lambda is arithmetic_lambda
+    assert top_level_lambda(1) == 1
+    assert top_level_lambda(8) == 2
+    assert top_level_lambda(360) == 12
