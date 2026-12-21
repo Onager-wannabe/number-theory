@@ -1,6 +1,7 @@
 """A Python library for computational number theory."""
 
 from number_theory.arithmetic import (
+    euler_totient,
     extended_gcd,
     gcd_euclidean,
     gcd_recursive,
@@ -13,6 +14,7 @@ from number_theory.arithmetic import (
 )
 
 __all__ = [
+    "euler_totient",
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",

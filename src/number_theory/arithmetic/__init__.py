@@ -11,8 +11,10 @@ from number_theory.arithmetic.modular import mod_inverse
 from number_theory.arithmetic.modular_exponentiation import modular_pow
 from number_theory.arithmetic.primality import is_prime
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
+from number_theory.arithmetic.totient import euler_totient
 
 __all__ = [
+    "euler_totient",
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",

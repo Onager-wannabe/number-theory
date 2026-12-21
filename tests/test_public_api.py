@@ -44,6 +44,7 @@ def test_top_level_all():
     from number_theory import __all__
 
     assert set(__all__) == {
+        "euler_totient",
         "extended_gcd",
         "gcd_euclidean",
         "gcd_recursive",
@@ -60,6 +61,7 @@ def test_arithmetic_all():
     from number_theory.arithmetic import __all__
 
     assert set(__all__) == {
+        "euler_totient",
         "extended_gcd",
         "gcd_euclidean",
         "gcd_recursive",
@@ -98,3 +100,11 @@ def test_prime_factorisation_public_api() -> None:
     assert arithmetic_factorisation(360) == expected
     assert "prime_factorisation" in top_level_all
     assert "prime_factorisation" in arithmetic_all
+
+
+def test_euler_totient_public_api():
+    from number_theory import euler_totient
+    from number_theory.arithmetic import euler_totient as arithmetic_euler_totient
+
+    assert euler_totient(12) == 4
+    assert arithmetic_euler_totient(12) == 4
