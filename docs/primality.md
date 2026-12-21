@@ -10,86 +10,136 @@ An integer greater than one that is not prime is called composite.
 The numbers zero and one are neither prime nor composite. Negative
 integers are not prime.
 
-The function implemented in this module is:
+This module provides two primality-testing functions:
 
-`is_prime(n)`
+- `is_prime(n)` determines primality exactly.
+- `is_probable_prime(n, rounds=40)` provides a probabilistic test
+  suitable for large integers.
 
-It returns `True` if `n` is prime and `False` otherwise.
+## Exact primality testing
 
-## Implemented algorithm
+### `is_prime(n)`
+
+The function returns `True` if `n` is prime and `False` otherwise.
+
+The implementation uses small-prime checks followed by one of two
+algorithms:
+
+1. For integers smaller than $$2^{64}$$, deterministic
+   Miller-Rabin testing is used.
+2. For integers greater than or equal to $$2^{64}$$, exact trial
+   division is used.
+
+The Miller-Rabin implementation uses a proven set of seven bases
+that makes the test deterministic for all integers smaller than
+$$2^{64}$$.
 
 ### Trial division
 
-The implementation uses trial division to determine whether an integer
-is prime.
+For an integer $$n > 1$$, it is sufficient to test divisors up to
+the square root.
 
-For an integer \(n > 1\), it tests whether any integer divisor exists
-between 2 and \(\sqrt n\).
+If $$n$$ is composite, it can be written as
 
-It is sufficient to test divisors up to the square root. If \(n\) is
-composite, it can be written as
-
-\[
+$$
 n=ab
-\]
+$$
 
-where \(1<a\leq b<n\). Consequently,
+where $$1<a\leq b<n$$. Consequently,
 
-\[
+$$
 a\leq\sqrt n.
-\]
+$$
 
 Thus, every composite integer has at least one divisor not greater
 than its square root.
 
-The implementation applies two simple optimisations:
+The implementation avoids calculating the square root directly.
+Instead, it uses the condition
 
-1. It handles 2 separately.
-2. It rejects even integers greater than 2 immediately and tests only
-   odd divisors thereafter.
-
-The algorithm does not calculate the square root. Instead, it uses
-the condition
-
-\[
+$$
 d^2\leq n
-\]
+$$
 
-for the current divisor \(d\).
+for the current divisor $$d$$.
+
+## Probabilistic primality testing
+
+### `is_probable_prime(n, rounds=40)`
+
+This function uses the Miller-Rabin primality test with randomly
+selected bases.
+
+Each round tests whether the input passes a strong probable-prime
+test for a randomly selected base.
+
+A composite number can pass an individual round, but the probability
+of this happening is at most $$1/4$$ for an odd composite integer
+under the standard Miller-Rabin assumptions.
+
+With independent, uniformly selected bases, the probability of a
+composite integer passing all rounds is at most
+
+$$
+\left(\frac{1}{4}\right)^r=4^{-r},
+$$
+
+where $$r$$ is the number of rounds.
+
+The default is 40 rounds, giving an upper bound of
+
+$$
+4^{-40}=2^{-80}.
+$$
+
+A `False` result establishes that the input is composite. A `True`
+result means that the input is probably prime, not that primality
+has been proved.
+
+The function uses Python's `secrets` module to select bases.
+
+The `rounds` argument must be a positive integer. Boolean values are
+not accepted.
 
 ## Complexity
 
-For an input integer \(n\), the algorithm has the following
-complexities:
+Let $$n$$ be the input integer and $$r$$ the number of Miller-Rabin
+rounds.
 
-| Case | Time complexity | Auxiliary space |
+| Algorithm | Time complexity | Auxiliary space |
 |---|---|---|
-| Best case | \(O(1)\) | \(O(1)\) |
-| Worst case | \(O(\sqrt n)\) | \(O(1)\) |
+| Small-prime checks | $$O(1)$$ | $$O(1)$$ |
+| Deterministic Miller-Rabin | $$O(\log n)$$ modular multiplications | $$O(1)$$ |
+| Probabilistic Miller-Rabin | $$O(r\log n)$$ modular multiplications | $$O(r)$$ |
+| Trial division | $$O(\sqrt n)$$ divisions | $$O(1)$$ |
 
-The best case occurs when the input is less than 2, equal to 2, or
-an even integer greater than 2.
+The Miller-Rabin bounds count modular exponentiation in terms of
+modular multiplications. The bit complexity of arbitrary-precision
+arithmetic is not included.
 
-The worst case occurs for prime numbers, because every candidate
-odd divisor up to the square root must be tested.
-
-These bounds count arithmetic operations; the cost of
-arbitrary-precision integer arithmetic is not included.
+Trial division is exact but becomes impractical for sufficiently
+large integers. For such inputs, `is_probable_prime` is generally
+the more practical choice.
 
 ## Input validation
 
-The function requires an integer argument.
+Both functions require an integer argument.
 
 Boolean values are explicitly rejected, even though Python's `bool`
 is a subclass of `int`.
 
 Invalid argument types raise `TypeError`.
 
+The `rounds` argument of `is_probable_prime` must be a positive
+integer. Invalid types raise `TypeError`, while zero or negative
+values raise `ValueError`.
+
 ## Examples
 
 ```python
-from number_theory import is_prime
+from number_theory import is_prime, is_probable_prime
 
+# Exact primality testing
 print(is_prime(2))
 # True
 
@@ -104,63 +154,88 @@ print(is_prime(1))
 
 print(is_prime(-7))
 # False
+
+# Probabilistic primality testing
+print(is_probable_prime(97))
+# True
+
+print(is_probable_prime(100))
+# False
+
+# Increase the number of rounds for a lower error probability
+print(is_probable_prime(2**127 - 1, rounds=64))
+# True (with overwhelming probability)
 ```
 
-## Benchmark results
+## Choosing a function
 
-The implementation was benchmarked against `sympy.isprime`.
+| Requirement | Recommended function |
+|---|---|
+| Exact result for integers smaller than $$2^{64}$$ | `is_prime` |
+| Exact result for arbitrary-size integers | `is_prime` |
+| Practical testing of very large integers | `is_probable_prime` |
+| A configurable probabilistic error bound | `is_probable_prime` |
 
-The benchmark uses five repetitions and reports the median execution
-time per call.
+Although `is_prime` is exact for arbitrary-size integers, its
+trial-division fallback can take an impractical amount of time for
+large inputs.
 
-Each repetition executes:
-- 1,000 calls for the Small cases.
-- 100 calls for the Medium cases.
-- 20 calls for the Large cases.
+## Benchmarking
 
-### Input values
+The benchmark compares the exact and probabilistic implementations
+with `sympy.isprime`.
 
-| Input | Value | Classification |
-|---|---:|---|
-| Small prime | `9_973` | Prime |
-| Small composite | `1_021_117` | Composite |
-| Medium prime | `999_983` | Prime |
-| Medium composite | `100_160_063` | Composite |
-| Large prime | `999_999_937` | Prime |
-| Large composite | `999_982_049` | Composite |
+The exact benchmark uses five repetitions and reports the median
+execution time per call. The probabilistic benchmark uses 40
+Miller-Rabin rounds.
 
-### Results
-
-Execution time in microseconds per call:
-
-| Input | Our algorithm | SymPy |
-|---|---:|---:|
-| Small prime | 4.7321 | 2.1652 |
-| Small composite | 1.0949 | 0.8526 |
-| Medium prime | 53.9147 | 7.2997 |
-| Medium composite | 538.5802 | 8.1218 |
-| Large prime | 1,722.2686 | 8.3446 |
-| Large composite | 0.7899 | 0.6625 |
-
-### Observations
-
-- SymPy is faster in all tested cases.
-- The difference is relatively small for the Small cases.
-- The difference increases considerably for the larger prime inputs.
-- The Large composite input is detected quickly because it has a small
-  factor.
-- The running time of trial division depends not only on the magnitude
-  of the input but also on the location of its smallest divisor.
-
-Trial division is therefore suitable as a simple introductory
-primality test, but it is not appropriate for testing large integers
-in general.
-
-These results are specific to the tested environment and should not
-be treated as universal performance guarantees.
-
-The benchmark can be reproduced using:
+Run the benchmark using:
 
 ```bash
 python benchmarks/benchmark_primality.py
 ```
+
+### Exact primality testing
+
+Execution time in microseconds per call:
+
+| Input | Our algorithm | SymPy | Relative slowdown |
+|---|---:|---:|---:|
+| Small prime | 4.4399 | 0.9759 | 4.55x |
+| Small composite | 0.4522 | 0.3467 | 1.30x |
+| Medium prime | 7.4731 | 3.5155 | 2.13x |
+| Medium composite | 1.8549 | 3.7899 | 0.49x |
+| Large prime | 11.7949 | 3.9044 | 3.02x |
+| Large composite | 0.3949 | 0.3073 | 1.29x |
+
+The deterministic Miller-Rabin implementation is substantially faster
+than the previous trial-division implementation for prime inputs.
+It is also faster than SymPy for the tested medium composite input.
+
+### Probabilistic primality testing
+
+Execution time in microseconds per call, using 40 rounds:
+
+| Input | Our algorithm | SymPy | Relative slowdown |
+|---|---:|---:|---:|
+| 127-bit prime | 1,313.9347 | 55.0128 | 23.88x |
+| Large composite | 44.4534 | 18.4032 | 2.42x |
+
+The probabilistic implementation performs 40 independently sampled
+Miller-Rabin rounds. Its main purpose is to provide a straightforward
+probabilistic test for large integers, rather than to outperform
+SymPy's highly optimised primality-testing implementation.
+
+### Observations
+
+- Deterministic Miller-Rabin removes the main performance limitation
+  of trial division for integers smaller than $$2^{64}$$.
+- The exact implementation remains competitive for the tested inputs,
+  although SymPy is faster in most cases.
+- The probabilistic implementation has a configurable error bound
+  determined by the number of rounds.
+- More rounds increase execution time while reducing the probability
+  of a composite integer being classified as probably prime.
+
+These results are specific to the tested environment and should not
+be treated as universal performance guarantees.

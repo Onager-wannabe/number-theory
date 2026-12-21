@@ -3,6 +3,7 @@ from number_theory import (
     gcd_euclidean,
     gcd_recursive,
     is_prime,
+    is_probable_prime,
     modular_pow,
 )
 from number_theory.arithmetic import (
@@ -18,6 +19,9 @@ from number_theory.arithmetic import (
     is_prime as arithmetic_is_prime,
 )
 from number_theory.arithmetic import (
+    is_probable_prime as arithmetic_is_probable_prime,
+)
+from number_theory.arithmetic import (
     modular_pow as arithmetic_modular_pow,
 )
 
@@ -29,6 +33,8 @@ def test_top_level_exports():
     assert modular_pow(2, 10, 1000) == 24
     assert is_prime(97) is True
     assert is_prime(100) is False
+    assert is_probable_prime(97) is True
+    assert is_probable_prime(100) is False
 
 
 def test_arithmetic_exports():
@@ -38,6 +44,8 @@ def test_arithmetic_exports():
     assert arithmetic_modular_pow(2, 10, 1000) == 24
     assert arithmetic_is_prime(97) is True
     assert arithmetic_is_prime(100) is False
+    assert arithmetic_is_probable_prime(97) is True
+    assert arithmetic_is_probable_prime(100) is False
 
 
 def test_top_level_all():
@@ -50,6 +58,7 @@ def test_top_level_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "is_probable_prime",
         "jacobi_symbol",
         "legendre_symbol",
         "prime_factorisation",
@@ -73,6 +82,7 @@ def test_arithmetic_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "is_probable_prime",
         "jacobi_symbol",
         "legendre_symbol",
         "prime_factorisation",
@@ -170,3 +180,12 @@ def test_jacobi_symbol_public_api() -> None:
     assert top_level_jacobi(2, 15) == 1
     assert top_level_jacobi(11, 15) == -1
     assert top_level_jacobi(3, 15) == 0
+
+
+def test_is_probable_prime_public_api() -> None:
+    from number_theory import is_probable_prime as top_level
+    from number_theory.arithmetic import is_probable_prime as arithmetic
+
+    assert top_level is arithmetic
+    assert top_level(97) is True
+    assert top_level(91) is False

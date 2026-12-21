@@ -1,19 +1,26 @@
-"""Benchmark primality testing implementations."""
+"""Benchmark exact and probabilistic primality testing implementations."""
 
 from statistics import median
 from timeit import repeat
 
 from sympy import isprime as sympy_isprime
 
-from number_theory import is_prime
+from number_theory import is_prime, is_probable_prime
 
-CASES = {
+ROUNDS = 40
+
+EXACT_CASES = {
     "Small prime": (9_973, 1_000),
     "Small composite": (1_021_117, 1_000),
     "Medium prime": (999_983, 100),
     "Medium composite": (100_160_063, 100),
     "Large prime": (999_999_937, 20),
     "Large composite": (999_982_049, 20),
+}
+
+PROBABLE_CASES = {
+    "127-bit prime": (2**127 - 1, 20),
+    "Large composite": ((2**61 - 1) * (2**31 - 1), 20),
 }
 
 
@@ -27,8 +34,9 @@ def benchmark(function, n, number):
     return median(timings) / number * 1_000_000
 
 
-def main():
-    """Run primality testing benchmarks."""
+def print_results(title, cases, our_function):
+    """Benchmark an implementation against SymPy."""
+    print(f"\n{title}")
     print(
         f"{'Input':<20}"
         f"{'Our algorithm (µs)':>22}"
@@ -37,18 +45,33 @@ def main():
     )
     print("-" * 80)
 
-    for name, (n, number) in CASES.items():
-        our_result = is_prime(n)
+    for name, (n, number) in cases.items():
+        our_result = our_function(n)
         sympy_result = sympy_isprime(n)
 
         assert our_result == sympy_result
 
-        our_time = benchmark(is_prime, n, number)
+        our_time = benchmark(our_function, n, number)
         sympy_time = benchmark(sympy_isprime, n, number)
 
         slowdown = our_time / sympy_time
 
         print(f"{name:<20}{our_time:>22.4f}{sympy_time:>16.4f}{slowdown:>19.2f}x")
+
+
+def main():
+    """Run exact and probabilistic primality benchmarks."""
+    print_results(
+        "Exact primality testing",
+        EXACT_CASES,
+        is_prime,
+    )
+
+    print_results(
+        f"Probabilistic primality testing ({ROUNDS} rounds)",
+        PROBABLE_CASES,
+        lambda n: is_probable_prime(n, rounds=ROUNDS),
+    )
 
 
 if __name__ == "__main__":
