@@ -12,6 +12,7 @@ from number_theory.arithmetic import (
     modular_pow,
     prime_factorisation,
     sieve_of_eratosthenes,
+    sigma,
 )
 
 __all__ = [
@@ -22,6 +23,7 @@ __all__ = [
     "is_prime",
     "prime_factorisation",
     "sieve_of_eratosthenes",
+    "sigma",
     "lcm",
     "mobius",
     "mod_inverse",

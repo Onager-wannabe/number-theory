@@ -51,6 +51,7 @@ def test_top_level_all():
         "is_prime",
         "prime_factorisation",
         "sieve_of_eratosthenes",
+        "sigma",
         "lcm",
         "mobius",
         "mod_inverse",
@@ -69,6 +70,7 @@ def test_arithmetic_all():
         "is_prime",
         "prime_factorisation",
         "sieve_of_eratosthenes",
+        "sigma",
         "lcm",
         "mobius",
         "mod_inverse",
@@ -120,3 +122,13 @@ def test_mobius_public_api() -> None:
     assert top_level_mobius(1) == 1
     assert top_level_mobius(6) == 1
     assert top_level_mobius(12) == 0
+
+
+def test_sigma_public_api() -> None:
+    from number_theory import sigma as top_level_sigma
+    from number_theory.arithmetic import sigma as arithmetic_sigma
+
+    assert top_level_sigma is arithmetic_sigma
+    assert top_level_sigma(1) == 1
+    assert top_level_sigma(12) == 28
+    assert top_level_sigma(28) == 56

@@ -1,5 +1,6 @@
 """Elementary arithmetic algorithms."""
 
+from number_theory.arithmetic.divisor_sum import sigma
 from number_theory.arithmetic.factorisation import prime_factorisation
 from number_theory.arithmetic.gcd import (
     extended_gcd,
@@ -22,6 +23,7 @@ __all__ = [
     "is_prime",
     "prime_factorisation",
     "sieve_of_eratosthenes",
+    "sigma",
     "lcm",
     "mobius",
     "mod_inverse",
