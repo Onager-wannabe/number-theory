@@ -81,10 +81,10 @@ is zero. Consequently, `modular_pow(0, 0, 7)` returns 1.
 from number_theory import modular_pow
 
 print(modular_pow(2, 10, 1000))  # 24
-print(modular_pow(3, 0, 11))     # 1
-print(modular_pow(0, 0, 7))      # 1
-print(modular_pow(-2, 5, 13))    # 7
-print(modular_pow(2, 10, 1))     # 0
+print(modular_pow(3, 0, 11))  # 1
+print(modular_pow(0, 0, 7))  # 1
+print(modular_pow(-2, 5, 13))  # 7
+print(modular_pow(2, 10, 1))  # 0
 ```
 
 ## Complexity Analysis

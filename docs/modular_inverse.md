@@ -87,10 +87,10 @@ The modular inverse in the range \(0 \leq x < \text{modulus}\).
 ```python
 from number_theory import mod_inverse
 
-print(mod_inverse(3, 11))   # 4
-print(mod_inverse(7, 26))   # 15
+print(mod_inverse(3, 11))  # 4
+print(mod_inverse(7, 26))  # 15
 print(mod_inverse(-3, 11))  # 7
-print(mod_inverse(1, 1))    # 0
+print(mod_inverse(1, 1))  # 0
 ```
 
 ## Complexity analysis

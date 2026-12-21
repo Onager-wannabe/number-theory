@@ -8,11 +8,13 @@ from number_theory.arithmetic.gcd import (
 from number_theory.arithmetic.lcm import lcm
 from number_theory.arithmetic.modular import mod_inverse
 from number_theory.arithmetic.modular_exponentiation import modular_pow
+from number_theory.arithmetic.primality import is_prime
 
 __all__ = [
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",
+    "is_prime",
     "lcm",
     "mod_inverse",
     "modular_pow",
