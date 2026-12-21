@@ -7,6 +7,7 @@ from number_theory.arithmetic.gcd import (
 )
 from number_theory.arithmetic.lcm import lcm
 from number_theory.arithmetic.modular import mod_inverse
+from number_theory.arithmetic.modular_exponentiation import modular_pow
 
 __all__ = [
     "extended_gcd",
@@ -14,4 +15,5 @@ __all__ = [
     "gcd_recursive",
     "lcm",
     "mod_inverse",
+    "modular_pow",
 ]

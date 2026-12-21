@@ -2,6 +2,7 @@ from number_theory import (
     extended_gcd,
     gcd_euclidean,
     gcd_recursive,
+    modular_pow,
 )
 from number_theory.arithmetic import (
     extended_gcd as arithmetic_extended_gcd,
@@ -12,18 +13,23 @@ from number_theory.arithmetic import (
 from number_theory.arithmetic import (
     gcd_recursive as arithmetic_gcd_recursive,
 )
+from number_theory.arithmetic import (
+    modular_pow as arithmetic_modular_pow,
+)
 
 
 def test_top_level_exports():
     assert gcd_euclidean(252, 105) == 21
     assert gcd_recursive(252, 105) == 21
     assert extended_gcd(252, 105) == (21, -2, 5)
+    assert modular_pow(2, 10, 1000) == 24
 
 
 def test_arithmetic_exports():
     assert arithmetic_gcd_euclidean(252, 105) == 21
     assert arithmetic_gcd_recursive(252, 105) == 21
     assert arithmetic_extended_gcd(252, 105) == (21, -2, 5)
+    assert arithmetic_modular_pow(2, 10, 1000) == 24
 
 
 def test_top_level_all():
@@ -35,6 +41,7 @@ def test_top_level_all():
         "gcd_recursive",
         "lcm",
         "mod_inverse",
+        "modular_pow",
     }
 
 
@@ -47,4 +54,5 @@ def test_arithmetic_all():
         "gcd_recursive",
         "lcm",
         "mod_inverse",
+        "modular_pow",
     }

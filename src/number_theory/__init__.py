@@ -6,6 +6,7 @@ from number_theory.arithmetic import (
     gcd_recursive,
     lcm,
     mod_inverse,
+    modular_pow,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "gcd_recursive",
     "lcm",
     "mod_inverse",
+    "modular_pow",
 ]
