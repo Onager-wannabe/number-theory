@@ -52,6 +52,7 @@ def test_top_level_all():
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "lcm",
+        "mobius",
         "mod_inverse",
         "modular_pow",
     }
@@ -69,6 +70,7 @@ def test_arithmetic_all():
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "lcm",
+        "mobius",
         "mod_inverse",
         "modular_pow",
     }
@@ -108,3 +110,13 @@ def test_euler_totient_public_api():
 
     assert euler_totient(12) == 4
     assert arithmetic_euler_totient(12) == 4
+
+
+def test_mobius_public_api() -> None:
+    from number_theory import mobius as top_level_mobius
+    from number_theory.arithmetic import mobius as arithmetic_mobius
+
+    assert top_level_mobius is arithmetic_mobius
+    assert top_level_mobius(1) == 1
+    assert top_level_mobius(6) == 1
+    assert top_level_mobius(12) == 0

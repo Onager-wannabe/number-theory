@@ -7,6 +7,7 @@ from number_theory.arithmetic import (
     gcd_recursive,
     is_prime,
     lcm,
+    mobius,
     mod_inverse,
     modular_pow,
     prime_factorisation,
@@ -22,6 +23,7 @@ __all__ = [
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "lcm",
+    "mobius",
     "mod_inverse",
     "modular_pow",
 ]
