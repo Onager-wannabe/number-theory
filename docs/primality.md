@@ -10,11 +10,12 @@ An integer greater than one that is not prime is called composite.
 The numbers zero and one are neither prime nor composite. Negative
 integers are not prime.
 
-This module provides two primality-testing functions:
+This module provides three primality-testing functions:
 
 - `is_prime(n)` determines primality exactly.
-- `is_probable_prime(n, rounds=40)` provides a probabilistic test
-  suitable for large integers.
+- `is_probable_prime(n, rounds=40)` provides a probabilistic Miller-Rabin test.
+- `is_probable_prime_solovay_strassen(n, rounds=40)` provides a probabilistic
+  Solovay-Strassen test.
 
 ## Exact primality testing
 
@@ -123,16 +124,16 @@ the more practical choice.
 
 ## Input validation
 
-Both functions require an integer argument.
+All three functions require an integer argument.
 
 Boolean values are explicitly rejected, even though Python's `bool`
 is a subclass of `int`.
 
 Invalid argument types raise `TypeError`.
 
-The `rounds` argument of `is_probable_prime` must be a positive
-integer. Invalid types raise `TypeError`, while zero or negative
-values raise `ValueError`.
+The `rounds` argument of both probabilistic functions must be a
+positive integer. Invalid types raise `TypeError`, while zero or
+negative values raise `ValueError`.
 
 ## Examples
 
@@ -239,3 +240,122 @@ SymPy's highly optimised primality-testing implementation.
 
 These results are specific to the tested environment and should not
 be treated as universal performance guarantees.
+
+
+## Solovay–Strassen primality test
+
+The Solovay–Strassen test is a probabilistic primality test based on
+Euler's criterion and the Jacobi symbol. Like Miller–Rabin, it uses
+modular arithmetic to construct compositeness witnesses, but it
+compares the modular power with the Jacobi symbol.
+
+### Mathematical background
+
+For an odd prime $$p$$ and an integer $$a$$ coprime to $$p$$,
+Euler's criterion states that
+
+$$
+a^{(p-1)/2} \equiv \left(\frac{a}{p}\right) \pmod p,
+$$
+
+where the right-hand side is the Legendre symbol.
+
+For an odd integer $$n$$, the Jacobi symbol generalises the Legendre
+symbol. If $$n$$ is composite, the corresponding congruence
+
+$$
+a^{(n-1)/2} \equiv \left(\frac{a}{n}\right) \pmod n
+$$
+
+does not necessarily hold.
+
+A base $$a$$ for which the congruence fails is a compositeness witness.
+If the congruence holds, the test has not proved that $$n$$ is prime.
+
+### Algorithm
+
+For an integer candidate $$n$$ and a positive round count:
+
+1. Validate the arguments and handle small primes and even numbers.
+2. Select a base $$a$$ uniformly from the integers in the interval
+   $$[2,n-1]$$.
+3. Calculate $$\gcd(a,n)$$. If it is greater than one, return
+   `False`: a non-trivial factor has been found.
+4. Calculate the Jacobi symbol $$\left(\frac{a}{n}\right)$$.
+5. Calculate the modular power $$a^{(n-1)/2} \bmod n$$.
+6. If the two values differ modulo $$n$$, return `False`.
+7. Repeat for the requested number of rounds. If every round passes,
+   return `True`.
+
+A `False` result proves that the candidate is composite. A `True`
+result means only that it is probably prime.
+
+### Error probability
+
+For an odd composite integer, at most half of the admissible bases
+can pass a Solovay–Strassen round.
+
+With independent, uniformly selected bases, the probability that a
+composite number passes all $$k$$ rounds is therefore bounded by
+
+$$
+P(\text{false positive}) \leq 2^{-k}.
+$$
+
+The default implementation uses 40 rounds, giving the bound
+
+$$
+2^{-40} \approx 9.09 \times 10^{-13}.
+$$
+
+Increasing the number of rounds reduces the probability of a false
+positive, at the cost of additional computation.
+
+### Complexity
+
+Each round requires a greatest common divisor, a Jacobi-symbol
+calculation and modular exponentiation. The modular exponentiation
+takes logarithmically many modular multiplications in the exponent.
+The overall cost therefore grows with the number of rounds and the
+bit length of the candidate.
+
+### Python interface
+
+The library exposes the test as
+`is_probable_prime_solovay_strassen(n, rounds=40)`.
+
+For example, `is_probable_prime_solovay_strassen(1009)` returns
+`True`, whereas `is_probable_prime_solovay_strassen(91)` returns
+`False`.
+
+The implementation reuses the library's `gcd_euclidean` and
+`jacobi_symbol` functions. It is provided as a separate algorithm;
+the Miller–Rabin implementation remains the default
+`is_probable_prime` test.
+
+
+### Benchmark results
+
+The separate benchmark compares Miller-Rabin and Solovay-Strassen
+using 40 rounds. It also includes SymPy's `isprime` as an external
+reference. The median execution times below are in microseconds
+per call:
+
+| Input | Miller-Rabin | Solovay-Strassen | SymPy |
+|---|---:|---:|---:|
+| 127-bit prime | 1,304.7426 | 2,111.5013 | 55.8417 |
+| Large composite | 45.5892 | 34.1541 | 17.8341 |
+
+In this run, Solovay-Strassen was slower for the prime input but
+faster for the composite input. SymPy was faster in both cases.
+SymPy uses its own optimised primality-testing strategy, so this is
+not a direct comparison of identical algorithms.
+
+Run this benchmark with:
+
+```bash
+python benchmarks/benchmark_solovay_strassen.py
+```
+
+The measurements depend on the execution environment and are not
+universal performance guarantees.

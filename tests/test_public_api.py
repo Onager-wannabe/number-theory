@@ -4,6 +4,7 @@ from number_theory import (
     gcd_recursive,
     is_prime,
     is_probable_prime,
+    is_probable_prime_solovay_strassen,
     modular_pow,
 )
 from number_theory.arithmetic import (
@@ -18,8 +19,9 @@ from number_theory.arithmetic import (
 from number_theory.arithmetic import (
     is_prime as arithmetic_is_prime,
 )
+from number_theory.arithmetic import is_probable_prime as arithmetic_is_probable_prime
 from number_theory.arithmetic import (
-    is_probable_prime as arithmetic_is_probable_prime,
+    is_probable_prime_solovay_strassen as arithmetic_solovay_strassen,
 )
 from number_theory.arithmetic import (
     modular_pow as arithmetic_modular_pow,
@@ -35,6 +37,7 @@ def test_top_level_exports():
     assert is_prime(100) is False
     assert is_probable_prime(97) is True
     assert is_probable_prime(100) is False
+    assert is_probable_prime_solovay_strassen(97) is True
 
 
 def test_arithmetic_exports():
@@ -46,6 +49,7 @@ def test_arithmetic_exports():
     assert arithmetic_is_prime(100) is False
     assert arithmetic_is_probable_prime(97) is True
     assert arithmetic_is_probable_prime(100) is False
+    assert arithmetic_solovay_strassen(97) is True
 
 
 def test_top_level_all():
@@ -59,6 +63,7 @@ def test_top_level_all():
         "gcd_recursive",
         "is_prime",
         "is_probable_prime",
+        "is_probable_prime_solovay_strassen",
         "jacobi_symbol",
         "legendre_symbol",
         "prime_factorisation",
@@ -83,6 +88,7 @@ def test_arithmetic_all():
         "gcd_recursive",
         "is_prime",
         "is_probable_prime",
+        "is_probable_prime_solovay_strassen",
         "jacobi_symbol",
         "legendre_symbol",
         "prime_factorisation",
@@ -185,6 +191,19 @@ def test_jacobi_symbol_public_api() -> None:
 def test_is_probable_prime_public_api() -> None:
     from number_theory import is_probable_prime as top_level
     from number_theory.arithmetic import is_probable_prime as arithmetic
+
+    assert top_level is arithmetic
+    assert top_level(97) is True
+    assert top_level(91) is False
+
+
+def test_solovay_strassen_public_api() -> None:
+    from number_theory import (
+        is_probable_prime_solovay_strassen as top_level,
+    )
+    from number_theory.arithmetic import (
+        is_probable_prime_solovay_strassen as arithmetic,
+    )
 
     assert top_level is arithmetic
     assert top_level(97) is True

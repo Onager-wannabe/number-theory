@@ -18,6 +18,7 @@ from number_theory.arithmetic.modular_exponentiation import modular_pow
 from number_theory.arithmetic.primality import (
     is_prime,
     is_probable_prime,
+    is_probable_prime_solovay_strassen,
 )
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 from number_theory.arithmetic.totient import euler_totient
@@ -30,6 +31,7 @@ __all__ = [
     "gcd_recursive",
     "is_prime",
     "is_probable_prime",
+    "is_probable_prime_solovay_strassen",
     "jacobi_symbol",
     "legendre_symbol",
     "prime_factorisation",

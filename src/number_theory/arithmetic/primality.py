@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import secrets
 
+from number_theory.arithmetic.gcd import gcd_euclidean
+from number_theory.arithmetic.jacobi import jacobi_symbol
+
 _SMALL_PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
 
 # This set of bases makes Miller-Rabin deterministic for n < 2**64.
@@ -131,3 +134,45 @@ def is_probable_prime(n: int, rounds: int = 40) -> bool:
     bases = [secrets.randbelow(n - 3) + 2 for _ in range(rounds)]
 
     return _miller_rabin(n, bases)
+
+
+def is_probable_prime_solovay_strassen(n: int, rounds: int = 40) -> bool:
+    """Return whether n is probably prime using Solovay-Strassen.
+
+    A False result proves that n is composite. A True result is
+    probabilistic, with a false-positive probability of at most
+    2**(-rounds) for composite odd integers, assuming independent,
+    uniformly selected bases.
+
+    Args:
+        n: Integer to test.
+        rounds: Number of independent rounds. Must be positive.
+
+    Raises:
+        TypeError: If n or rounds is not an integer, or is a boolean.
+        ValueError: If rounds is not positive.
+    """
+    _validate_integer(n)
+    _validate_integer(rounds, "rounds")
+
+    if rounds < 1:
+        raise ValueError("rounds must be a positive integer")
+
+    small_result = _passes_small_prime_checks(n)
+
+    if small_result is not None:
+        return small_result
+
+    for _ in range(rounds):
+        a = secrets.randbelow(n - 2) + 2
+
+        if gcd_euclidean(a, n) != 1:
+            return False
+
+        jacobi = jacobi_symbol(a, n)
+        residue = pow(a, (n - 1) // 2, n)
+
+        if residue != jacobi % n:
+            return False
+
+    return True
