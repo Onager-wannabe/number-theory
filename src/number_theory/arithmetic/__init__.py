@@ -1,5 +1,6 @@
 """Elementary arithmetic algorithms."""
 
+from number_theory.arithmetic.divisor_count import tau
 from number_theory.arithmetic.divisor_sum import sigma
 from number_theory.arithmetic.factorisation import prime_factorisation
 from number_theory.arithmetic.gcd import (
@@ -24,6 +25,7 @@ __all__ = [
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "sigma",
+    "tau",
     "lcm",
     "mobius",
     "mod_inverse",

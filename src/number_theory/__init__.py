@@ -13,6 +13,7 @@ from number_theory.arithmetic import (
     prime_factorisation,
     sieve_of_eratosthenes,
     sigma,
+    tau,
 )
 
 __all__ = [
@@ -24,6 +25,7 @@ __all__ = [
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "sigma",
+    "tau",
     "lcm",
     "mobius",
     "mod_inverse",

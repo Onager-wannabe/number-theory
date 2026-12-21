@@ -52,6 +52,7 @@ def test_top_level_all():
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "sigma",
+        "tau",
         "lcm",
         "mobius",
         "mod_inverse",
@@ -71,6 +72,7 @@ def test_arithmetic_all():
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "sigma",
+        "tau",
         "lcm",
         "mobius",
         "mod_inverse",
@@ -132,3 +134,13 @@ def test_sigma_public_api() -> None:
     assert top_level_sigma(1) == 1
     assert top_level_sigma(12) == 28
     assert top_level_sigma(28) == 56
+
+
+def test_tau_public_api() -> None:
+    from number_theory import tau as top_level_tau
+    from number_theory.arithmetic import tau as arithmetic_tau
+
+    assert top_level_tau is arithmetic_tau
+    assert top_level_tau(1) == 1
+    assert top_level_tau(12) == 6
+    assert top_level_tau(360) == 24
