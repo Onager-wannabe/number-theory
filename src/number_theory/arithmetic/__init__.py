@@ -9,6 +9,7 @@ from number_theory.arithmetic.gcd import (
     gcd_euclidean,
     gcd_recursive,
 )
+from number_theory.arithmetic.jacobi import jacobi_symbol
 from number_theory.arithmetic.lcm import lcm
 from number_theory.arithmetic.mobius import mobius
 from number_theory.arithmetic.modular import mod_inverse
@@ -24,6 +25,7 @@ __all__ = [
     "gcd_euclidean",
     "gcd_recursive",
     "is_prime",
+    "jacobi_symbol",
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "sigma",

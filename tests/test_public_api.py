@@ -50,6 +50,7 @@ def test_top_level_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "jacobi_symbol",
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "sigma",
@@ -71,6 +72,7 @@ def test_arithmetic_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "jacobi_symbol",
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "sigma",
@@ -156,3 +158,13 @@ def test_carmichael_lambda_public_api() -> None:
     assert top_level_lambda(1) == 1
     assert top_level_lambda(8) == 2
     assert top_level_lambda(360) == 12
+
+
+def test_jacobi_symbol_public_api() -> None:
+    from number_theory import jacobi_symbol as top_level_jacobi
+    from number_theory.arithmetic import jacobi_symbol as arithmetic_jacobi
+
+    assert top_level_jacobi is arithmetic_jacobi
+    assert top_level_jacobi(2, 15) == 1
+    assert top_level_jacobi(11, 15) == -1
+    assert top_level_jacobi(3, 15) == 0
