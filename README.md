@@ -40,7 +40,7 @@ The arithmetic module currently includes:
 - Integer factorisation
 - Modular arithmetic
 - Congruences
-- Chinese Remainder Theorem
+- Generalised Chinese Remainder Theorem (including non-coprime moduli)
 
 ### Algebraic Number Theory
 - Algebraic integers

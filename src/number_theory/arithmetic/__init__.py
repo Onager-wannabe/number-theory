@@ -1,6 +1,7 @@
 """Elementary arithmetic algorithms."""
 
 from number_theory.arithmetic.carmichael import carmichael_lambda
+from number_theory.arithmetic.chinese_remainder import chinese_remainder_theorem
 from number_theory.arithmetic.divisor_count import tau
 from number_theory.arithmetic.divisor_sum import sigma
 from number_theory.arithmetic.factorisation import prime_factorisation
@@ -30,6 +31,7 @@ from number_theory.arithmetic.totient import euler_totient
 
 __all__ = [
     "carmichael_lambda",
+    "chinese_remainder_theorem",
     "euler_totient",
     "extended_gcd",
     "gcd_euclidean",

@@ -2,6 +2,7 @@
 
 from number_theory.arithmetic import (
     carmichael_lambda,
+    chinese_remainder_theorem,
     euler_totient,
     extended_gcd,
     gcd_euclidean,
@@ -26,6 +27,7 @@ from number_theory.arithmetic import (
 
 __all__ = [
     "carmichael_lambda",
+    "chinese_remainder_theorem",
     "euler_totient",
     "extended_gcd",
     "gcd_euclidean",

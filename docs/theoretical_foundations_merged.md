@@ -1570,6 +1570,313 @@ For Miller–Rabin, this means that the local power sequences must satisfy the a
 
 This is the key structural difference between prime and composite moduli.
 
+### 14.1.1 The generalised Chinese remainder theorem
+
+The Chinese remainder theorem also applies when the moduli are not
+pairwise coprime. The resulting compatibility condition is expressed
+using greatest common divisors.
+
+**Theorem (two congruences).** Let $$m,n$$ be positive integers and
+let $$a,b$$ be integers. The system
+
+$$
+x\equiv a\pmod m,\qquad x\equiv b\pmod n
+$$
+
+has a solution if and only if
+
+$$
+\boxed{a\equiv b\pmod{\gcd(m,n)}.}
+$$
+
+When a solution exists, it is unique modulo
+
+$$
+\operatorname{lcm}(m,n).
+$$
+
+**Proof.** Put
+
+$$
+g=\gcd(m,n).
+$$
+
+Suppose first that a solution $$x$$ exists. Then there are integers
+$$u,v$$ such that
+
+$$
+x=a+um=b+vn.
+$$
+
+Consequently,
+
+$$
+a-b=vn-um.
+$$
+
+Since $$g$$ divides both $$m$$ and $$n$$, it follows that
+
+$$
+g\mid(a-b).
+$$
+
+Thus the compatibility condition is necessary.
+
+Conversely, suppose that
+
+$$
+g\mid(b-a).
+$$
+
+By Bézout's identity, there exist integers $$s,t$$ such that
+
+$$
+sm+tn=g.
+$$
+
+Write
+
+$$
+m'=m/g,\qquad n'=n/g,\qquad d=(b-a)/g.
+$$
+
+Dividing Bézout's identity by $$g$$ gives
+
+$$
+sm'+tn'=1.
+$$
+
+In particular,
+
+$$
+sm'\equiv1\pmod{n'}.
+$$
+
+We seek a solution of the form
+
+$$
+x=a+mk.
+$$
+
+The second congruence requires
+
+$$
+mk\equiv b-a\pmod n.
+$$
+
+After division by $$g$$, this becomes
+
+$$
+m'k\equiv d\pmod{n'}.
+$$
+
+The integer $$s$$ is an inverse of $$m'$$ modulo $$n'$$, so we may
+choose
+
+$$
+k\equiv ds\pmod{n'}.
+$$
+
+This constructs a solution. If $$n'=1$$, the congruence modulo
+$$n'$$ imposes no restriction and we may take $$k=0$$.
+
+The difference between any two solutions is divisible by both
+$$m$$ and $$n$$, and hence by their least common multiple. Conversely,
+adding any multiple of $$\operatorname{lcm}(m,n)$$ to a solution
+preserves both congruences. Therefore the solution is unique modulo
+
+$$
+\operatorname{lcm}(m,n)=mn'.
+$$
+
+This proves the theorem.
+
+**Theorem (finitely many congruences).** Let
+$$n_1,\ldots,n_r$$ be positive integers and let
+$$a_1,\ldots,a_r$$ be integers. The system
+
+$$
+x\equiv a_i\pmod{n_i},
+\qquad 1\leq i\leq r,
+$$
+
+has a solution if and only if every pair satisfies
+
+$$
+\boxed{
+a_i\equiv a_j\pmod{\gcd(n_i,n_j)}
+}
+$$
+
+for all $$i,j$$. When a solution exists, it is unique modulo
+
+$$
+\boxed{
+N=\operatorname{lcm}(n_1,\ldots,n_r).
+}
+$$
+
+**Proof.** Necessity follows immediately from the two-congruence
+theorem.
+
+For sufficiency, we use induction on the number of congruences.
+The assertion is immediate for one congruence, and the two-congruence
+theorem establishes the case of two.
+
+Suppose that the first $$r-1$$ congruences have been combined into
+
+$$
+x\equiv A\pmod M,
+$$
+
+where
+
+$$
+M=\operatorname{lcm}(n_1,\ldots,n_{r-1}).
+$$
+
+We must show that this combined congruence is compatible with
+
+$$
+x\equiv a_r\pmod{n_r}.
+$$
+
+For every $$i<r$$, the combined congruence implies
+This identity can be verified using prime valuations. For any prime
+$$p$$, write
+
+$$
+v_i=v_p(n_i),\qquad v=v_p(n_r).
+$$
+
+Then
+
+$$
+\begin{aligned}
+v_p\left(\gcd(\operatorname{lcm}(n_1,\ldots,n_{r-1}),n_r)\right)
+&=\min\left(\max_{i<r}v_i,v\right)\\
+&=\max_{i<r}\min(v_i,v)\\
+&=v_p\left(\operatorname{lcm}_{i<r}\gcd(n_i,n_r)\right).
+\end{aligned}
+$$
+
+Since the prime valuations agree for every prime, the two positive
+integers are equal.
+$$
+A\equiv a_i\pmod{n_i}.
+$$
+
+By the pairwise compatibility assumption,
+
+$$
+a_i\equiv a_r\pmod{\gcd(n_i,n_r)}.
+$$
+
+It follows that
+
+$$
+A\equiv a_r\pmod{\gcd(n_i,n_r)}
+$$
+
+for every $$i<r$$.
+
+The identity
+
+$$
+\gcd\left(\operatorname{lcm}(n_1,\ldots,n_{r-1}),n_r\right)
+=
+\operatorname{lcm}_{1\leq i<r}\gcd(n_i,n_r)
+$$
+
+then gives
+
+$$
+A\equiv a_r\pmod{\gcd(M,n_r)}.
+$$
+
+The two-congruence theorem therefore allows us to combine the
+accumulated congruence with the final one. The new combined modulus
+is
+
+$$
+\operatorname{lcm}(M,n_r)=N.
+$$
+
+This completes the induction. Uniqueness modulo $$N$$ follows
+because the difference between any two solutions must be divisible
+by every $$n_i$$, and hence by their least common multiple.
+
+**Computational construction.** The proof gives an iterative
+algorithm. Suppose the current solution is
+
+$$
+x\equiv A\pmod M
+$$
+
+and the next congruence is
+
+$$
+x\equiv b\pmod n.
+$$
+
+Compute Bézout coefficients
+
+$$
+sM+tn=g,\qquad g=\gcd(M,n).
+$$
+
+If
+
+$$
+g\nmid(b-A),
+$$
+
+the system is inconsistent. Otherwise, put
+
+$$
+n'=n/g,\qquad d=(b-A)/g.
+$$
+
+The update is
+
+$$
+k\equiv ds\pmod{n'}
+$$
+
+and
+
+$$
+\boxed{
+A_{\mathrm{new}}=(A+Mk)\bmod(Mn').
+}
+$$
+
+The new modulus is
+
+$$
+M_{\mathrm{new}}=Mn'=\operatorname{lcm}(M,n).
+$$
+
+Thus each iteration preserves the accumulated congruences while
+normalising the solution to the range
+
+$$
+0\leq A_{\mathrm{new}}<M_{\mathrm{new}}.
+$$
+
+**Connection to the Python implementation.** The function
+`chinese_remainder_theorem(remainders, moduli)` implements this
+construction using the library's `extended_gcd` function. It accepts
+positive moduli that need not be pairwise coprime, normalises negative
+remainders, and returns the pair
+
+$$
+(\text{solution},\text{combined modulus}).
+$$
+
+An inconsistent system raises `ValueError`. The implementation
+therefore covers both the classical CRT and its generalised form.
+
 ### 14.2 Why the multiplicative group of a finite field is cyclic
 
 We prove a more general result.

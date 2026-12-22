@@ -1,4 +1,5 @@
 from number_theory import (
+    chinese_remainder_theorem,
     extended_gcd,
     gcd_euclidean,
     gcd_recursive,
@@ -6,6 +7,9 @@ from number_theory import (
     is_probable_prime,
     is_probable_prime_solovay_strassen,
     modular_pow,
+)
+from number_theory.arithmetic import (
+    chinese_remainder_theorem as arithmetic_chinese_remainder_theorem,
 )
 from number_theory.arithmetic import (
     extended_gcd as arithmetic_extended_gcd,
@@ -57,6 +61,7 @@ def test_top_level_all():
 
     assert set(__all__) == {
         "carmichael_lambda",
+        "chinese_remainder_theorem",
         "euler_totient",
         "extended_gcd",
         "gcd_euclidean",
@@ -85,6 +90,7 @@ def test_arithmetic_all():
 
     assert set(__all__) == {
         "carmichael_lambda",
+        "chinese_remainder_theorem",
         "euler_totient",
         "extended_gcd",
         "gcd_euclidean",
@@ -214,3 +220,11 @@ def test_solovay_strassen_public_api() -> None:
     assert top_level is arithmetic
     assert top_level(97) is True
     assert top_level(91) is False
+
+
+def test_chinese_remainder_theorem_public_api():
+    expected = (8, 15)
+
+    assert chinese_remainder_theorem([2, 3], [3, 5]) == expected
+    assert arithmetic_chinese_remainder_theorem([2, 3], [3, 5]) == expected
+    assert chinese_remainder_theorem is arithmetic_chinese_remainder_theorem
