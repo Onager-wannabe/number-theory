@@ -73,17 +73,13 @@ $$
 Congruence modulo $$n$$ is defined by
 
 $$
-a\equiv b\pmod n
-\quad\Longleftrightarrow\quad
-n\mid(a-b).
+a\equiv b\pmod n \quad\Longleftrightarrow\quad n\mid(a-b).
 $$
 
 Congruence is compatible with addition and multiplication. In particular,
 
 $$
-a\equiv b\pmod n
-\quad\Longrightarrow\quad
-a^k\equiv b^k\pmod n
+a\equiv b\pmod n \quad\Longrightarrow\quad a^k\equiv b^k\pmod n
 $$
 
 for every non-negative integer $$k$$.
@@ -93,8 +89,7 @@ for every non-negative integer $$k$$.
 Write the exponent in binary:
 
 $$
-k=\sum_{i=0}^{r}\varepsilon_i2^i,
-\qquad \varepsilon_i\in\{0,1\}.
+k=\sum_{i=0}^{r}\varepsilon_i2^i, \qquad \varepsilon_i\in\{0,1\}.
 $$
 
 Then
@@ -114,9 +109,7 @@ If $$p$$ is prime, every non-zero residue modulo $$p$$ has a multiplicative inve
 The non-zero residue classes therefore form a finite group:
 
 $$
-\mathbb F_p^\times
-=
-\{1,2,\ldots,p-1\}.
+\mathbb F_p^\times = \{1,2,\ldots,p-1\}.
 $$
 
 Its order is
@@ -191,8 +184,7 @@ contains p - 1 elements.
 Consider the map
 
 $$
-f:\mathbb{F}_p^\times\longrightarrow\mathbb{F}_p^\times,
-\qquad f(x)=x^2.
+f:\mathbb{F}_p^\times\longrightarrow\mathbb{F}_p^\times, \qquad f(x)=x^2.
 $$
 
 If
@@ -210,9 +202,7 @@ $$
 Since p is prime,
 
 $$
-x\equiv y\pmod p
-\quad\text{or}\quad
-x\equiv-y\pmod p.
+x\equiv y\pmod p \quad\text{or}\quad x\equiv-y\pmod p.
 $$
 
 Thus every value in the image has exactly two preimages, x and -x.
@@ -230,12 +220,7 @@ non-zero quadratic residues modulo p, and equally many non-residues.
 For an odd prime p, the Legendre symbol is defined by
 
 $$
-\left(\frac{a}{p}\right)=
-\begin{cases}
-0, & p\mid a,\\
-1, & a\text{ is a quadratic residue modulo }p,\\
--1, & a\text{ is a quadratic non-residue modulo }p.
-\end{cases}
+\left(\frac{a}{p}\right)= \begin{cases} 0, & p\mid a,\\ 1, & a\text{ is a quadratic residue modulo }p,\\ -1, & a\text{ is a quadratic non-residue modulo }p. \end{cases}
 $$
 
 ### 7.1 Multiplicativity
@@ -243,10 +228,7 @@ $$
 For integers a and b,
 
 $$
-\left(\frac{ab}{p}\right)
-=
-\left(\frac{a}{p}\right)
-\left(\frac{b}{p}\right).
+\left(\frac{ab}{p}\right) = \left(\frac{a}{p}\right) \left(\frac{b}{p}\right).
 $$
 
 One way to see this is to use Euler's criterion.
@@ -256,10 +238,7 @@ One way to see this is to use Euler's criterion.
 For an integer a not divisible by p,
 
 $$
-\boxed{
-\left(\frac{a}{p}\right)
-\equiv a^{(p-1)/2}\pmod p.
-}
+\boxed{ \left(\frac{a}{p}\right) \equiv a^{(p-1)/2}\pmod p. }
 $$
 
 By Fermat's little theorem,
@@ -301,18 +280,13 @@ Multiplicativity follows immediately by raising ab to the power
 Euler's criterion gives
 
 $$
-\left(\frac{-1}{p}\right)
-\equiv(-1)^{(p-1)/2}\pmod p.
+\left(\frac{-1}{p}\right) \equiv(-1)^{(p-1)/2}\pmod p.
 $$
 
 Thus
 
 $$
-\boxed{
-\left(\frac{-1}{p}\right)
-=
-(-1)^{(p-1)/2}.
-}
+\boxed{ \left(\frac{-1}{p}\right) = (-1)^{(p-1)/2}. }
 $$
 
 In particular, -1 is a quadratic residue modulo p if and only if
@@ -326,11 +300,7 @@ $$
 The supplementary law for 2 is
 
 $$
-\boxed{
-\left(\frac{2}{p}\right)
-=
-(-1)^{(p^2-1)/8}.
-}
+\boxed{ \left(\frac{2}{p}\right) = (-1)^{(p^2-1)/8}. }
 $$
 
 Equivalently,
@@ -382,9 +352,7 @@ $$
 Gauss's lemma states that
 
 $$
-\boxed{
-\left(\frac{a}{p}\right)=(-1)^\nu.
-}
+\boxed{ \left(\frac{a}{p}\right)=(-1)^\nu. }
 $$
 
 ### 8.1 Proof
@@ -392,11 +360,7 @@ $$
 Define
 
 $$
-s_k=
-\begin{cases}
-r_k, & r_k<p/2,\\
-p-r_k, & r_k>p/2.
-\end{cases}
+s_k= \begin{cases} r_k, & r_k<p/2,\\ p-r_k, & r_k>p/2. \end{cases}
 $$
 
 The values s_k form a permutation of
@@ -442,15 +406,13 @@ For each of the nu residues greater than p/2, replacing r_k by p - r_k
 introduces a factor of -1 modulo p. Hence
 
 $$
-\prod_{k=1}^{m}r_k
-\equiv(-1)^\nu m!\pmod p.
+\prod_{k=1}^{m}r_k \equiv(-1)^\nu m!\pmod p.
 $$
 
 On the other hand,
 
 $$
-\prod_{k=1}^{m}r_k
-\equiv a^m m!\pmod p.
+\prod_{k=1}^{m}r_k \equiv a^m m!\pmod p.
 $$
 
 Since m! is invertible modulo p,
@@ -473,12 +435,7 @@ For distinct odd primes p and q, the law of quadratic reciprocity
 states that
 
 $$
-\boxed{
-\left(\frac{p}{q}\right)
-\left(\frac{q}{p}\right)
-=
-(-1)^{\frac{p-1}{2}\frac{q-1}{2}}.
-}
+\boxed{ \left(\frac{p}{q}\right) \left(\frac{q}{p}\right) = (-1)^{\frac{p-1}{2}\frac{q-1}{2}}. }
 $$
 
 Thus the two Legendre symbols are equal unless both primes are
@@ -514,44 +471,31 @@ Let nu be the number of residues r_k greater than p/2.
 Since p is odd, modulo 2 we have
 
 $$
-\sum_{k=1}^{m}r_k
-\equiv
-\sum_{k=1}^{m}s_k+\nu.
+\sum_{k=1}^{m}r_k \equiv \sum_{k=1}^{m}s_k+\nu.
 $$
 
 But
 
 $$
-\sum_{k=1}^{m}s_k
-=
-\sum_{k=1}^{m}k.
+\sum_{k=1}^{m}s_k = \sum_{k=1}^{m}k.
 $$
 
 Summing the equations qk = pQ_k + r_k gives
 
 $$
-q\sum_{k=1}^{m}k
-=
-p\sum_{k=1}^{m}Q_k+
-\sum_{k=1}^{m}r_k.
+q\sum_{k=1}^{m}k = p\sum_{k=1}^{m}Q_k+ \sum_{k=1}^{m}r_k.
 $$
 
 Both p and q are odd. Reducing modulo 2 therefore yields
 
 $$
-\sum_{k=1}^{m}k
-\equiv
-\sum_{k=1}^{m}Q_k+
-\sum_{k=1}^{m}k+\nu
-\pmod2.
+\sum_{k=1}^{m}k \equiv \sum_{k=1}^{m}Q_k+ \sum_{k=1}^{m}k+\nu \pmod2.
 $$
 
 Consequently,
 
 $$
-\nu\equiv
-\sum_{k=1}^{m}Q_k
-\pmod2.
+\nu\equiv \sum_{k=1}^{m}Q_k \pmod2.
 $$
 
 Since
@@ -563,14 +507,7 @@ $$
 Gauss's lemma gives
 
 $$
-\boxed{
-\left(\frac{q}{p}\right)
-=
-(-1)^{
-\sum_{k=1}^{(p-1)/2}
-\left\lfloor qk/p\right\rfloor
-}.
-}
+\boxed{ \left(\frac{q}{p}\right) = (-1)^{ \sum_{k=1}^{(p-1)/2} \left\lfloor qk/p\right\rfloor }. }
 $$
 
 ### 9.2 The lattice-point identity
@@ -578,24 +515,14 @@ $$
 For distinct odd primes p and q,
 
 $$
-\begin{aligned}
-&\sum_{k=1}^{(p-1)/2}
-\left\lfloor\frac{qk}{p}\right\rfloor\\
-&\quad+
-\sum_{\ell=1}^{(q-1)/2}
-\left\lfloor\frac{p\ell}{q}\right\rfloor
-=
-\frac{p-1}{2}\frac{q-1}{2}.
-\end{aligned}
+\begin{aligned} &\sum_{k=1}^{(p-1)/2} \left\lfloor\frac{qk}{p}\right\rfloor\\ &\quad+ \sum_{\ell=1}^{(q-1)/2} \left\lfloor\frac{p\ell}{q}\right\rfloor = \frac{p-1}{2}\frac{q-1}{2}. \end{aligned}
 $$
 
 To understand this identity, consider the integer lattice points in
 the rectangle
 
 $$
-1\leq k\leq\frac{p-1}{2},
-\qquad
-1\leq\ell\leq\frac{q-1}{2}.
+1\leq k\leq\frac{p-1}{2}, \qquad 1\leq\ell\leq\frac{q-1}{2}.
 $$
 
 There are
@@ -628,12 +555,7 @@ Thus every point is counted exactly once.
 Applying the floor-sum formula to both Legendre symbols gives
 
 $$
-\left(\frac{q}{p}\right)
-\left(\frac{p}{q}\right)
-=
-(-1)^{
-\frac{p-1}{2}\frac{q-1}{2}
-}.
+\left(\frac{q}{p}\right) \left(\frac{p}{q}\right) = (-1)^{ \frac{p-1}{2}\frac{q-1}{2} }.
 $$
 
 This proves quadratic reciprocity.
@@ -649,12 +571,7 @@ $$
 The Jacobi symbol is defined by
 
 $$
-\boxed{
-\left(\frac{a}{n}\right)
-=
-\prod_{i=1}^{r}
-\left(\frac{a}{p_i}\right)^{e_i}.
-}
+\boxed{ \left(\frac{a}{n}\right) = \prod_{i=1}^{r} \left(\frac{a}{p_i}\right)^{e_i}. }
 $$
 
 For prime n, the Jacobi symbol is the Legendre symbol.
@@ -670,18 +587,13 @@ For composite n, it retains important algebraic properties:
 In particular, for positive odd coprime integers m and n,
 
 $$
-\left(\frac{m}{n}\right)
-\left(\frac{n}{m}\right)
-=
-(-1)^{\frac{m-1}{2}\frac{n-1}{2}}.
+\left(\frac{m}{n}\right) \left(\frac{n}{m}\right) = (-1)^{\frac{m-1}{2}\frac{n-1}{2}}.
 $$
 
 The supplementary law for 2 becomes
 
 $$
-\left(\frac{2}{n}\right)
-=
-(-1)^{(n^2-1)/8}.
+\left(\frac{2}{n}\right) = (-1)^{(n^2-1)/8}.
 $$
 
 ### 10.1 A crucial limitation
@@ -697,11 +609,7 @@ does not necessarily imply that a is a square modulo n.
 For example,
 
 $$
-\left(\frac{2}{15}\right)
-=
-\left(\frac{2}{3}\right)
-\left(\frac{2}{5}\right)
-=(-1)(-1)=1.
+\left(\frac{2}{15}\right) = \left(\frac{2}{3}\right) \left(\frac{2}{5}\right) =(-1)(-1)=1.
 $$
 
 However, 2 is not a square modulo 15.
@@ -748,9 +656,7 @@ $$
 It is squarefree, and
 
 $$
-2\mid560,\qquad
-10\mid560,\qquad
-16\mid560.
+2\mid560,\qquad 10\mid560,\qquad 16\mid560.
 $$
 
 Therefore 561 is a Carmichael number.
@@ -781,10 +687,7 @@ $$
 If
 
 $$
-a^{(n-1)/2}
-\not\equiv
-\left(\frac{a}{n}\right)
-\pmod n,
+a^{(n-1)/2} \not\equiv \left(\frac{a}{n}\right) \pmod n,
 $$
 
 then n is definitely composite.
@@ -796,10 +699,7 @@ A base satisfying the equality is called an Euler–Jacobi liar.
 If n is prime, Euler's criterion gives
 
 $$
-a^{(n-1)/2}
-\equiv
-\left(\frac{a}{n}\right)
-\pmod n.
+a^{(n-1)/2} \equiv \left(\frac{a}{n}\right) \pmod n.
 $$
 
 Thus every prime passes for every admissible base.
@@ -812,9 +712,7 @@ classes modulo n are Euler–Jacobi liars.
 Consequently, with r independent uniformly chosen admissible bases,
 
 $$
-\boxed{
-\Pr(\text{false acceptance})\leq2^{-r}.
-}
+\boxed{ \Pr(\text{false acceptance})\leq2^{-r}. }
 $$
 
 ### 12.3 Group-theoretic proof of the bound
@@ -828,9 +726,7 @@ $$
 and define
 
 $$
-m=\frac{n-1}{2},
-\qquad
-\chi(a)=\left(\frac{a}{n}\right).
+m=\frac{n-1}{2}, \qquad \chi(a)=\left(\frac{a}{n}\right).
 $$
 
 For a in U(n), define
@@ -879,10 +775,7 @@ $$
 The binomial theorem gives
 
 $$
-b^m
-\equiv
-1+mp^{e-1}
-\pmod{p^e}.
+b^m \equiv 1+mp^{e-1} \pmod{p^e}.
 $$
 
 Since p does not divide m, this is not congruent to 1 modulo p^e.
@@ -965,8 +858,7 @@ Let n be an odd integer greater than 2.
 Write
 
 $$
-n-1=2^s d,
-\qquad d\text{ odd}.
+n-1=2^s d, \qquad d\text{ odd}.
 $$
 
 For a base a relatively prime to n, calculate
@@ -1160,8 +1052,7 @@ $$
 Consider the Miller–Rabin power sequence
 
 $$
-a^k,\ a^{2k},\ldots,a^{2^e k}
-\pmod {p^\alpha}.
+a^k,\ a^{2k},\ldots,a^{2^e k} \pmod {p^\alpha}.
 $$
 
 Let $$j$$ be the smallest index for which
@@ -1216,22 +1107,14 @@ $$
 By the binomial theorem,
 
 $$
-(a+cp^\alpha)^{p-1}
-=
-a^{p-1}+(p-1)a^{p-2}cp^\alpha
-+
-\sum_{j=2}^{p-1}
-\binom{p-1}{j}a^{p-1-j}c^jp^{j\alpha}.
+(a+cp^\alpha)^{p-1} = a^{p-1}+(p-1)a^{p-2}cp^\alpha + \sum_{j=2}^{p-1} \binom{p-1}{j}a^{p-1-j}c^jp^{j\alpha}.
 $$
 
 Every term in the sum is divisible by $$p^{2\alpha}$$, and
 $$2\alpha\geq\alpha+1$$. Hence
 
 $$
-(a+cp^\alpha)^{p-1}
-\equiv
-a^{p-1}+(p-1)a^{p-2}cp^\alpha
-\pmod {p^{\alpha+1}}.
+(a+cp^\alpha)^{p-1} \equiv a^{p-1}+(p-1)a^{p-2}cp^\alpha \pmod {p^{\alpha+1}}.
 $$
 
 Thus the lift is a solution precisely when
@@ -1251,13 +1134,7 @@ Consequently, the proportion of strong liars in the full interval
 $$1,\ldots,n-1$$ is
 
 $$
-\frac{p-1}{p^\alpha-1}
-=
-\frac{1}{1+p+\cdots+p^{\alpha-1}}
-\leq
-\frac{1}{p+1}
-\leq
-\frac14.
+\frac{p-1}{p^\alpha-1} = \frac{1}{1+p+\cdots+p^{\alpha-1}} \leq \frac{1}{p+1} \leq \frac14.
 $$
 
 Equality can occur only when
@@ -1288,11 +1165,7 @@ $$a_0=-1$$.
 Define
 
 $$
-G_n=
-\left\{
-a\in\{1,\ldots,n-1\}:
-a^{2^{i_0}k}\equiv \pm1\pmod n
-\right\}.
+G_n= \left\{ a\in\{1,\ldots,n-1\}: a^{2^{i_0}k}\equiv \pm1\pmod n \right\}.
 $$
 
 To see that this is a subgroup, consider the homomorphism
@@ -1327,9 +1200,7 @@ $$
 By the Chinese remainder theorem, choose an integer $$b$$ satisfying
 
 $$
-b\equiv a_0\pmod {p^\alpha},
-\qquad
-b\equiv 1\pmod {n'}.
+b\equiv a_0\pmod {p^\alpha}, \qquad b\equiv 1\pmod {n'}.
 $$
 
 Since $$a_0$$ is invertible modulo $$n$$, so is $$b$$. Moreover,
@@ -1362,11 +1233,7 @@ We now distinguish two possibilities.
 Define
 
 $$
-F_n=
-\left\{
-a\in\{1,\ldots,n-1\}:
-a^{n-1}\equiv 1\pmod n
-\right\}.
+F_n= \left\{ a\in\{1,\ldots,n-1\}: a^{n-1}\equiv 1\pmod n \right\}.
 $$
 
 The set $$F_n$$ is a subgroup of the invertible residue classes.
@@ -1438,8 +1305,7 @@ Therefore a Carmichael number has at least three distinct prime
 factors. Write
 
 $$
-n=p_1^{\alpha_1}\cdots p_r^{\alpha_r},
-\qquad r\geq 3,
+n=p_1^{\alpha_1}\cdots p_r^{\alpha_r}, \qquad r\geq 3,
 $$
 
 where the primes are distinct.
@@ -1447,13 +1313,7 @@ where the primes are distinct.
 Define
 
 $$
-H_n=
-\left\{
-a\in U(n):
-a^{2^{i_0}k}\equiv \pm1
-\pmod {p_\ell^{\alpha_\ell}}
-\text{ for every }\ell
-\right\}.
+H_n= \left\{ a\in U(n): a^{2^{i_0}k}\equiv \pm1 \pmod {p_\ell^{\alpha_\ell}} \text{ for every }\ell \right\}.
 $$
 
 The map
@@ -1477,12 +1337,7 @@ $$
 defined by
 
 $$
-f(a)=
-\left(
-a^{2^{i_0}k}\bmod p_1^{\alpha_1},
-\ldots,
-a^{2^{i_0}k}\bmod p_r^{\alpha_r}
-\right).
+f(a)= \left( a^{2^{i_0}k}\bmod p_1^{\alpha_1}, \ldots, a^{2^{i_0}k}\bmod p_r^{\alpha_r} \right).
 $$
 
 We claim that this homomorphism is surjective.
@@ -1502,8 +1357,7 @@ $$
 and
 
 $$
-b\equiv 1\pmod {p_\ell^{\alpha_\ell}}
-\qquad (\ell\geq 2).
+b\equiv 1\pmod {p_\ell^{\alpha_\ell}} \qquad (\ell\geq 2).
 $$
 
 Since
@@ -1515,16 +1369,13 @@ $$
 we obtain
 
 $$
-b^{2^{i_0}k}\equiv -1
-\pmod {p_1^{\alpha_1}}
+b^{2^{i_0}k}\equiv -1 \pmod {p_1^{\alpha_1}}
 $$
 
 and
 
 $$
-b^{2^{i_0}k}\equiv 1
-\pmod {p_\ell^{\alpha_\ell}}
-\qquad (\ell\geq 2).
+b^{2^{i_0}k}\equiv 1 \pmod {p_\ell^{\alpha_\ell}} \qquad (\ell\geq 2).
 $$
 
 Thus the required sign vector belongs to the image. The sign
@@ -1541,16 +1392,14 @@ On the other hand, every element of $$G_n$$ has the same sign
 modulo every prime-power component. Hence
 
 $$
-f(G_n)=
-\{(1,\ldots,1),(-1,\ldots,-1)\},
+f(G_n)= \{(1,\ldots,1),(-1,\ldots,-1)\},
 $$
 
 which has order two.
 
 Let
 $$
-D=\{(1,\ldots,1),(-1,\ldots,-1)\}
-\subseteq\{\pm1\}^r.
+D=\{(1,\ldots,1),(-1,\ldots,-1)\} \subseteq\{\pm1\}^r.
 $$
 By the Chinese remainder theorem, an element of $$H_n$$ has
 its $$2^{i_0}k$$-th power congruent to $$1$$ modulo every
@@ -1569,17 +1418,11 @@ $$
 $$
 and
 $$
-|H_n|=|\ker f|\,|f(H_n)|
-=2^r|\ker f|.
+|H_n|=|\ker f|\,|f(H_n)| =2^r|\ker f|.
 $$
 Therefore
 $$
-\frac{|H_n|}{|G_n|}
-=
-\frac{2^r}{2}
-=
-2^{r-1}
-\geq 4.
+\frac{|H_n|}{|G_n|} = \frac{2^r}{2} = 2^{r-1} \geq 4.
 $$
 
 Since $$H_n\subseteq U(n)$$, we conclude that
@@ -1606,13 +1449,7 @@ $$
 All strong liars belong to $$G_n$$. Therefore
 
 $$
-\frac{\#\{\text{strong liars in }1,\ldots,n-1\}}{n-1}
-\leq
-\frac{|G_n|}{n-1}
-<
-\frac{|G_n|}{\varphi(n)}
-\leq
-\frac14.
+\frac{\#\{\text{strong liars in }1,\ldots,n-1\}}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
 $$
 
 Together with the prime-power case, this proves that the proportion
@@ -1630,11 +1467,7 @@ witnesses lie in $$2,\ldots,n-2$$. The number of witnesses in this
 smaller interval is therefore still $$W$$. Hence
 
 $$
-\frac{W}{n-3}
->
-\frac{W}{n-1}
-\geq
-\frac34.
+\frac{W}{n-3} > \frac{W}{n-1} \geq \frac34.
 $$
 
 Thus the proportion of strong liars among the admissible bases is
@@ -1646,9 +1479,7 @@ odd composite integer the probability that all $$r$$ rounds accept
 is bounded by
 
 $$
-\boxed{
-\Pr(\text{false acceptance})<4^{-r}.
-}
+\boxed{ \Pr(\text{false acceptance})<4^{-r}. }
 $$
 
 The weaker bound $$4^{-r}$$ is conventionally quoted.
@@ -1706,10 +1537,7 @@ $$
 In particular, it contains exactly
 
 $$
-\begin{cases}
-1,&j=0,\\
-2^{j-1},&1\leq j\leq t
-\end{cases}
+\begin{cases} 1,&j=0,\\ 2^{j-1},&1\leq j\leq t \end{cases}
 $$
 
 elements of exact order $$2^j$$.
@@ -1733,9 +1561,7 @@ $$
 then
 
 $$
-\boxed{
-U(n)\cong\prod_{i=1}^{t}U(p_i^{e_i}).
-}
+\boxed{ U(n)\cong\prod_{i=1}^{t}U(p_i^{e_i}). }
 $$
 
 A congruence modulo $$n$$ therefore holds exactly when it holds in every prime-power component.
@@ -1743,6 +1569,106 @@ A congruence modulo $$n$$ therefore holds exactly when it holds in every prime-p
 For Miller–Rabin, this means that the local power sequences must satisfy the acceptance condition simultaneously.
 
 This is the key structural difference between prime and composite moduli.
+
+### 14.2 Why the multiplicative group of a finite field is cyclic
+
+We prove a more general result.
+
+**Theorem.** Every finite subgroup of the multiplicative group of a field is cyclic.
+
+**Proof.** Let $$G$$ be a finite subgroup of the multiplicative group of a field. For each $$a\in G$$, let $$\operatorname{ord}(a)$$ denote its multiplicative order.
+
+Define
+
+$$
+m=\operatorname{lcm}\{\operatorname{ord}(a):a\in G\}.
+$$
+
+We first show that there exists an element of $$G$$ of order exactly $$m$$.
+
+Write the prime factorisation of $$m$$ as
+
+$$
+m=q_1^{r_1}\cdots q_s^{r_s}.
+$$
+
+For each prime power $$q_i^{r_i}$$, the definition of the least common multiple guarantees that there is an element $$a_i\in G$$ whose order is divisible by $$q_i^{r_i}$$.
+
+Write
+
+$$
+\operatorname{ord}(a_i)=q_i^{r_i}c_i,
+$$
+
+where $$q_i$$ does not divide $$c_i$$. Set
+
+$$
+b_i=a_i^{c_i}.
+$$
+
+The order of a power of an element gives
+
+$$
+\operatorname{ord}(b_i) = \frac{\operatorname{ord}(a_i)} {\gcd(\operatorname{ord}(a_i),c_i)} = q_i^{r_i}.
+$$
+
+Since the group is abelian, the product
+
+$$
+b=b_1\cdots b_s
+$$
+
+has order equal to the product of the pairwise coprime orders of its factors. Thus
+
+$$
+\operatorname{ord}(b) = q_1^{r_1}\cdots q_s^{r_s} = m.
+$$
+
+Now every element $$a\in G$$ satisfies
+
+$$
+a^m=1,
+$$
+
+because its order divides $$m$$. Hence every element of $$G$$ is a root of the polynomial
+
+$$
+X^m-1.
+$$
+
+A non-zero polynomial of degree $$m$$ over a field has at most $$m$$ roots. Consequently,
+
+$$
+|G|\leq m.
+$$
+
+On the other hand, Lagrange's theorem implies that every element order divides $$|G|$$. Therefore their least common multiple also divides $$|G|$$:
+
+$$
+m\mid |G|.
+$$
+
+In particular,
+
+$$
+m\leq |G|.
+$$
+
+Combining the two inequalities gives
+
+$$
+|G|=m.
+$$
+
+We have already constructed an element of order $$m$$. Its cyclic subgroup therefore has $$m=|G|$$ elements and must equal $$G$$. Thus $$G$$ is cyclic. $$\square$$
+
+**Application to finite fields.** The non-zero elements of the finite field $$\mathbb F_p$$ form a finite subgroup of its multiplicative group. The theorem therefore gives
+
+$$
+U(p)=\mathbb F_p^\times \cong C_{p-1}.
+$$
+
+In particular, there exists a primitive root modulo every prime $$p$$.
 
 ## 15. Comparison of the primality tests
 
