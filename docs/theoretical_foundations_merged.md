@@ -1165,7 +1165,7 @@ $$a_0=-1$$.
 Define
 
 $$
-G_n= \left\{ a\in\{1,\ldots,n-1\}: a^{2^{i_0}k}\equiv \pm1\pmod n \right\}.
+G_n= \bigl\lbrace a\in\lbrace1,\ldots,n-1\rbrace: a^{2^{i_0}k}\equiv \pm1\pmod n \bigr\rbrace.
 $$
 
 To see that this is a subgroup, consider the homomorphism
@@ -1233,7 +1233,7 @@ We now distinguish two possibilities.
 Define
 
 $$
-F_n= \left\{ a\in\{1,\ldots,n-1\}: a^{n-1}\equiv 1\pmod n \right\}.
+F_n= \bigl\lbrace a\in\lbrace1,\ldots,n-1\rbrace: a^{n-1}\equiv 1\pmod n \bigr\rbrace.
 $$
 
 The set $$F_n$$ is a subgroup of the invertible residue classes.
@@ -1313,7 +1313,7 @@ where the primes are distinct.
 Define
 
 $$
-H_n= \left\{ a\in U(n): a^{2^{i_0}k}\equiv \pm1 \pmod {p_\ell^{\alpha_\ell}} \text{ for every }\ell \right\}.
+H_n= \bigl\lbrace a\in U(n): a^{2^{i_0}k}\equiv \pm1 \pmod {p_\ell^{\alpha_\ell}} \text{ for every }\ell \bigr\rbrace.
 $$
 
 The map
