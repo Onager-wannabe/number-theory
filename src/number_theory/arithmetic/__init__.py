@@ -15,6 +15,11 @@ from number_theory.arithmetic.legendre import legendre_symbol
 from number_theory.arithmetic.mobius import mobius
 from number_theory.arithmetic.modular import mod_inverse
 from number_theory.arithmetic.modular_exponentiation import modular_pow
+from number_theory.arithmetic.multiplicative_order import (
+    is_primitive_root,
+    multiplicative_order,
+    primitive_roots,
+)
 from number_theory.arithmetic.primality import (
     is_prime,
     is_probable_prime,
@@ -30,6 +35,7 @@ __all__ = [
     "gcd_euclidean",
     "gcd_recursive",
     "is_prime",
+    "is_primitive_root",
     "is_probable_prime",
     "is_probable_prime_solovay_strassen",
     "jacobi_symbol",
@@ -42,4 +48,6 @@ __all__ = [
     "mobius",
     "mod_inverse",
     "modular_pow",
+    "multiplicative_order",
+    "primitive_roots",
 ]

@@ -17,6 +17,19 @@ The project emphasises:
 - Algorithm analysis and benchmarking
 - Mathematical documentation
 
+## Implemented functionality
+
+The arithmetic module currently includes:
+
+- Greatest common divisors and the extended Euclidean algorithm
+- Least common multiples
+- Modular inverses and modular exponentiation
+- Prime factorisation and primality testing
+- Euler's totient and Carmichael's lambda functions
+- Möbius, divisor-count and divisor-sum functions
+- Legendre and Jacobi symbols
+- Multiplicative orders and primitive roots
+
 ## Planned topics
 
 ### Elementary Number Theory
