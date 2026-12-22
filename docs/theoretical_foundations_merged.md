@@ -1449,7 +1449,7 @@ $$
 All strong liars belong to $$G_n$$. Therefore
 
 $$
-\frac{\#\{\text{strong liars in }1,\ldots,n-1\}}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
+\frac{\left|\{a\in\{1,\ldots,n-1\}: a\text{ is a strong liar}\}\right|}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
 $$
 
 Together with the prime-power case, this proves that the proportion
@@ -1576,12 +1576,12 @@ We prove a more general result.
 
 **Theorem.** Every finite subgroup of the multiplicative group of a field is cyclic.
 
-**Proof.** Let $$G$$ be a finite subgroup of the multiplicative group of a field. For each $$a\in G$$, let $$\operatorname{ord}(a)$$ denote its multiplicative order.
+**Proof.** Let $$G$$ be a finite subgroup of the multiplicative group of a field. For each $$a\in G$$, let $$\mathrm{ord}(a)$$ denote its multiplicative order.
 
 Define
 
 $$
-m=\operatorname{lcm}\{\operatorname{ord}(a):a\in G\}.
+m=\mathrm{lcm}\{\mathrm{ord}(a):a\in G\}.
 $$
 
 We first show that there exists an element of $$G$$ of order exactly $$m$$.
@@ -1597,7 +1597,7 @@ For each prime power $$q_i^{r_i}$$, the definition of the least common multiple 
 Write
 
 $$
-\operatorname{ord}(a_i)=q_i^{r_i}c_i,
+\mathrm{ord}(a_i)=q_i^{r_i}c_i,
 $$
 
 where $$q_i$$ does not divide $$c_i$$. Set
@@ -1609,7 +1609,7 @@ $$
 The order of a power of an element gives
 
 $$
-\operatorname{ord}(b_i) = \frac{\operatorname{ord}(a_i)} {\gcd(\operatorname{ord}(a_i),c_i)} = q_i^{r_i}.
+\mathrm{ord}(b_i) = \frac{\mathrm{ord}(a_i)} {\gcd(\mathrm{ord}(a_i),c_i)} = q_i^{r_i}.
 $$
 
 Since the group is abelian, the product
@@ -1621,7 +1621,7 @@ $$
 has order equal to the product of the pairwise coprime orders of its factors. Thus
 
 $$
-\operatorname{ord}(b) = q_1^{r_1}\cdots q_s^{r_s} = m.
+\mathrm{ord}(b) = q_1^{r_1}\cdots q_s^{r_s} = m.
 $$
 
 Now every element $$a\in G$$ satisfies
