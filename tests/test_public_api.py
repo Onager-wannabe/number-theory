@@ -3,6 +3,7 @@ from number_theory import (
     extended_gcd,
     gcd_euclidean,
     gcd_recursive,
+    is_carmichael_number,
     is_prime,
     is_probable_prime,
     is_probable_prime_solovay_strassen,
@@ -19,6 +20,9 @@ from number_theory.arithmetic import (
 )
 from number_theory.arithmetic import (
     gcd_recursive as arithmetic_gcd_recursive,
+)
+from number_theory.arithmetic import (
+    is_carmichael_number as arithmetic_is_carmichael_number,
 )
 from number_theory.arithmetic import (
     is_prime as arithmetic_is_prime,
@@ -39,6 +43,7 @@ def test_top_level_exports():
     assert modular_pow(2, 10, 1000) == 24
     assert is_prime(97) is True
     assert is_prime(100) is False
+    assert is_carmichael_number(561) is True
     assert is_probable_prime(97) is True
     assert is_probable_prime(100) is False
     assert is_probable_prime_solovay_strassen(97) is True
@@ -51,6 +56,7 @@ def test_arithmetic_exports():
     assert arithmetic_modular_pow(2, 10, 1000) == 24
     assert arithmetic_is_prime(97) is True
     assert arithmetic_is_prime(100) is False
+    assert arithmetic_is_carmichael_number(561) is True
     assert arithmetic_is_probable_prime(97) is True
     assert arithmetic_is_probable_prime(100) is False
     assert arithmetic_solovay_strassen(97) is True
@@ -67,6 +73,7 @@ def test_top_level_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "is_carmichael_number",
         "is_primitive_root",
         "multiplicative_order",
         "primitive_roots",
@@ -96,6 +103,7 @@ def test_arithmetic_all():
         "gcd_euclidean",
         "gcd_recursive",
         "is_prime",
+        "is_carmichael_number",
         "is_primitive_root",
         "multiplicative_order",
         "primitive_roots",

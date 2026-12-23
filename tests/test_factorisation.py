@@ -65,3 +65,31 @@ def test_all_factors_are_prime(n: int) -> None:
     factors = prime_factorisation(n)
 
     assert all(is_prime(prime) for prime in factors)
+
+
+@pytest.mark.parametrize(
+    ("n", "expected"),
+    [
+        (
+            1_000_003 * 1_000_033,
+            {1_000_003: 1, 1_000_033: 1},
+        ),
+        (
+            1_000_003**2,
+            {1_000_003: 2},
+        ),
+        (
+            1_009 * 1_013 * 1_019,
+            {1_009: 1, 1_013: 1, 1_019: 1},
+        ),
+        (
+            999_999_937 * 1_000_003,
+            {999_999_937: 1, 1_000_003: 1},
+        ),
+    ],
+)
+def test_factorisation_of_large_composite_numbers(
+    n: int,
+    expected: dict[int, int],
+) -> None:
+    assert prime_factorisation(n) == expected

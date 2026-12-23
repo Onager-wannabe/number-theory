@@ -645,7 +645,160 @@ number if and only if:
    p-1\mid n-1.
    $$
 
-### 11.1 The example 561
+### 11.1 Proof of Korselt's criterion
+
+We prove both directions of the criterion.
+
+#### Necessity
+
+Suppose that $$n$$ is a Carmichael number. Thus $$n$$ is
+composite and
+
+$$
+a^{n-1}\equiv1\pmod n
+$$
+
+for every integer $$a$$ relatively prime to $$n$$.
+
+We first prove that $$n$$ is squarefree.
+
+Suppose, to the contrary, that $$p^e\parallel n$$ for some
+prime $$p$$ and exponent $$e=v_p(n)\geq2$$. Choose an integer
+$$a$$ satisfying
+
+$$
+a\equiv1+p^{e-1}\pmod{p^e}
+$$
+
+and
+
+$$
+a\equiv1\pmod{q^f}
+$$
+
+for every other prime power $$q^f$$ exactly dividing $$n$$.
+The Chinese remainder theorem guarantees such an integer.
+It is relatively prime to $$n$$.
+
+Put $$k=n-1$$. Since $$p\mid n$$, we have $$p\nmid k$$.
+By the binomial theorem,
+
+$$
+(1+p^{e-1})^k
+\equiv1+kp^{e-1}\pmod{p^e}.
+$$
+
+Indeed, every term of degree at least two is divisible by
+$$p^{2e-2}$$, and $$2e-2\geq e$$.
+
+Since $$p\nmid k$$, the term $$kp^{e-1}$$ is not divisible by
+$$p^e$$. Consequently,
+
+$$
+a^{n-1}\not\equiv1\pmod{p^e},
+$$
+
+contradicting the Carmichael property. Hence $$n$$ is squarefree.
+
+Now let $$p$$ be any prime divisor of $$n$$. We show that
+
+$$
+p-1\mid n-1.
+$$
+
+Let $$x$$ be any non-zero residue modulo $$p$$. By the Chinese
+remainder theorem, there exists an integer $$a$$ such that
+
+$$
+a\equiv x\pmod p
+$$
+
+and
+
+$$
+a\equiv1\pmod q
+$$
+
+for every other prime divisor $$q$$ of $$n$$.
+
+Since $$n$$ is squarefree, these congruences cover all prime
+divisors of $$n$$. In particular, $$a$$ is relatively prime to
+$$n$$. The Carmichael property therefore gives
+
+$$
+x^{n-1}\equiv a^{n-1}\equiv1\pmod p.
+$$
+
+This holds for every non-zero residue $$x$$ modulo $$p$$.
+
+The multiplicative group of non-zero residues modulo a prime
+$$p$$ is cyclic of order $$p-1$$. It therefore contains an
+element of order $$p-1$$. Applying the preceding congruence to
+such a generator shows that
+
+$$
+p-1\mid n-1.
+$$
+
+This proves the necessity of both conditions.
+
+#### Sufficiency
+
+Conversely, suppose that $$n$$ is composite and squarefree, and
+that
+
+$$
+p-1\mid n-1
+$$
+
+for every prime divisor $$p$$ of $$n$$.
+
+Let $$a$$ be any integer relatively prime to $$n$$. For each
+prime divisor $$p$$ of $$n$$, Fermat's little theorem gives
+
+$$
+a^{p-1}\equiv1\pmod p.
+$$
+
+Since $$p-1\mid n-1$$, there is a positive integer $$k_p$$
+such that
+
+$$
+n-1=k_p(p-1).
+$$
+
+It follows that
+
+$$
+a^{n-1}
+=
+\left(a^{p-1}\right)^{k_p}
+\equiv1\pmod p.
+$$
+
+Thus
+
+$$
+a^{n-1}\equiv1\pmod p
+$$
+
+for every prime divisor $$p$$ of $$n$$.
+
+Because $$n$$ is squarefree, its prime divisors are pairwise
+coprime and their product is $$n$$. The Chinese remainder
+theorem now implies
+
+$$
+a^{n-1}\equiv1\pmod n.
+$$
+
+Since this holds for every integer $$a$$ relatively prime to
+$$n$$, the number $$n$$ is a Carmichael number.
+
+We have proved both directions, completing the proof of
+Korselt's criterion. $$\square$$
+
+### 11.2 The example 561
 
 We have
 

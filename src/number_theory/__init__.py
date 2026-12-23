@@ -7,6 +7,7 @@ from number_theory.arithmetic import (
     extended_gcd,
     gcd_euclidean,
     gcd_recursive,
+    is_carmichael_number,
     is_prime,
     is_primitive_root,
     is_probable_prime,
@@ -27,6 +28,7 @@ from number_theory.arithmetic import (
 
 __all__ = [
     "carmichael_lambda",
+    "is_carmichael_number",
     "chinese_remainder_theorem",
     "euler_totient",
     "extended_gcd",

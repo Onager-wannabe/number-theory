@@ -25,10 +25,18 @@ The arithmetic module currently includes:
 - Least common multiples
 - Modular inverses and modular exponentiation
 - Prime factorisation and primality testing
+- Sieve of Eratosthenes
+- Generalised Chinese Remainder Theorem
 - Euler's totient and Carmichael's lambda functions
+- Carmichael number detection
 - Möbius, divisor-count and divisor-sum functions
 - Legendre and Jacobi symbols
 - Multiplicative orders and primitive roots
+
+## Documentation
+
+- [Mathematical Foundations](docs/mathematical_foundations.md) — mathematical definitions, theorems, derivations and proofs.
+- [Benchmark Results](docs/benchmarks.md) — benchmark methodology, measured results and performance analysis.
 
 ## Planned topics
 
@@ -40,7 +48,6 @@ The arithmetic module currently includes:
 - Integer factorisation
 - Modular arithmetic
 - Congruences
-- Generalised Chinese Remainder Theorem (including non-coprime moduli)
 
 ### Algebraic Number Theory
 - Algebraic integers

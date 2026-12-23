@@ -1,4 +1,4 @@
-"""Benchmark the Jacobi symbol against SymPy."""
+"""Benchmark the Jacobi symbol against SymPy using distinct inputs."""
 
 from timeit import repeat
 
@@ -14,16 +14,26 @@ CASES = [
     (123456789, 1_000_000_007),
 ]
 
+INPUTS_PER_CASE = 100
+REPEATS = 7
 
-def benchmark(function, a: int, n: int, *, clear_sympy_cache: bool = False) -> float:
+
+def benchmark(
+    function,
+    inputs: list[tuple[int, int]],
+    *,
+    clear_sympy_cache: bool = False,
+) -> float:
     setup = clear_cache if clear_sympy_cache else lambda: None
+
     timings = repeat(
-        lambda: function(a, n),
-        repeat=7,
-        number=100,
+        lambda: [function(a, n) for a, n in inputs],
+        repeat=REPEATS,
+        number=1,
         setup=setup,
     )
-    return min(timings) / 100 * 1000
+
+    return min(timings) / len(inputs) * 1000
 
 
 def main() -> None:
@@ -31,13 +41,15 @@ def main() -> None:
     print("-" * 68)
 
     for a, n in CASES:
-        our_time = benchmark(jacobi_symbol, a, n)
+        inputs = [(a + i, n) for i in range(INPUTS_PER_CASE)]
+
+        our_time = benchmark(jacobi_symbol, inputs)
         sympy_time = benchmark(
             sympy_jacobi_symbol,
-            a,
-            n,
+            inputs,
             clear_sympy_cache=True,
         )
+
         speedup = sympy_time / our_time
 
         print(f"{a:12d} {n:16d} {our_time:12.6f} {sympy_time:12.6f} {speedup:9.2f}x")

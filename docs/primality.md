@@ -181,67 +181,6 @@ Although `is_prime` is exact for arbitrary-size integers, its
 trial-division fallback can take an impractical amount of time for
 large inputs.
 
-## Benchmarking
-
-The benchmark compares the exact and probabilistic implementations
-with `sympy.isprime`.
-
-The exact benchmark uses five repetitions and reports the median
-execution time per call. The probabilistic benchmark uses 40
-Miller-Rabin rounds.
-
-Run the benchmark using:
-
-```bash
-python benchmarks/benchmark_primality.py
-```
-
-### Exact primality testing
-
-Execution time in microseconds per call:
-
-| Input | Our algorithm | SymPy | Relative slowdown |
-|---|---:|---:|---:|
-| Small prime | 4.4399 | 0.9759 | 4.55x |
-| Small composite | 0.4522 | 0.3467 | 1.30x |
-| Medium prime | 7.4731 | 3.5155 | 2.13x |
-| Medium composite | 1.8549 | 3.7899 | 0.49x |
-| Large prime | 11.7949 | 3.9044 | 3.02x |
-| Large composite | 0.3949 | 0.3073 | 1.29x |
-
-The deterministic Miller-Rabin implementation is substantially faster
-than the previous trial-division implementation for prime inputs.
-It is also faster than SymPy for the tested medium composite input.
-
-### Probabilistic primality testing
-
-Execution time in microseconds per call, using 40 rounds:
-
-| Input | Our algorithm | SymPy | Relative slowdown |
-|---|---:|---:|---:|
-| 127-bit prime | 1,313.9347 | 55.0128 | 23.88x |
-| Large composite | 44.4534 | 18.4032 | 2.42x |
-
-The probabilistic implementation performs 40 independently sampled
-Miller-Rabin rounds. Its main purpose is to provide a straightforward
-probabilistic test for large integers, rather than to outperform
-SymPy's highly optimised primality-testing implementation.
-
-### Observations
-
-- Deterministic Miller-Rabin removes the main performance limitation
-  of trial division for integers smaller than $$2^{64}$$.
-- The exact implementation remains competitive for the tested inputs,
-  although SymPy is faster in most cases.
-- The probabilistic implementation has a configurable error bound
-  determined by the number of rounds.
-- More rounds increase execution time while reducing the probability
-  of a composite integer being classified as probably prime.
-
-These results are specific to the tested environment and should not
-be treated as universal performance guarantees.
-
-
 ## Solovay–Strassen primality test
 
 The Solovay–Strassen test is a probabilistic primality test based on
@@ -332,30 +271,3 @@ The implementation reuses the library's `gcd_euclidean` and
 `jacobi_symbol` functions. It is provided as a separate algorithm;
 the Miller–Rabin implementation remains the default
 `is_probable_prime` test.
-
-
-### Benchmark results
-
-The separate benchmark compares Miller-Rabin and Solovay-Strassen
-using 40 rounds. It also includes SymPy's `isprime` as an external
-reference. The median execution times below are in microseconds
-per call:
-
-| Input | Miller-Rabin | Solovay-Strassen | SymPy |
-|---|---:|---:|---:|
-| 127-bit prime | 1,304.7426 | 2,111.5013 | 55.8417 |
-| Large composite | 45.5892 | 34.1541 | 17.8341 |
-
-In this run, Solovay-Strassen was slower for the prime input but
-faster for the composite input. SymPy was faster in both cases.
-SymPy uses its own optimised primality-testing strategy, so this is
-not a direct comparison of identical algorithms.
-
-Run this benchmark with:
-
-```bash
-python benchmarks/benchmark_solovay_strassen.py
-```
-
-The measurements depend on the execution environment and are not
-universal performance guarantees.
