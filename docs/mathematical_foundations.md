@@ -628,7 +628,7 @@ residuosity modulo a composite denominator.
 A composite positive integer $$n$$ is a Carmichael number if
 
 $$
-a^{n-1}\\\\equiv1\\\\pmod n
+a^{n-1}\equiv1\pmod n
 $$
 
 for every integer $$a$$ relatively prime to $$n$$.
@@ -642,7 +642,7 @@ Carmichael number if and only if both of the following conditions hold:
 2. Every prime divisor $$p$$ of $$n$$ satisfies
 
 $$
-p-1\\\\mid n-1.
+p-1\mid n-1.
 $$
 
 ### 11.1 Proof of Korselt's criterion
