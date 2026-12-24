@@ -1935,9 +1935,9 @@ Then
 $$
 \begin{aligned}
 v_p\left(\gcd(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r)\right)
-&=\min\left(\max_{i<r}v_i,v\right)\\
-&=\max_{i<r}\min(v_i,v)\\
-&=v_p\left(\mathrm{lcm}_{i<r}\gcd(n_i,n_r)\right).
+&=\min\left(\max_{i\lt r}v_i,v\right)\\
+&=\max_{i\lt r}\min(v_i,v)\\
+&=v_p\left(\mathrm{lcm}_{i\lt r}\gcd(n_i,n_r)\right).
 \end{aligned}
 $$
 
