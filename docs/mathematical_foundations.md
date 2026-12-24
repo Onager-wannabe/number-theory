@@ -2810,7 +2810,223 @@ If $$a=b=0$$, every pair is a solution when $$c=0$$, and no solution exists othe
 
 The function `solve_linear_diophantine` returns one solution or `None`. See [Linear Diophantine equations](diophantine.md) for API usage.
 
-## 17. Comparison of the primality tests
+## 17. Pell equations and continued fractions
+
+Pell's equation is
+
+$$
+x^2-Dy^2=1,
+$$
+
+where $$D$$ is a positive non-square integer and $$x,y$$ are positive integers.
+
+Its solutions are intimately connected with the continued fraction expansion of $$\sqrt D$$.
+
+### 17.1 Periodic continued fractions
+
+Every quadratic irrational has an eventually periodic simple continued fraction. In particular,
+
+$$
+\sqrt D=[a_0;\overline{a_1,\ldots,a_L}],
+$$
+
+where $$a_0=\lfloor\sqrt D\rfloor$$ and $$L$$ is the period length.
+
+The period can be computed using the recurrence
+
+$$
+m_0=0,\qquad d_0=1,\qquad a_0=\lfloor\sqrt D\rfloor,
+$$
+
+$$
+m_{n+1}=d_na_n-m_n,
+$$
+
+$$
+d_{n+1}=\frac{D-m_{n+1}^2}{d_n},
+$$
+
+$$
+a_{n+1}=
+\left\lfloor\frac{a_0+m_{n+1}}{d_{n+1}}\right\rfloor.
+$$
+
+For a non-square positive integer $$D$$, the period ends when the coefficient $$2a_0$$ is reached.
+
+### 17.2 Convergents
+
+Let $$p_n/q_n$$ denote the convergents of the continued fraction. They satisfy
+
+$$
+p_{-2}=0,\quad p_{-1}=1,
+\qquad
+q_{-2}=1,\quad q_{-1}=0,
+$$
+
+and
+
+$$
+p_n=a_np_{n-1}+p_{n-2},
+$$
+
+$$
+q_n=a_nq_{n-1}+q_{n-2}.
+$$
+
+The determinant identity
+
+$$
+p_nq_{n-1}-p_{n-1}q_n=(-1)^{n-1}
+$$
+
+follows by induction. It implies that every convergent is in lowest terms.
+
+### 17.3 The fundamental solution
+
+**Theorem.** Let $$L$$ be the period length of the continued fraction of $$\sqrt D$$. The fundamental positive solution of
+
+$$
+x^2-Dy^2=1
+$$
+
+is given by the convergent $$p_n/q_n$$ with
+
+$$
+n=
+\begin{cases}
+L-1,&\text{if }L\text{ is even},\\
+2L-1,&\text{if }L\text{ is odd}.
+\end{cases}
+$$
+
+Thus,
+
+$$
+x_1=p_n,\qquad y_1=q_n.
+$$
+
+**Proof.** We use the standard convergent theorem for periodic continued fractions of quadratic irrationals. For the continued fraction of $$\sqrt D$$, its complete-quotient recurrence gives
+
+$$
+p_{L-1}^2-Dq_{L-1}^2=(-1)^L.
+$$
+
+More generally, applying the period recurrence twice gives
+
+$$
+p_{2L-1}^2-Dq_{2L-1}^2=1
+$$
+
+when $$L$$ is odd. These identities follow by expressing one period as a product of the matrices
+
+$$
+\begin{pmatrix}a_j&1\\1&0\end{pmatrix}
+$$
+
+and using the periodicity of the complete quotients.
+
+It remains to establish minimality. If $$x,y$$ are positive integers satisfying the Pell equation, then
+
+$$
+\left|\sqrt D-\frac xy\right|
+=
+\frac{1}{y^2(\sqrt D+x/y)}
+<
+\frac{1}{2y^2}.
+$$
+
+The convergent criterion therefore implies that $$x/y$$ is a convergent of $$\sqrt D$$. The period recurrence determines the first convergent whose norm is $$+1$$: its index is $$L-1$$ for even $$L$$ and $$2L-1$$ for odd $$L$$. Since the denominators of the convergents are strictly increasing, no earlier positive convergent can give a smaller positive solution. This proves the theorem. $$\square$$
+
+### 17.4 Generating all positive solutions
+
+Let
+
+$$
+\varepsilon=x_1+y_1\sqrt D
+$$
+
+be the fundamental positive unit, where $$x_1,y_1$$ are given by the theorem above. Its norm is
+
+$$
+N(\varepsilon)
+=(x_1+y_1\sqrt D)(x_1-y_1\sqrt D)
+=x_1^2-Dy_1^2=1.
+$$
+
+All positive solutions are obtained from its positive integer powers:
+
+$$
+x_n+y_n\sqrt D=\varepsilon^n,
+\qquad n\geq1.
+$$
+
+Multiplication gives the recurrence
+
+$$
+x_{n+1}=x_nx_1+Dy_ny_1,
+$$
+
+$$
+y_{n+1}=x_ny_1+y_nx_1.
+$$
+
+The norm is multiplicative, so every generated pair satisfies
+
+$$
+x_n^2-Dy_n^2=1.
+$$
+
+Conversely, let $$\alpha=x+y\sqrt D>1$$ be any unit of norm $$1$$ with positive integer coefficients. By the defining minimality of the fundamental unit, $$\varepsilon$$ is the smallest such unit greater than $$1$$. Choose the integer
+
+$$
+k=\left\lfloor\frac{\log\alpha}{\log\varepsilon}\right\rfloor.
+$$
+
+Then
+
+$$
+1\leq\frac{\alpha}{\varepsilon^k}<\varepsilon.
+$$
+
+Because $$N(\alpha)=N(\varepsilon)=1$$, the quotient $$\alpha/\varepsilon^k$$ also has norm $$1$$. It belongs to $$\mathbb Z[\sqrt D]$$: the inverse of a norm-one element $$a+b\sqrt D$$ is $$a-b\sqrt D$$, so multiplication preserves integer coefficients. If the quotient were greater than $$1$$, it would be a positive unit smaller than the fundamental unit, contradicting its minimality. Hence the quotient is $$1$$, and
+
+$$
+\alpha=\varepsilon^k.
+$$
+
+Thus every positive solution is a positive integer power of the fundamental unit.
+
+### 17.5 Example
+
+For $$D=13$$,
+
+$$
+\sqrt{13}=[3;\overline{1,1,1,1,6}],
+$$
+
+so the period length is $$L=5$$. Since it is odd, the relevant convergent has index
+
+$$
+n=2L-1=9.
+$$
+
+It gives
+
+$$
+\frac{p_9}{q_9}=\frac{649}{180},
+$$
+
+and hence
+
+$$
+649^2-13\cdot180^2=1.
+$$
+
+The fundamental solution is therefore $$(649,180)$$.
+
+The implementation is documented in [Pell equations and continued fractions](pell.md).
+
+## 18. Comparison of the primality tests
 
 | Test | Main mathematical tool | Error bound per round |
 |---|---|---:|
@@ -2835,7 +3051,7 @@ Both tests have one-sided error:
 - A composite result is conclusive.
 - A probable-prime result is not, in general, a proof of primality.
 
-## 18. Further mathematical directions
+## 19. Further mathematical directions
 
 The material developed here leads naturally to several further topics:
 
@@ -2845,7 +3061,7 @@ The material developed here leads naturally to several further topics:
 4. Deterministic primality testing and the AKS theorem.
 5. Quadratic reciprocity and its applications in computational number theory.
 
-## 19. Summary of the mathematical relationships
+## 20. Summary of the mathematical relationships
 
 The main ideas form the following chain:
 
@@ -2864,10 +3080,11 @@ The main ideas form the following chain:
 13. Primitive roots are generators of cyclic unit groups. They exist modulo $$2$$, $$4$$, odd prime powers and twice odd prime powers, and their number is $$\varphi(\varphi(n))$$ whenever they exist.
 14. Prime-adic valuations measure prime exponents in integers and factorials. Legendre's formula gives factorial valuations, while Kummer's theorem characterises binomial divisibility through carries in base-$$p$$ addition.
 15. Linear Diophantine equations are solvable precisely when the gcd of their coefficients divides the right-hand side. Bézout's identity constructs a particular solution, and the extended Euclidean algorithm provides an effective implementation; all solutions form an integer one-parameter family.
+16\. Pell equations connect periodic continued fractions of quadratic irrationals with fundamental units in real quadratic orders; powers of the fundamental unit generate all positive solutions.
 
 These results connect elementary number theory, finite group theory, divisibility and efficient algorithms.
 
-## 20. Suggested references
+## 21. Suggested references
 
 - G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*.
 - Kenneth H. Rosen, *Elementary Number Theory and Its Applications*.
@@ -2876,8 +3093,9 @@ These results connect elementary number theory, finite group theory, divisibilit
 
 The references provide further treatments of quadratic reciprocity, Jacobi symbols, Carmichael numbers and probabilistic primality testing.
 
-## 21. Related project documentation
+## 22. Related project documentation
 
 - [Legendre symbol and its computational properties](legendre.md).
 - [Primality algorithms and their implementation](primality.md).
 - [Quadratic reciprocity and primality theory](quadratic_reciprocity_and_primality_theory.md).
+- [Pell equations and continued fractions](pell.md).

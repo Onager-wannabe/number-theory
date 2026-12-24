@@ -25,6 +25,11 @@ from number_theory.arithmetic.multiplicative_order import (
     multiplicative_order,
     primitive_roots,
 )
+from number_theory.arithmetic.pell import (
+    continued_fraction_sqrt,
+    pell_fundamental_solution,
+    pell_solutions,
+)
 from number_theory.arithmetic.primality import (
     is_prime,
     is_probable_prime,
@@ -37,6 +42,7 @@ from number_theory.arithmetic.valuation import p_adic_valuation
 __all__ = [
     "binomial_valuation",
     "carmichael_lambda",
+    "continued_fraction_sqrt",
     "is_carmichael_number",
     "chinese_remainder_theorem",
     "euler_totient",
@@ -62,4 +68,6 @@ __all__ = [
     "multiplicative_order",
     "primitive_roots",
     "p_adic_valuation",
+    "pell_fundamental_solution",
+    "pell_solutions",
 ]

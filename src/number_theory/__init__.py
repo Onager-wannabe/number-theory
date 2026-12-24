@@ -4,6 +4,7 @@ from number_theory.arithmetic import (
     binomial_valuation,
     carmichael_lambda,
     chinese_remainder_theorem,
+    continued_fraction_sqrt,
     euler_totient,
     extended_gcd,
     factorial_valuation,
@@ -22,6 +23,8 @@ from number_theory.arithmetic import (
     modular_pow,
     multiplicative_order,
     p_adic_valuation,
+    pell_fundamental_solution,
+    pell_solutions,
     prime_factorisation,
     primitive_roots,
     sieve_of_eratosthenes,
@@ -33,6 +36,7 @@ from number_theory.arithmetic import (
 __all__ = [
     "binomial_valuation",
     "carmichael_lambda",
+    "continued_fraction_sqrt",
     "is_carmichael_number",
     "chinese_remainder_theorem",
     "euler_totient",
@@ -58,4 +62,6 @@ __all__ = [
     "multiplicative_order",
     "primitive_roots",
     "p_adic_valuation",
+    "pell_fundamental_solution",
+    "pell_solutions",
 ]

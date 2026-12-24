@@ -99,6 +99,9 @@ def test_top_level_all():
         "mod_inverse",
         "modular_pow",
         "p_adic_valuation",
+        "continued_fraction_sqrt",
+        "pell_fundamental_solution",
+        "pell_solutions",
     }
 
 
@@ -133,6 +136,9 @@ def test_arithmetic_all():
         "mod_inverse",
         "modular_pow",
         "p_adic_valuation",
+        "continued_fraction_sqrt",
+        "pell_fundamental_solution",
+        "pell_solutions",
     }
 
 
@@ -261,3 +267,22 @@ def test_solve_linear_diophantine_public_api():
     assert top_level is arithmetic
     assert top_level(15, 25, 5) == (2, -1)
     assert top_level(15, 25, 7) is None
+
+
+def test_pell_public_api() -> None:
+    from number_theory import continued_fraction_sqrt as top_level_cf
+    from number_theory import pell_fundamental_solution as top_level_fundamental
+    from number_theory import pell_solutions as top_level_solutions
+    from number_theory.arithmetic import continued_fraction_sqrt as arithmetic_cf
+    from number_theory.arithmetic import (
+        pell_fundamental_solution as arithmetic_fundamental,
+    )
+    from number_theory.arithmetic import pell_solutions as arithmetic_solutions
+
+    assert top_level_cf is arithmetic_cf
+    assert top_level_fundamental is arithmetic_fundamental
+    assert top_level_solutions is arithmetic_solutions
+
+    assert top_level_cf(2) == (1, [2])
+    assert top_level_fundamental(2) == (3, 2)
+    assert top_level_solutions(2, 3) == [(3, 2), (17, 12), (99, 70)]
