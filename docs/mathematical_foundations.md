@@ -670,14 +670,8 @@ for every integer a relatively prime to n.
 Such numbers pass Fermat's primality test for every admissible base.
 
 Korselt's criterion states that a composite integer n is a Carmichael
-number if and only if:
-
-1. n is squarefree.
-2. For every prime p dividing n,
-
-   $$
-   p-1\mid n-1.
-   $$
+number if and only if n is squarefree and, for every prime p dividing n,
+p-1 divides n-1.
 
 ### 11.1 Proof of Korselt's criterion
 
