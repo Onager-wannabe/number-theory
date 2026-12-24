@@ -116,7 +116,7 @@ for every non-negative integer $$k$$.
 Write the exponent in binary:
 
 $$
-k=\sum_{i=0}^{r}\varepsilon_i2^i, \qquad \varepsilon_i\in\{0,1\}.
+k=\sum_{i=0}^{r}\varepsilon_i2^i, \qquad \varepsilon_i\in\lbrace0,1\rbrace.
 $$
 
 Then
@@ -143,7 +143,7 @@ If $$p$$ is prime, every non-zero residue modulo $$p$$ has a multiplicative inve
 The non-zero residue classes therefore form a finite group:
 
 $$
-\mathbb F_p^\times = \{1,2,\ldots,p-1\}.
+\mathbb F_p^\times = \lbrace1,2,\ldots,p-1\rbrace.
 $$
 
 Its order is
@@ -1151,7 +1151,7 @@ theorem.
 of integers in
 
 $$
-\{2,\ldots,n-2\}
+\lbrace2,\ldots,n-2\rbrace
 $$
 
 that are strong liars for $$n$$ is strictly less than
@@ -1182,7 +1182,7 @@ $$
 a^{2^i k}\equiv -1\pmod n
 $$
 
-for some $$i\in\{0,\ldots,e-1\}$$.
+for some $$i\in\lbrace0,\ldots,e-1\rbrace$$.
 
 We first count strong liars among all integers from $$1$$ to
 $$n-1$$. Let $$G$$ denote the number of such liars. Since neither
@@ -1331,7 +1331,7 @@ Suppose that $$n$$ is not a prime power.
 Choose the largest integer
 
 $$
-i_0\in\{0,\ldots,e-1\}
+i_0\in\lbrace0,\ldots,e-1\rbrace
 $$
 
 for which there exists an integer $$a_0$$ satisfying
@@ -1353,7 +1353,7 @@ To see that this is a subgroup, consider the homomorphism
 $$
 U(n)\longrightarrow U(n),\qquad a\longmapsto a^{2^{i_0}k}.
 $$
-The set $$\{1,-1\}$$ is a subgroup of $$U(n)$$, and
+The set $$\lbrace1,-1\rbrace$$ is a subgroup of $$U(n)$$, and
 $$G_n$$ is its inverse image under this homomorphism. Thus
 $$G_n$$ is a subgroup of $$U(n)$$. It contains every strong liar:
 
@@ -1503,7 +1503,7 @@ U(n)\longrightarrow U(n),\qquad a\longmapsto a^{2^{i_0}k}
 $$
 is a homomorphism. The set of elements whose image has each
 prime-power component equal to either $$1$$ or $$-1$$ is the
-inverse image of the subgroup $$\{\pm1\}^r$$. Thus
+inverse image of the subgroup $$\lbrace\pm1\rbrace^r$$. Thus
 $$H_n$$ is a subgroup of $$U(n)$$. Moreover,
 $$
 U(n)\supseteq H_n\supseteq G_n.
@@ -1512,7 +1512,7 @@ $$
 Consider the homomorphism
 
 $$
-f:H_n\longrightarrow \{\pm1\}^r
+f:H_n\longrightarrow \lbrace\pm1\rbrace^r
 $$
 
 defined by
@@ -1561,7 +1561,7 @@ $$
 
 Thus the required sign vector belongs to the image. The sign
 vectors with a single negative component generate
-$$\{\pm1\}^r$$, proving surjectivity.
+$$\lbrace\pm1\rbrace^r$$, proving surjectivity.
 
 It follows that
 
@@ -1573,14 +1573,14 @@ On the other hand, every element of $$G_n$$ has the same sign
 modulo every prime-power component. Hence
 
 $$
-f(G_n)= \{(1,\ldots,1),(-1,\ldots,-1)\},
+f(G_n)= \lbrace(1,\ldots,1),(-1,\ldots,-1)\rbrace,
 $$
 
 which has order two.
 
 Let
 $$
-D=\{(1,\ldots,1),(-1,\ldots,-1)\} \subseteq\{\pm1\}^r.
+D=\lbrace(1,\ldots,1),(-1,\ldots,-1)\rbrace \subseteq\lbrace\pm1\rbrace^r.
 $$
 By the Chinese remainder theorem, an element of $$H_n$$ has
 its $$2^{i_0}k$$-th power congruent to $$1$$ modulo every
@@ -1630,7 +1630,7 @@ $$
 All strong liars belong to $$G_n$$. Therefore
 
 $$
-\frac{\left|\{a\in\{1,\ldots,n-1\}: a\text{ is a strong liar}\}\right|}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
+\frac{\left|\lbracea\in\lbrace1,\ldots,n-1\rbrace: a\text{ is a strong liar}\rbrace\right|}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
 $$
 
 Together with the prime-power case, this proves that the proportion
@@ -2069,7 +2069,7 @@ We prove a more general result.
 Define
 
 $$
-m=\mathrm{lcm}\{\mathrm{ord}(a):a\in G\}.
+m=\mathrm{lcm}\lbrace\mathrm{ord}(a):a\in G\rbrace.
 $$
 
 We first show that there exists an element of $$G$$ of order exactly $$m$$.
@@ -2282,7 +2282,7 @@ Equivalently, the powers of $$g$$ generate every invertible residue
 class modulo $$n$$:
 
 $$
-U(n)=\{1,g,g^2,\ldots,g^{\varphi(n)-1}\}.
+U(n)=\lbrace1,g,g^2,\ldots,g^{\varphi(n)-1}\rbrace.
 $$
 
 Thus a primitive root exists precisely when the multiplicative group
@@ -2425,8 +2425,8 @@ one primitive root is known:
 
 $$
 \boxed{
-\{g^j:1\leq j\leq\varphi(n),\
-\gcd(j,\varphi(n))=1\}.
+\lbraceg^j:1\leq j\leq\varphi(n),\
+\gcd(j,\varphi(n))=1\rbrace.
 }
 $$
 
@@ -2465,7 +2465,7 @@ $$
 and the primitive roots are
 
 $$
-\{3,5\}.
+\lbrace3,5\rbrace.
 $$
 
 Their number is
@@ -2478,7 +2478,7 @@ Modulo $$8$$ no primitive root exists, since $$8$$ is not among the
 moduli in the existence theorem. Indeed,
 
 $$
-U(8)=\{1,3,5,7\}
+U(8)=\lbrace1,3,5,7\rbrace
 $$
 
 is not cyclic: every element has order at most two.
@@ -2487,7 +2487,261 @@ These results connect the abstract structure of finite groups with
 the concrete algorithms used to calculate multiplicative orders and
 primitive roots.
 
-## 15. Comparison of the primality tests
+## 15. Prime-adic valuations
+
+### 15.1 Definition and basic properties
+
+Let $$p$$ be a prime and let $$n$$ be a non-zero integer. The
+p-adic valuation of $$n$$ is
+
+$$
+v_p(n)=\max\lbracek\geq 0:p^k\mid n\rbrace.
+$$
+
+We also define
+
+$$
+v_p(0)=+\infty.
+$$
+
+The sign of an integer does not affect its valuation. For example,
+
+$$
+72=2^3\cdot 3^2,
+$$
+
+so
+
+$$
+v_2(72)=3,\qquad v_3(72)=2.
+$$
+
+The valuation satisfies
+
+$$
+v_p(ab)=v_p(a)+v_p(b)
+$$
+
+for all integers $$a,b$$, with the usual convention for infinity.
+It also satisfies
+
+$$
+v_p(a+b)\geq\min\lbracev_p(a),v_p(b)\rbrace.
+$$
+
+If the two valuations are different, equality holds.
+
+To see the last statement, suppose that
+$$v_p(a)<v_p(b)$$. Write
+
+$$
+a=p^r u,\qquad b=p^s v,
+$$
+
+where $$p\nmid u,v$$ and $$r<s$$. Then
+
+$$
+a+b=p^r(u+p^{s-r}v).
+$$
+
+The expression in parentheses is not divisible by $$p$$.
+Therefore $$v_p(a+b)=r$$.
+
+### 15.2 Legendre's formula
+
+For a non-negative integer $$n$$ and a prime $$p$$, the valuation
+of the factorial is
+
+$$
+v_p(n!)=
+\sum_{j=1}^{\infty}
+\left\lfloor\frac{n}{p^j}\right\rfloor.
+$$
+
+Only finitely many terms are non-zero.
+
+**Proof.** Each multiple of $$p$$ contributes at least one factor
+of $$p$$ to $$n!$$. Each multiple of $$p^2$$ contributes one
+additional factor. The same argument applies to higher powers.
+
+There are exactly
+
+$$
+\left\lfloor\frac{n}{p^j}\right\rfloor
+$$
+
+multiples of $$p^j$$ among the integers from $$1$$ to $$n$$.
+Summing these contributions counts every factor of $$p$$ exactly
+once. This proves the formula. $$\square$$
+
+There is also a useful digit-sum form. Write the base-$$p$$
+expansion of $$n$$ as
+
+$$
+n=a_0+a_1p+\cdots+a_mp^m,
+$$
+
+where $$0\leq a_i<p$$. Define
+
+$$
+s_p(n)=a_0+a_1+\cdots+a_m.
+$$
+
+Then
+
+$$
+\boxed{v_p(n!)=\frac{n-s_p(n)}{p-1}}.
+$$
+
+**Proof.** By Legendre's formula,
+
+$$
+v_p(n!)=
+\sum_{j=1}^{m}
+\left\lfloor\frac{n}{p^j}\right\rfloor.
+$$
+
+The base-$$p$$ expansion gives
+
+$$
+\left\lfloor\frac{n}{p^j}\right\rfloor
+=
+\sum_{i=j}^{m}a_i p^{i-j}.
+$$
+
+Reversing the order of summation yields
+
+$$
+v_p(n!)
+=
+\sum_{i=1}^{m}a_i(1+p+\cdots+p^{i-1}).
+$$
+
+Using the geometric sum,
+
+$$
+v_p(n!)
+=
+\sum_{i=1}^{m}a_i\frac{p^i-1}{p-1}
+=
+\frac{n-s_p(n)}{p-1}.
+$$
+
+This proves the identity. $$\square$$
+
+### 15.3 Valuations of binomial coefficients
+
+For $$0\leq k\leq n$$,
+
+$$
+\binom{n}{k}=\frac{n!}{k!(n-k)!}.
+$$
+
+Taking valuations gives
+
+$$
+\boxed{
+v_p\binom{n}{k}
+=
+v_p(n!)-v_p(k!)-v_p((n-k)!).
+}
+$$
+
+Substituting Legendre's formula gives
+
+$$
+v_p\binom{n}{k}
+=
+\sum_{j=1}^{\infty}
+\left(
+\left\lfloor\frac{n}{p^j}\right\rfloor
+-
+\left\lfloor\frac{k}{p^j}\right\rfloor
+-
+\left\lfloor\frac{n-k}{p^j}\right\rfloor
+\right).
+$$
+
+The digit-sum formula gives another expression:
+
+$$
+\boxed{
+v_p\binom{n}{k}
+=
+\frac{s_p(k)+s_p(n-k)-s_p(n)}{p-1}.
+}
+$$
+
+### 15.4 Kummer's theorem
+
+**Theorem (Kummer).** The exponent of a prime $$p$$ in
+$$\binom{n}{k}$$ equals the number of carries when adding
+$$k$$ and $$n-k$$ in base $$p$$.
+
+**Proof.** Consider the base-$$p$$ addition of $$k$$ and $$n-k$$.
+Let $$c_i$$ denote the carry from digit position $$i$$ to
+position $$i+1$$. Set $$c_{-1}=0$$ and take all sufficiently
+large carries to be zero.
+
+Let $$x_i,y_i,z_i$$ be the digits of $$k,n-k,n$$ respectively.
+At each position,
+
+$$
+x_i+y_i+c_{i-1}=z_i+pc_i.
+$$
+
+Extend the digit expansions by zeros. Since all sufficiently large
+carries vanish, summing over all positions $$i\geq 0$$ gives
+
+$$
+s_p(k)+s_p(n-k)-s_p(n)
+=
+(p-1)\sum_i c_i.
+$$
+
+Each carry is either zero or one. Thus the sum on the right
+counts the carries.
+
+By the digit-sum formula,
+
+$$
+v_p\binom{n}{k}
+=
+\frac{s_p(k)+s_p(n-k)-s_p(n)}{p-1}.
+$$
+
+Consequently,
+
+$$
+v_p\binom{n}{k}=\sum_i c_i.
+$$
+
+This is exactly the number of carries. $$\square$$
+
+### 15.5 Divisibility consequences
+
+Kummer's theorem gives an immediate criterion:
+
+$$
+p\nmid\binom{n}{k}
+$$
+
+if and only if adding $$k$$ and $$n-k$$ in base $$p$$ produces
+no carries.
+
+More generally, the binomial coefficient is divisible by
+$$p^r$$ if and only if the addition produces at least $$r$$
+carries.
+
+These results connect factorial valuations, base expansions
+and divisibility properties of binomial coefficients.
+
+The library implements these calculations through
+`p_adic_valuation`, `factorial_valuation` and
+`binomial_valuation`. See [Prime-adic valuations](valuation.md)
+for the API documentation.
+
+## 16. Comparison of the primality tests
 
 | Test | Main mathematical tool | Error bound per round |
 |---|---|---:|
@@ -2512,7 +2766,7 @@ Both tests have one-sided error:
 - A composite result is conclusive.
 - A probable-prime result is not, in general, a proof of primality.
 
-## 16. Further mathematical directions
+## 17. Further mathematical directions
 
 The material developed here leads naturally to several further topics:
 
@@ -2522,7 +2776,7 @@ The material developed here leads naturally to several further topics:
 4. Deterministic primality testing and the AKS theorem.
 5. Quadratic reciprocity and its applications in computational number theory.
 
-## 17. Summary of the mathematical relationships
+## 18. Summary of the mathematical relationships
 
 The main ideas form the following chain:
 
@@ -2539,10 +2793,11 @@ The main ideas form the following chain:
 11. The Chinese remainder theorem explains how the behaviour modulo prime-power factors combines modulo a composite integer.
 12. Multiplicative orders describe the orders of individual elements in unit groups; Carmichael's function provides an upper bound used by the order-reduction algorithm.
 13. Primitive roots are generators of cyclic unit groups. They exist modulo $$2$$, $$4$$, odd prime powers and twice odd prime powers, and their number is $$\varphi(\varphi(n))$$ whenever they exist.
+14. Prime-adic valuations measure prime exponents in integers and factorials. Legendre's formula gives factorial valuations, while Kummer's theorem characterises binomial divisibility through carries in base-$$p$$ addition.
 
-These results connect elementary number theory, finite group theory and efficient algorithms.
+These results connect elementary number theory, finite group theory, divisibility and efficient algorithms.
 
-## 18. Suggested references
+## 19. Suggested references
 
 - G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*.
 - Kenneth H. Rosen, *Elementary Number Theory and Its Applications*.
@@ -2551,7 +2806,7 @@ These results connect elementary number theory, finite group theory and efficien
 
 The references provide further treatments of quadratic reciprocity, Jacobi symbols, Carmichael numbers and probabilistic primality testing.
 
-## 19. Related project documentation
+## 20. Related project documentation
 
 - [Legendre symbol and its computational properties](legendre.md).
 - [Primality algorithms and their implementation](primality.md).

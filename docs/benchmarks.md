@@ -978,3 +978,81 @@ Execution time in milliseconds:
   factor-search times.
 
 Reproduction command: `python benchmarks/benchmark_pollard_strategies.py`
+
+## Prime-adic, factorial and binomial valuations
+
+### Methodology
+
+This experiment measures the execution time of the three valuation
+functions:
+
+- `p_adic_valuation(n, p)`
+- `factorial_valuation(n, p)`
+- `binomial_valuation(n, k, p)`
+
+For each input, the benchmark first calibrates the number of calls
+to approximately 0.1 seconds per repetition. It then reports the
+best average execution time over seven repetitions in microseconds
+per call. The number of calls is capped at 100,000 per repetition.
+
+The inputs increase in size to illustrate how the implementations scale.
+The factorial and binomial valuation functions use Legendre's formula
+and do not construct factorials or binomial coefficients.
+
+The benchmark reports the computed result alongside each measurement.
+Correctness is independently covered by the unit tests, which compare
+the functions against direct calculations for manageable input sizes.
+
+### Results
+
+Execution time in microseconds per call:
+
+**Prime-adic valuation**
+
+| Input exponent | Prime | Time (us) | Result |
+|---:|---:|---:|---:|
+| 100 | 2 | 16.6006 | 100 |
+| 1,000 | 3 | 1,030.2896 | 1,000 |
+| 5,000 | 5 | 32,556.7675 | 5,000 |
+| 10,000 | 2 | 30,265.3057 | 10,000 |
+
+**Factorial valuation**
+
+| n | Prime | Time (us) | Result |
+|---:|---:|---:|---:|
+| 1,000 | 2 | 1.8343 | 994 |
+| 100,000 | 2 | 2.4818 | 99,994 |
+| 10,000,000 | 2 | 2.9756 | 9,999,992 |
+| 1,000,000,000 | 2 | 3.4504 | 999,999,987 |
+
+**Binomial valuation**
+
+| n | k | Prime | Time (us) | Result |
+|---:|---:|---:|---:|---:|
+| 1,000 | 500 | 2 | 5.7055 | 6 |
+| 100,000 | 50,000 | 2 | 7.3877 | 6 |
+| 10,000,000 | 5,000,000 | 2 | 9.1834 | 8 |
+| 1,000,000,000 | 500,000,000 | 2 | 10.3489 | 13 |
+
+### Observations
+
+- `p_adic_valuation` uses repeated division. Its running time
+  therefore depends on the exponent of the prime in the input and
+  on the cost of arithmetic on increasingly large integers.
+- `factorial_valuation` uses Legendre's formula, repeatedly dividing
+  the argument by the prime. Its running time grows logarithmically
+  with n in terms of the number of divisions.
+- `binomial_valuation` applies Legendre's formula to n, k and n-k.
+  It avoids constructing the potentially enormous binomial coefficient.
+- The factorial valuation remains below 3.5 microseconds per call
+  for the tested inputs, including n = 1,000,000,000.
+- The binomial valuation remains below 13 microseconds per call
+  for the tested inputs, including n = 1,000,000,000.
+- These measurements demonstrate the practical benefit of using
+  valuation formulae rather than explicitly constructing factorials
+  and binomial coefficients.
+- Timings depend on the machine, Python implementation and system load.
+  They should be interpreted as measurements of this implementation,
+  not universal performance guarantees.
+
+Reproduction command: `python benchmarks/benchmark_valuation.py`

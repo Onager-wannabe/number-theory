@@ -1,10 +1,12 @@
 """Elementary arithmetic algorithms."""
 
+from number_theory.arithmetic.binomial import binomial_valuation
 from number_theory.arithmetic.carmichael import carmichael_lambda
 from number_theory.arithmetic.carmichael_number import is_carmichael_number
 from number_theory.arithmetic.chinese_remainder import chinese_remainder_theorem
 from number_theory.arithmetic.divisor_count import tau
 from number_theory.arithmetic.divisor_sum import sigma
+from number_theory.arithmetic.factorial import factorial_valuation
 from number_theory.arithmetic.factorisation import prime_factorisation
 from number_theory.arithmetic.gcd import (
     extended_gcd,
@@ -29,12 +31,15 @@ from number_theory.arithmetic.primality import (
 )
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 from number_theory.arithmetic.totient import euler_totient
+from number_theory.arithmetic.valuation import p_adic_valuation
 
 __all__ = [
+    "binomial_valuation",
     "carmichael_lambda",
     "is_carmichael_number",
     "chinese_remainder_theorem",
     "euler_totient",
+    "factorial_valuation",
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",
@@ -54,4 +59,5 @@ __all__ = [
     "modular_pow",
     "multiplicative_order",
     "primitive_roots",
+    "p_adic_valuation",
 ]

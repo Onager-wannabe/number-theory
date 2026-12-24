@@ -66,9 +66,11 @@ def test_top_level_all():
     from number_theory import __all__
 
     assert set(__all__) == {
+        "binomial_valuation",
         "carmichael_lambda",
         "chinese_remainder_theorem",
         "euler_totient",
+        "factorial_valuation",
         "extended_gcd",
         "gcd_euclidean",
         "gcd_recursive",
@@ -89,6 +91,7 @@ def test_top_level_all():
         "mobius",
         "mod_inverse",
         "modular_pow",
+        "p_adic_valuation",
     }
 
 
@@ -96,9 +99,11 @@ def test_arithmetic_all():
     from number_theory.arithmetic import __all__
 
     assert set(__all__) == {
+        "binomial_valuation",
         "carmichael_lambda",
         "chinese_remainder_theorem",
         "euler_totient",
+        "factorial_valuation",
         "extended_gcd",
         "gcd_euclidean",
         "gcd_recursive",
@@ -119,6 +124,7 @@ def test_arithmetic_all():
         "mobius",
         "mod_inverse",
         "modular_pow",
+        "p_adic_valuation",
     }
 
 

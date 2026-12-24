@@ -1,10 +1,12 @@
 """A Python library for computational number theory."""
 
 from number_theory.arithmetic import (
+    binomial_valuation,
     carmichael_lambda,
     chinese_remainder_theorem,
     euler_totient,
     extended_gcd,
+    factorial_valuation,
     gcd_euclidean,
     gcd_recursive,
     is_carmichael_number,
@@ -19,6 +21,7 @@ from number_theory.arithmetic import (
     mod_inverse,
     modular_pow,
     multiplicative_order,
+    p_adic_valuation,
     prime_factorisation,
     primitive_roots,
     sieve_of_eratosthenes,
@@ -27,10 +30,12 @@ from number_theory.arithmetic import (
 )
 
 __all__ = [
+    "binomial_valuation",
     "carmichael_lambda",
     "is_carmichael_number",
     "chinese_remainder_theorem",
     "euler_totient",
+    "factorial_valuation",
     "extended_gcd",
     "gcd_euclidean",
     "gcd_recursive",
@@ -50,4 +55,5 @@ __all__ = [
     "modular_pow",
     "multiplicative_order",
     "primitive_roots",
+    "p_adic_valuation",
 ]
