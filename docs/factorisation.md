@@ -31,52 +31,29 @@ factorisation exists and is unique, up to the order of the factors.
 
 ## Algorithm
 
-The implementation uses a hybrid factorisation strategy:
+The implementation uses a hybrid factorisation strategy.
 
-1. Handle the input's sign and special cases.
-2. Test the input for primality. For values below $$2^{64}$$, the
-   library uses its deterministic primality test.
-3. For values no greater than one billion, use trial division.
-4. For larger values, remove factors from a predefined collection
-   of small primes.
-5. Recursively factorise the remaining integer:
-   - Test whether it is prime.
-   - Try bounded Fermat factorisation for at most ten iterations.
-   - If Fermat factorisation does not find a factor, use
-     Pollard-Brent factorisation.
-   - Recursively factorise both resulting factors.
+1. **Input handling.** Negative integers are factorised using their absolute value. Zero raises a `ValueError`, while the integers 1 and -1 return an empty factorisation.
+2. **Primality check.** For integers smaller than $$2^{64}$$, the implementation uses the deterministic `is_prime` test. A prime is returned immediately.
+3. **Trial division.** Composite integers not exceeding $$10^9$$ are factorised using trial division.
+4. **Small-prime removal.** For larger integers, the implementation first removes all occurrences of the primes 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31 and 37.
+5. **Recursive factorisation.** Any remaining composite factor is processed recursively:
+   - A primality test is performed.
+   - For integers smaller than $$2^{64}$$, this test is deterministic.
+   - For integers at least $$2^{64}$$, the implementation first applies a 40-round Miller–Rabin probable-prime filter. Candidates that pass the filter are then subjected to the exact `is_prime` test.
+   - If the factor is composite, bounded Fermat factorisation is attempted for at most 10 iterations.
+   - If Fermat factorisation fails, Pollard–Brent is used.
+   - The resulting divisor and quotient are factorised recursively.
 
-Fermat factorisation is particularly effective when a composite
-integer has two prime factors that are close together. The bounded
-attempt keeps this optimisation inexpensive when the factors are
-not close.
+Pollard–Brent uses a block size of 128, at most 250,000 steps per attempt and at most 10 attempts. Its implementation uses a fixed random seed, `Random(2026)`, making its parameter sequence reproducible. If no factor is found within the configured limits, an `ArithmeticError` is raised.
 
-Pollard-Brent provides a more general factorisation method for
-composite integers. Its performance is probabilistic and depends
-on the input and the sequence of values generated during the
-algorithm. The implementation limits the search to ten attempts,
-with at most 250,000 iterations per attempt. If no non-trivial
-factor is found within this budget, factorisation raises
-`ArithmeticError` rather than continuing indefinitely.
-
-For integers greater than or equal to $$2^{64}$$, the
-factorisation algorithm uses the Miller–Rabin probable-prime test
-with 40 rounds. It does not perform an additional exact primality
-test for candidates that pass all rounds. For an odd composite
-integer, the probability of a false positive is at most
+For the Miller–Rabin filter, the probability that a composite odd integer passes all 40 rounds is at most
 
 $$
-4^{-40} = 2^{-80},
+4^{-40}=2^{-80},
 $$
 
-assuming independent uniformly selected bases.
-
-Consequently, factorisation is deterministic with respect to
-primality classification below $$2^{64}$$, but probabilistic for
-larger integers. In the extremely unlikely event that a composite
-integer passes all 40 rounds, it may be reported as a prime factor.
-This trade-off makes factorisation of large probable primes
-practical while retaining a very strong theoretical error bound.
+assuming independent, uniformly selected bases. The filter is followed by an exact primality test, so this probability does not create a false-prime classification.
 
 ## Example
 
@@ -96,65 +73,37 @@ practical while retaining a very strong theoretical error bound.
 The algorithm maintains the invariant
 
 $$
-|n| = r \prod_{p \in F} p^{e_p},
+|n| = r\prod_{p\in F}p^{e_p},
 $$
 
-where $$r$$ is the remaining unfactorised integer and $$F$$ is the
-set of factors already found.
+where $$r$$ is the remaining unfactorised integer, $$F$$ is the set of factors already found, and $$e_p$$ denotes the multiplicity of each factor.
 
-Initially, $$r = |n|$$ and the product is empty, so the invariant
-holds.
+Initially, $$r=|n|$$ and the product is empty, so the invariant holds.
 
-Removing a small prime factor preserves the invariant because the
-remaining integer is divided by that prime and its exponent is
-increased accordingly.
+Removing a small prime factor preserves the invariant because the remaining integer is divided by that prime and its exponent is increased accordingly.
 
-In the recursive factorisation step, a non-trivial divisor is
-obtained either through Fermat factorisation or Pollard-Brent.
-Both methods return a divisor that is verified to divide the
-current integer. Splitting the integer into this divisor and its
-quotient therefore preserves the invariant.
+In the recursive factorisation step, a non-trivial divisor is obtained through Fermat factorisation or Pollard–Brent. Splitting the integer into this divisor and its quotient preserves the invariant.
 
-Each recursive subproblem is subjected to primality testing.
-For values below $$2^{64}$$, this classification is deterministic.
-For larger values, the algorithm accepts candidates that pass
-40 rounds of the Miller–Rabin test. This gives a false-positive
-probability of at most $$2^{-80}$$ for an odd composite candidate,
-assuming independent uniformly selected bases.
+Each recursive subproblem is subjected to primality testing. For values below $$2^{64}$$, the classification is deterministic. For larger values, a 40-round Miller–Rabin filter is applied before the exact `is_prime` test. The filter can reject composite candidates early, but candidates that pass it are still checked exactly.
 
-The factorisation invariant guarantees that the product of the
-reported factors, including multiplicities, equals the absolute
-value of the original input. The primality of factors above
-$$2^{64}$$, however, is supported by a probabilistic test rather
-than an unconditional proof.
+The invariant guarantees that the product of the reported factors, including multiplicities, equals the absolute value of the original input. Primality classification is exact, including for factors at least $$2^{64}$$.
 
-When all factors are prime, their factorisation is unique by the
-Fundamental Theorem of Arithmetic. The implementation therefore
-returns the unique prime factorisation with overwhelming
-probability, but does not claim an unconditional primality
-guarantee for factors above $$2^{64}$$.
+When all factors are prime, their factorisation is unique by the Fundamental Theorem of Arithmetic. The implementation therefore returns the unique prime factorisation whenever it completes successfully.
 
 ## Complexity
 
-Let $$N = |n|$$.
+The running time depends on the sizes and structure of the factors.
 
-The implementation combines several algorithms with different
-performance characteristics:
-
-| Component | Performance characteristics |
+| Method | Complexity and limits |
 |---|---|
-| Small-prime removal | A fixed number of trial divisions |
-| Trial division | $$O(\sqrt{N})$$ in the worst case |
-| Fermat factorisation | At most ten iterations per recursive attempt |
-| Pollard-Brent | Probabilistic; performance depends on the factors and input |
-| Primality testing | Depends on the size of the input and the selected test |
+| Trial division | Worst-case time $$O(\sqrt{N})$$ for an input of size $$N$$. Used for composite inputs not exceeding $$10^9$$. |
+| Small-prime removal | Tests divisibility by a fixed set of 12 primes. |
+| Fermat factorisation | Bounded to at most 10 iterations per recursive composite factor. |
+| Miller–Rabin | A 40-round probable-prime filter for factors at least $$2^{64}$$, followed by an exact primality test for candidates that pass. |
+| Pollard–Brent | At most 10 attempts of 250,000 steps each. The method has factor-dependent performance and may fail within the configured budget. |
 
-There is no single useful asymptotic bound for the complete hybrid
-algorithm that describes its practical behaviour on all inputs.
-In particular, Pollard-Brent does not provide a uniform
-worst-case running-time guarantee.
+Pollard–Brent is commonly analysed using probabilistic expected-time estimates. In this implementation, however, the fixed random seed makes the parameter sequence reproducible rather than independently random across repeated calls.
 
-The auxiliary space is used for the recursive factorisation
-process and the dictionary of distinct prime factors and their
-exponents. The output itself requires $$O(\log N)$$ space in the
-worst case.
+There is therefore no single useful asymptotic running-time bound for the complete hybrid algorithm. The bounded Fermat and Pollard–Brent searches limit the work performed by those stages, but do not guarantee that every composite input can be factorised successfully.
+
+The auxiliary space is used by the recursive factorisation process and the dictionary of distinct prime factors and their exponents. The output itself requires at most $$O(\log N)$$ space in the worst case, where $$N=|n|$$.

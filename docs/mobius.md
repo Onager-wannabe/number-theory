@@ -83,6 +83,8 @@ print(mobius(30))  # -1
 - The value `1` is valid and returns `1`.
 - Zero and negative integers raise `ValueError`.
 - Booleans and non-integer values raise `TypeError`.
+- `ArithmeticError` may be raised if the underlying factorisation
+  algorithm cannot find a factor within its configured attempt limit.
 
 ## Algorithm
 
@@ -136,11 +138,15 @@ unit-cost arithmetic model.
 
 For larger inputs, the algorithm combines small-prime trial
 division, bounded Fermat factorisation and Pollard–Brent factor
-search. Primality classification above $$2^{64}$$ also uses an
-exact test after a probable-prime filter. In particular, classifying
-a large prime can be prohibitively expensive. The hybrid strategy
-therefore has no single useful worst-case time bound expressed
-solely in terms of $$n$$.
+search. Primality classification is deterministic, including
+for candidates at least $$2^{64}$$. For such candidates, a 40-round
+Miller–Rabin filter is applied before the exact primality test.
+The filter affects practical performance but does not weaken the
+exactness of the result.
+
+In particular, classifying a large prime can be prohibitively
+expensive. The hybrid strategy therefore has no single useful
+worst-case time bound expressed solely in terms of $$n$$.
 
 The Möbius calculation itself visits the distinct prime factors
 once and performs work linear in their number.

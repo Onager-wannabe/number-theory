@@ -140,7 +140,14 @@ The implementation:
 4. Combines the results using the library's `lcm` function.
 
 The function raises `TypeError` for non-integer inputs and `ValueError`
-for integers less than one.
+for integers less than one. It may also propagate `ArithmeticError` if
+the underlying factorisation algorithm cannot find a factor within its
+configured attempt limit.
+
+For remaining factors at least $$2^{64}$$, the factorisation
+algorithm uses a 40-round Miller-Rabin probable-prime filter before
+an exact primality test. The filter can reject composite candidates
+early, but it does not compromise the exactness of the classification.
 
 ## Complexity
 
@@ -152,4 +159,6 @@ accurately describe this implementation.
 
 If $$r$$ distinct prime factors are found, combining their
 prime-power contributions requires $$r-1$$ least-common-multiple
-calculations. The additional storage is $$O(r)$$ for the factorisation.
+calculations. Storing the resulting factorisation requires $$O(r)$$
+space, in addition to the working memory used by the factorisation
+algorithms.

@@ -77,6 +77,8 @@ The function raises:
 
 - `TypeError` if `n` is not an integer or is a boolean.
 - `ValueError` if `n` is not positive.
+- `ArithmeticError` if the underlying factorisation algorithm cannot
+  find a factor within its configured attempt limit.
 
 By convention, $$\varphi(1)=1$$.
 
@@ -136,11 +138,15 @@ $$O(\sqrt{n})$$ under the usual unit-cost arithmetic model.
 
 For larger inputs, factorisation combines small-prime trial
 division, bounded Fermat factorisation and Pollard–Brent factor
-search. Primality classification above $$2^{64}$$ also uses an
-exact test after a probable-prime filter. Classifying a large
-prime can therefore be prohibitively expensive, and the hybrid
-strategy has no single useful worst-case time bound expressed
-solely in terms of $$n$$.
+search. Primality classification is deterministic, including
+for candidates at least $$2^{64}$$. For such candidates, a 40-round
+Miller–Rabin filter is applied before the exact primality test.
+The filter affects practical performance but does not weaken the
+exactness of the result.
+
+Classifying a large prime can therefore be prohibitively expensive,
+and the hybrid strategy has no single useful worst-case time bound
+expressed solely in terms of $$n$$.
 
 After factorisation, the totient calculation visits each distinct
 prime factor once. This additional work is linear in the number

@@ -130,6 +130,8 @@ print(sigma(100))  # 217
 - The value `1` is valid and returns `1`.
 - Zero and negative integers raise `ValueError`.
 - Booleans and non-integer values raise `TypeError`.
+- `ArithmeticError` may be raised if the underlying factorisation
+  algorithm cannot find a factor within its configured attempt limit.
 
 ## Algorithm
 
@@ -186,10 +188,15 @@ of $$n$$.
 
 The implementation computes the prime factorisation using the
 library's hybrid factorisation algorithm, combining trial division,
-bounded Fermat factorisation, and Pollard-Brent. Its practical running
-time depends on the input and the factorisation strategy; a single
-worst-case bound in terms of $$n$$ would not accurately describe the
-current implementation.
+bounded Fermat factorisation, and Pollard-Brent. Primality
+classification is deterministic, including for candidates at least
+$$2^{64}$$. For such candidates, a 40-round Miller-Rabin filter is
+applied before the exact primality test. The filter affects practical
+performance but does not weaken the exactness of the result.
+
+Its practical running time depends on the input and the factorisation
+strategy; a single worst-case bound in terms of $$n$$ would not
+accurately describe the current implementation.
 
 Once the factorisation is available, evaluating the geometric-series
 contributions requires $$O(k)$$ arithmetic operations, where $$k$$ is
