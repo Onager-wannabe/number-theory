@@ -8,6 +8,7 @@ from number_theory import (
     is_probable_prime,
     is_probable_prime_solovay_strassen,
     modular_pow,
+    solve_linear_diophantine,
 )
 from number_theory.arithmetic import (
     chinese_remainder_theorem as arithmetic_chinese_remainder_theorem,
@@ -34,6 +35,9 @@ from number_theory.arithmetic import (
 from number_theory.arithmetic import (
     modular_pow as arithmetic_modular_pow,
 )
+from number_theory.arithmetic import (
+    solve_linear_diophantine as arithmetic_solve_linear_diophantine,
+)
 
 
 def test_top_level_exports():
@@ -41,6 +45,7 @@ def test_top_level_exports():
     assert gcd_recursive(252, 105) == 21
     assert extended_gcd(252, 105) == (21, -2, 5)
     assert modular_pow(2, 10, 1000) == 24
+    assert solve_linear_diophantine(15, 25, 5) == (2, -1)
     assert is_prime(97) is True
     assert is_prime(100) is False
     assert is_carmichael_number(561) is True
@@ -54,6 +59,7 @@ def test_arithmetic_exports():
     assert arithmetic_gcd_recursive(252, 105) == 21
     assert arithmetic_extended_gcd(252, 105) == (21, -2, 5)
     assert arithmetic_modular_pow(2, 10, 1000) == 24
+    assert arithmetic_solve_linear_diophantine(15, 25, 5) == (2, -1)
     assert arithmetic_is_prime(97) is True
     assert arithmetic_is_prime(100) is False
     assert arithmetic_is_carmichael_number(561) is True
@@ -86,6 +92,7 @@ def test_top_level_all():
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "sigma",
+        "solve_linear_diophantine",
         "tau",
         "lcm",
         "mobius",
@@ -119,6 +126,7 @@ def test_arithmetic_all():
         "prime_factorisation",
         "sieve_of_eratosthenes",
         "sigma",
+        "solve_linear_diophantine",
         "tau",
         "lcm",
         "mobius",
@@ -242,3 +250,14 @@ def test_chinese_remainder_theorem_public_api():
     assert chinese_remainder_theorem([2, 3], [3, 5]) == expected
     assert arithmetic_chinese_remainder_theorem([2, 3], [3, 5]) == expected
     assert chinese_remainder_theorem is arithmetic_chinese_remainder_theorem
+
+
+def test_solve_linear_diophantine_public_api():
+    from number_theory import solve_linear_diophantine as top_level
+    from number_theory.arithmetic import (
+        solve_linear_diophantine as arithmetic,
+    )
+
+    assert top_level is arithmetic
+    assert top_level(15, 25, 5) == (2, -1)
+    assert top_level(15, 25, 7) is None

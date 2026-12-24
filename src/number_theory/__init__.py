@@ -26,6 +26,7 @@ from number_theory.arithmetic import (
     primitive_roots,
     sieve_of_eratosthenes,
     sigma,
+    solve_linear_diophantine,
     tau,
 )
 
@@ -48,6 +49,7 @@ __all__ = [
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "sigma",
+    "solve_linear_diophantine",
     "tau",
     "lcm",
     "mobius",

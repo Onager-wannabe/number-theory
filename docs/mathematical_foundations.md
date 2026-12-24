@@ -2741,7 +2741,76 @@ The library implements these calculations through
 `binomial_valuation`. See [Prime-adic valuations](valuation.md)
 for the API documentation.
 
-## 16. Comparison of the primality tests
+## 16. Linear Diophantine equations
+
+A linear Diophantine equation has the form
+
+$$
+ax+by=c,
+$$
+
+where all coefficients and unknowns are integers.
+
+For $$(a,b)\ne(0,0)$$, an integer solution exists if and only if
+
+$$
+\gcd(a,b)\mid c.
+$$
+
+### 16.1 Existence criterion
+
+Let $$g=\gcd(a,b)$$. Bézout\x27s identity gives integers $$u,v$$ such that
+
+$$
+au+bv=g.
+$$
+
+If $$ax+by=c$$ has a solution, then $$g$$ divides both terms on the left, so $$g\mid c$$.
+
+Conversely, if $$g\mid c$$, write $$c=kg$$. Multiplying Bézout\x27s identity by $$k$$ gives
+
+$$
+a(ku)+b(kv)=c.
+$$
+
+Thus $$(ku,kv)$$ is a solution.
+
+### 16.2 Particular solution
+
+The extended Euclidean algorithm computes $$u,v$$ with $$au+bv=g$$. If $$g\mid c$$, a particular solution is
+
+$$
+x_0=u\frac{c}{g},\qquad y_0=v\frac{c}{g}.
+$$
+
+### 16.3 General solution
+
+Let $$(x_0,y_0)$$ be a particular solution and put $$A=a/g$$ and $$B=b/g$$. Every other solution satisfies
+
+$$
+A(x-x_0)=-B(y-y_0).
+$$
+
+Since $$\gcd(A,B)=1$$, Euclid\x27s lemma implies that $$B\mid x-x_0$$. Hence $$x-x_0=Bt$$ for some integer $$t$$. Substitution gives $$y-y_0=-At$$.
+
+Consequently, all solutions are
+
+$$
+x=x_0+\frac{b}{g}t,\qquad
+y=y_0-\frac{a}{g}t,\qquad t\in\mathbb Z.
+$$
+
+Substitution verifies that every such pair is a solution. The preceding argument proves that there are no others.
+
+### 16.4 Zero coefficients
+
+If $$a=b=0$$, every pair is a solution when $$c=0$$, and no solution exists otherwise. The implementation returns $$(0,0)$$ in the all-zero case.
+
+### 16.5 Implementation
+
+The function `solve_linear_diophantine` returns one solution or `None`. See [Linear Diophantine equations](diophantine.md) for API usage.
+
+## 17. Comparison of the primality tests
 
 | Test | Main mathematical tool | Error bound per round |
 |---|---|---:|
@@ -2766,7 +2835,7 @@ Both tests have one-sided error:
 - A composite result is conclusive.
 - A probable-prime result is not, in general, a proof of primality.
 
-## 17. Further mathematical directions
+## 18. Further mathematical directions
 
 The material developed here leads naturally to several further topics:
 
@@ -2776,7 +2845,7 @@ The material developed here leads naturally to several further topics:
 4. Deterministic primality testing and the AKS theorem.
 5. Quadratic reciprocity and its applications in computational number theory.
 
-## 18. Summary of the mathematical relationships
+## 19. Summary of the mathematical relationships
 
 The main ideas form the following chain:
 
@@ -2794,10 +2863,11 @@ The main ideas form the following chain:
 12. Multiplicative orders describe the orders of individual elements in unit groups; Carmichael's function provides an upper bound used by the order-reduction algorithm.
 13. Primitive roots are generators of cyclic unit groups. They exist modulo $$2$$, $$4$$, odd prime powers and twice odd prime powers, and their number is $$\varphi(\varphi(n))$$ whenever they exist.
 14. Prime-adic valuations measure prime exponents in integers and factorials. Legendre's formula gives factorial valuations, while Kummer's theorem characterises binomial divisibility through carries in base-$$p$$ addition.
+15. Linear Diophantine equations are solvable precisely when the gcd of their coefficients divides the right-hand side. Bézout's identity constructs a particular solution, and the extended Euclidean algorithm provides an effective implementation; all solutions form an integer one-parameter family.
 
 These results connect elementary number theory, finite group theory, divisibility and efficient algorithms.
 
-## 19. Suggested references
+## 20. Suggested references
 
 - G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*.
 - Kenneth H. Rosen, *Elementary Number Theory and Its Applications*.
@@ -2806,7 +2876,7 @@ These results connect elementary number theory, finite group theory, divisibilit
 
 The references provide further treatments of quadratic reciprocity, Jacobi symbols, Carmichael numbers and probabilistic primality testing.
 
-## 20. Related project documentation
+## 21. Related project documentation
 
 - [Legendre symbol and its computational properties](legendre.md).
 - [Primality algorithms and their implementation](primality.md).

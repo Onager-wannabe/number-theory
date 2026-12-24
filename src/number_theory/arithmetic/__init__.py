@@ -4,6 +4,7 @@ from number_theory.arithmetic.binomial import binomial_valuation
 from number_theory.arithmetic.carmichael import carmichael_lambda
 from number_theory.arithmetic.carmichael_number import is_carmichael_number
 from number_theory.arithmetic.chinese_remainder import chinese_remainder_theorem
+from number_theory.arithmetic.diophantine import solve_linear_diophantine
 from number_theory.arithmetic.divisor_count import tau
 from number_theory.arithmetic.divisor_sum import sigma
 from number_theory.arithmetic.factorial import factorial_valuation
@@ -52,6 +53,7 @@ __all__ = [
     "prime_factorisation",
     "sieve_of_eratosthenes",
     "sigma",
+    "solve_linear_diophantine",
     "tau",
     "lcm",
     "mobius",
