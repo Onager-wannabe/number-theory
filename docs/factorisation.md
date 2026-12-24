@@ -59,15 +59,24 @@ with at most 250,000 iterations per attempt. If no non-trivial
 factor is found within this budget, factorisation raises
 `ArithmeticError` rather than continuing indefinitely.
 
-For integers greater than $$2^{64}$$, a probable-prime test is
-used as an initial filter. A value that passes this filter is
-also checked with the exact primality test before being accepted
-as prime. The exact test uses trial division in this range, so
-classifying a large prime can be prohibitively expensive. The
-probable-prime filter can quickly reject many composites, but it
-does not remove this worst-case limitation for prime inputs.
-Consequently, the current implementation prioritises exact
-factorisation over scalability for arbitrarily large integers.
+For integers greater than or equal to $$2^{64}$$, the
+factorisation algorithm uses the Miller–Rabin probable-prime test
+with 40 rounds. It does not perform an additional exact primality
+test for candidates that pass all rounds. For an odd composite
+integer, the probability of a false positive is at most
+
+$$
+4^{-40} = 2^{-80},
+$$
+
+assuming independent uniformly selected bases.
+
+Consequently, factorisation is deterministic with respect to
+primality classification below $$2^{64}$$, but probabilistic for
+larger integers. In the extremely unlikely event that a composite
+integer passes all 40 rounds, it may be reported as a prime factor.
+This trade-off makes factorisation of large probable primes
+practical while retaining a very strong theoretical error bound.
 
 ## Example
 
@@ -107,17 +116,23 @@ current integer. Splitting the integer into this divisor and its
 quotient therefore preserves the invariant.
 
 Each recursive subproblem is subjected to primality testing.
-For values above $$2^{64}$$, the probable-prime test is only an
-initial filter: candidates that pass it are subsequently checked
-using the exact primality test. Thus, a value is added to the
-factorisation only after it has been classified as prime.
+For values below $$2^{64}$$, this classification is deterministic.
+For larger values, the algorithm accepts candidates that pass
+40 rounds of the Miller–Rabin test. This gives a false-positive
+probability of at most $$2^{-80}$$ for an odd composite candidate,
+assuming independent uniformly selected bases.
 
-The recursion terminates when all remaining factors have been
-classified as prime. Their product, including multiplicities,
-equals the absolute value of the original input.
+The factorisation invariant guarantees that the product of the
+reported factors, including multiplicities, equals the absolute
+value of the original input. The primality of factors above
+$$2^{64}$$, however, is supported by a probabilistic test rather
+than an unconditional proof.
 
-By the Fundamental Theorem of Arithmetic, the resulting
-factorisation is unique.
+When all factors are prime, their factorisation is unique by the
+Fundamental Theorem of Arithmetic. The implementation therefore
+returns the unique prime factorisation with overwhelming
+probability, but does not claim an unconditional primality
+guarantee for factors above $$2^{64}$$.
 
 ## Complexity
 

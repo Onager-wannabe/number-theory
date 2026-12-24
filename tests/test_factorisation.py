@@ -93,3 +93,9 @@ def test_factorisation_of_large_composite_numbers(
     expected: dict[int, int],
 ) -> None:
     assert prime_factorisation(n) == expected
+
+
+def test_factorisation_of_large_probable_prime() -> None:
+    n = 2**127 - 1
+
+    assert prime_factorisation(n) == {n: 1}

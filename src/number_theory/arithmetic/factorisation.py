@@ -82,14 +82,11 @@ def _fermat_factorisation(
 
 
 def _is_prime_for_factorisation(n: int) -> bool:
-    """Test primality efficiently while preserving exact classification."""
+    """Use exact testing below 2**64 and strong probable-prime testing above."""
     if n < _UINT64_LIMIT:
         return is_prime(n)
 
-    if not is_probable_prime(n, rounds=40):
-        return False
-
-    return is_prime(n)
+    return is_probable_prime(n, rounds=40)
 
 
 def _pollard_brent(
