@@ -32,11 +32,34 @@ The arithmetic module currently includes:
 - Möbius, divisor-count and divisor-sum functions
 - Legendre and Jacobi symbols
 - Multiplicative orders and primitive roots
+- Linear Diophantine equations and Pell equations
+- Quadratic fields: discriminants, integral bases, conjugation, trace and norm
 
 ## Documentation
 
 - [Mathematical Foundations](docs/mathematical_foundations.md) — mathematical definitions, theorems, derivations and proofs.
 - [Benchmark Results](docs/benchmarks.md) — benchmark methodology, measured results and performance analysis.
+
+## Examples
+
+The `examples/` directory contains standalone programs demonstrating the library functionality. Run an example from the repository root:
+
+```bash
+python examples/euclidean_algorithm_example.py
+```
+
+The examples are organised by mathematical topic:
+
+- **Arithmetic and divisibility:** `euclidean_algorithm_example.py`, `valuation_example.py`, `divisor_count_example.py`, `divisor_sum_example.py`, `mobius_example.py` and `totient_example.py`.
+- **Primes and factorisation:** `sieve_example.py`, `factorisation_example.py`, `integer_properties_example.py`, `carmichael_example.py`, `carmichael_number_example.py` and `solovay_strassen_example.py`.
+- **Modular arithmetic:** `modular_arithmetic_example.py`, `chinese_remainder_example.py`, `jacobi_example.py`, `legendre_example.py` and `multiplicative_order_example.py`.
+- **Diophantine equations and algebraic number theory:** `diophantine_equations_example.py` and `quadratic_field_example.py`.
+
+Related mathematical documentation:
+
+- [Diophantine equations](docs/diophantine.md)
+- [Pell equations](docs/pell.md)
+- [Quadratic fields](docs/quadratic_fields.md)
 
 ## Planned topics
 

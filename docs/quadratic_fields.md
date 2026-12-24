@@ -61,6 +61,9 @@ The module `number_theory.arithmetic.quadratic_field` provides:
 - `is_squarefree(n)`
 - `quadratic_field_discriminant(d)`
 - `quadratic_field_integral_basis(d)`
+- `quadratic_field_conjugate(d, element)`
+- `quadratic_field_trace(d, element)`
+- `quadratic_field_norm(d, element)`
 
 For example, `quadratic_field_discriminant(5)` returns 5, while `quadratic_field_discriminant(2)` returns 8.
 
@@ -72,4 +75,361 @@ The square-free test uses trial division up to the square root of the absolute i
 
 ## 7. Further directions
 
-Possible extensions include algebraic conjugation, trace and norm, arithmetic in the integral basis, units, Dirichlet's unit theorem, ideals and class groups.
+Possible extensions include units and Dirichlet's unit theorem, ideals and class groups.
+
+## 8. Conjugation, Trace, and Norm
+
+Let
+
+$$
+K = \mathbb{Q}(\sqrt{d}),
+$$
+
+where $$d$$ is a square-free integer different from $$0$$ and $$1$$. Every element of $$K$$ can be written uniquely as
+
+$$
+\alpha = a + b\sqrt{d},
+\qquad a,b\in\mathbb{Q}.
+$$
+
+In the implementation, an element is represented by the tuple `(a, b)`, where each coefficient is an integer or a `fractions.Fraction`. Floating-point coefficients are rejected to preserve exact arithmetic. This is the representation in the power basis $$1,\sqrt{d}$$, not necessarily in the integral basis of the ring of integers.
+
+### Algebraic conjugation
+
+The algebraic conjugate of $$\alpha$$ is obtained by replacing $$\sqrt{d}$$ with $$-\sqrt{d}$$:
+
+$$
+\overline{\alpha}=a-b\sqrt{d}.
+$$
+
+Conjugation is an involution:
+
+$$
+\overline{\overline{\alpha}}=\alpha.
+$$
+
+It also preserves addition and multiplication:
+
+$$
+\overline{\alpha+\beta}
+=\overline{\alpha}+\overline{\beta},
+\qquad
+\overline{\alpha\beta}
+=\overline{\alpha}\,\overline{\beta}.
+$$
+
+The function `quadratic_field_conjugate(d, element)` returns the tuple representing the conjugate.
+
+### Field trace
+
+The field trace is the sum of an element and its conjugate:
+
+$$
+\operatorname{Tr}_{K/\mathbb{Q}}(\alpha)
+=\alpha+\overline{\alpha}
+=2a.
+$$
+
+Thus the trace always belongs to $$\mathbb{Q}$$. It is linear over $$\mathbb{Q}$$:
+
+$$
+\operatorname{Tr}(\alpha+\beta)
+=\operatorname{Tr}(\alpha)+\operatorname{Tr}(\beta),
+$$
+
+and
+
+$$
+\operatorname{Tr}(q\alpha)
+=q\operatorname{Tr}(\alpha)
+\qquad (q\in\mathbb{Q}).
+$$
+
+The function `quadratic_field_trace(d, element)` returns the trace.
+
+### Field norm
+
+The field norm is the product of an element and its conjugate:
+
+$$
+N_{K/\mathbb{Q}}(\alpha)
+=\alpha\overline{\alpha}
+=(a+b\sqrt{d})(a-b\sqrt{d})
+=a^2-db^2.
+$$
+
+The norm is multiplicative:
+
+$$
+N(\alpha\beta)=N(\alpha)N(\beta).
+$$
+
+For every non-zero element $$\alpha=a+b\sqrt{d}$$, its norm is non-zero. To see this, suppose that
+
+$$
+a^2-db^2=0.
+$$
+
+If $$b\neq 0$$, this would imply $$d=(a/b)^2$$, contradicting the fact that $$d$$ is square-free and different from 1. Hence $$b=0$$, which also gives $$a=0$$. Thus the norm can vanish only for the zero element.
+
+The inverse of every non-zero element is therefore
+
+$$
+\alpha^{-1}
+=\frac{\overline{\alpha}}{N(\alpha)}.
+$$
+
+The function `quadratic_field_norm(d, element)` returns the norm.
+
+### Example
+
+Consider the field $$\mathbb{Q}(\sqrt{2})$$ and the element
+
+$$
+\alpha=3+2\sqrt{2}.
+$$
+
+Its conjugate is
+
+$$
+\overline{\alpha}=3-2\sqrt{2},
+$$
+
+its trace is
+
+$$
+\operatorname{Tr}(\alpha)=6,
+$$
+
+and its norm is
+
+$$
+N(\alpha)=3^2-2\cdot 2^2=1.
+$$
+
+Consequently,
+
+$$
+\alpha^{-1}=\overline{\alpha}=3-2\sqrt{2}.
+$$
+
+### Public API
+
+The following functions are available from both `number_theory` and `number_theory.arithmetic`:
+
+- `quadratic_field_conjugate(d, element)`
+- `quadratic_field_trace(d, element)`
+- `quadratic_field_norm(d, element)`
+
+Each function validates the radicand and the two rational coefficients supplied in the element tuple. Coefficients may be integers or `fractions.Fraction` instances; floating-point values are rejected.
+
+## 9. Arithmetic in the Integral Basis
+
+The power-basis representation used above is convenient for general field
+elements. The ring of integers, however, is most naturally represented in its
+integral basis.
+
+Write an element as
+
+$$
+\alpha=x+y\omega,
+\qquad x,y\in\mathbb{Z},
+$$
+
+where
+
+$$
+\omega=
+\begin{cases}
+(1+\sqrt{d})/2, & d\equiv 1\pmod 4,\\
+\sqrt{d}, & d\not\equiv 1\pmod 4.
+\end{cases}
+$$
+
+The implementation represents such an element by the integer tuple `(x, y)`.
+This representation is distinct from the rational power-basis tuple used by
+`quadratic_field_conjugate`, `quadratic_field_trace`, and
+`quadratic_field_norm`.
+
+### Addition
+
+Addition is coordinate-wise:
+
+$$
+(x+y\omega)+(u+v\omega)
+=(x+u)+(y+v)\omega.
+$$
+
+Thus the corresponding tuple operation is
+
+$$
+(x,y)+(u,v)=(x+u,y+v).
+$$
+
+The function `quadratic_integer_add(d, alpha, beta)` implements this operation.
+
+### Multiplication
+
+When $$d\equiv 1\pmod 4$$, the integral basis generator satisfies
+
+$$
+\omega^2=\omega+\frac{d-1}{4}.
+$$
+
+Consequently,
+
+$$
+(x+y\omega)(u+v\omega)
+=
+\left(xu+\frac{d-1}{4}yv\right)
++(xv+yu+yv)\omega.
+$$
+
+In tuple form, this becomes
+
+$$
+(x,y)(u,v)
+=
+\left(
+xu+\frac{d-1}{4}yv,\,
+xv+yu+yv
+\right).
+$$
+
+When $$d\not\equiv 1\pmod 4$$, we have $$\omega=\sqrt d$$ and
+$$\omega^2=d$$. Therefore,
+
+$$
+(x+y\omega)(u+v\omega)
+=(xu+dyv)+(xv+yu)\omega,
+$$
+
+or, in tuple form,
+
+$$
+(x,y)(u,v)=(xu+dyv,xv+yu).
+$$
+
+The function `quadratic_integer_multiply(d, alpha, beta)` implements
+multiplication in the ring of integers. In both cases, the resulting
+coordinates are integers.
+
+### Conjugation, trace, and norm
+
+The same algebraic operations can be expressed directly in integral-basis
+coordinates.
+
+If $$d\equiv 1\pmod 4$$, then
+
+$$
+\overline{\omega}=1-\omega.
+$$
+
+It follows that
+
+$$
+\overline{x+y\omega}=(x+y)-y\omega,
+$$
+
+so conjugation maps
+
+$$
+(x,y)\longmapsto(x+y,-y).
+$$
+
+The trace and norm are
+
+$$
+\operatorname{Tr}(\alpha)=2x+y
+$$
+
+and
+
+$$
+N(\alpha)
+=x^2+xy+\frac{1-d}{4}y^2.
+$$
+
+If $$d\not\equiv 1\pmod 4$$, then
+$$\overline{\omega}=-\omega$$, giving
+
+$$
+\overline{x+y\omega}=x-y\omega.
+$$
+
+In this case,
+
+$$
+\operatorname{Tr}(\alpha)=2x,
+\qquad
+N(\alpha)=x^2-dy^2.
+$$
+
+The functions `quadratic_integer_conjugate(d, element)`,
+`quadratic_integer_trace(d, element)`, and
+`quadratic_integer_norm(d, element)` implement these operations.
+
+Conjugation preserves the ring of integers, while trace and norm take
+integer values. The norm is multiplicative:
+
+$$
+N(\alpha\beta)=N(\alpha)N(\beta).
+$$
+
+### Example
+
+Consider $$\mathbb{Q}(\sqrt 5)$$, whose integral basis is
+
+$$
+\lbrace 1,\frac{1+\sqrt 5}{2}\rbrace.
+$$
+
+Let
+
+$$
+\omega=\frac{1+\sqrt 5}{2},
+\qquad
+\alpha=2+3\omega,
+\qquad
+\beta=-1+4\omega.
+$$
+
+Their sum is
+
+$$
+\alpha+\beta=1+7\omega,
+$$
+
+and their product is
+
+$$
+\alpha\beta=10+17\omega.
+$$
+
+The conjugate, trace, and norm of $$\alpha$$ are
+
+$$
+\overline{\alpha}=5-3\omega,
+\qquad
+\operatorname{Tr}(\alpha)=7,
+\qquad
+N(\alpha)=1.
+$$
+
+In tuple representation, these results are respectively `(5, -3)`,
+`7`, and `1`.
+
+### Public API
+
+The following functions are available from both `number_theory` and
+`number_theory.arithmetic`:
+
+- `quadratic_integer_add(d, alpha, beta)`
+- `quadratic_integer_multiply(d, alpha, beta)`
+- `quadratic_integer_conjugate(d, element)`
+- `quadratic_integer_trace(d, element)`
+- `quadratic_integer_norm(d, element)`
+
+The radicand must satisfy the same conditions as the other quadratic-field
+functions. Integral-basis elements must be tuples of length two containing
+integers; Boolean values and non-integer coordinates are rejected.

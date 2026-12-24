@@ -1,6 +1,6 @@
 """Demonstrate the Solovay-Strassen primality test."""
 
-from number_theory import is_probable_prime_solovay_strassen
+from number_theory import is_probable_prime, is_probable_prime_solovay_strassen
 
 
 def main() -> None:
@@ -23,6 +23,12 @@ def main() -> None:
 
         classification = "probably prime" if result else "composite"
         print(f"{n}: {classification}")
+
+    print("\nComparison of Miller-Rabin and Solovay-Strassen:")
+    for n in [97, 561, 1105, 2**127 - 1]:
+        miller_rabin = is_probable_prime(n, rounds=40)
+        solovay_strassen = is_probable_prime_solovay_strassen(n, rounds=40)
+        print(f"{n}: Miller-Rabin={miller_rabin}, Solovay-Strassen={solovay_strassen}")
 
     print("\nUsing 64 rounds:")
     n = 2**127 - 1

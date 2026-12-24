@@ -37,8 +37,16 @@ from number_theory.arithmetic.primality import (
 )
 from number_theory.arithmetic.quadratic_field import (
     is_squarefree,
+    quadratic_field_conjugate,
     quadratic_field_discriminant,
     quadratic_field_integral_basis,
+    quadratic_field_norm,
+    quadratic_field_trace,
+    quadratic_integer_add,
+    quadratic_integer_conjugate,
+    quadratic_integer_multiply,
+    quadratic_integer_norm,
+    quadratic_integer_trace,
 )
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 from number_theory.arithmetic.totient import euler_totient
@@ -76,6 +84,14 @@ __all__ = [
     "p_adic_valuation",
     "pell_fundamental_solution",
     "pell_solutions",
+    "quadratic_field_conjugate",
     "quadratic_field_discriminant",
     "quadratic_field_integral_basis",
+    "quadratic_field_norm",
+    "quadratic_field_trace",
+    "quadratic_integer_add",
+    "quadratic_integer_conjugate",
+    "quadratic_integer_multiply",
+    "quadratic_integer_norm",
+    "quadratic_integer_trace",
 ]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 from math import isqrt
 
 
@@ -40,3 +41,97 @@ def quadratic_field_integral_basis(d: int) -> tuple[str, str]:
     if d % 4 == 1:
         return ("1", "(1 + sqrt(d)) / 2")
     return ("1", "sqrt(d)")
+
+
+def quadratic_field_conjugate(
+    d: int, element: tuple[int | Fraction, int | Fraction]
+) -> tuple[int | Fraction, int | Fraction]:
+    """Return the algebraic conjugate of a + b*sqrt(d)."""
+    _validate_radicand(d)
+    a, b = _validate_element(element)
+    return (a, -b)
+
+
+def quadratic_field_trace(
+    d: int, element: tuple[int | Fraction, int | Fraction]
+) -> int | Fraction:
+    """Return the field trace of a + b*sqrt(d)."""
+    _validate_radicand(d)
+    a, _ = _validate_element(element)
+    return 2 * a
+
+
+def quadratic_field_norm(
+    d: int, element: tuple[int | Fraction, int | Fraction]
+) -> int | Fraction:
+    """Return the field norm of a + b*sqrt(d)."""
+    _validate_radicand(d)
+    a, b = _validate_element(element)
+    return a * a - d * b * b
+
+
+def _validate_integral_element(element: tuple[int, int]) -> tuple[int, int]:
+    if not isinstance(element, tuple) or len(element) != 2:
+        raise TypeError("element must be a pair (x, y).")
+    x, y = element
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in (x, y)):
+        raise TypeError("integral element coefficients must be integers.")
+    return x, y
+
+
+def quadratic_integer_add(
+    d: int, alpha: tuple[int, int], beta: tuple[int, int]
+) -> tuple[int, int]:
+    _validate_radicand(d)
+    a, b = _validate_integral_element(alpha)
+    c, e = _validate_integral_element(beta)
+    return a + c, b + e
+
+
+def quadratic_integer_multiply(
+    d: int, alpha: tuple[int, int], beta: tuple[int, int]
+) -> tuple[int, int]:
+    _validate_radicand(d)
+    a, b = _validate_integral_element(alpha)
+    c, e = _validate_integral_element(beta)
+    if d % 4 == 1:
+        return a * c + ((d - 1) // 4) * b * e, a * e + b * c + b * e
+    return a * c + d * b * e, a * e + b * c
+
+
+def quadratic_integer_conjugate(d: int, element: tuple[int, int]) -> tuple[int, int]:
+    _validate_radicand(d)
+    x, y = _validate_integral_element(element)
+    if d % 4 == 1:
+        return x + y, -y
+    return x, -y
+
+
+def quadratic_integer_trace(d: int, element: tuple[int, int]) -> int:
+    _validate_radicand(d)
+    x, y = _validate_integral_element(element)
+    if d % 4 == 1:
+        return 2 * x + y
+    return 2 * x
+
+
+def quadratic_integer_norm(d: int, element: tuple[int, int]) -> int:
+    _validate_radicand(d)
+    x, y = _validate_integral_element(element)
+    if d % 4 == 1:
+        return x * x + x * y + ((1 - d) // 4) * y * y
+    return x * x - d * y * y
+
+
+def _validate_element(
+    element: tuple[int | Fraction, int | Fraction],
+) -> tuple[int | Fraction, int | Fraction]:
+    if not isinstance(element, tuple) or len(element) != 2:
+        raise TypeError("element must be a pair (a, b).")
+    a, b = element
+    for value in (a, b):
+        if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
+            raise TypeError(
+                "element coefficients must be rational numbers (int or Fraction)."
+            )
+    return a, b

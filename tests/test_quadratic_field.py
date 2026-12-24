@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 import pytest
 
 from number_theory.arithmetic.quadratic_field import (
@@ -94,3 +96,168 @@ def test_discriminant_rejects_non_integer_radicands(value):
 def test_integral_basis_rejects_non_integer_radicands(value):
     with pytest.raises(TypeError):
         quadratic_field_integral_basis(value)
+
+
+@pytest.mark.parametrize(
+    ("element", "expected"),
+    [((3, 2), (3, -2)), ((1, 0), (1, 0)), ((0, -4), (0, 4))],
+)
+def test_quadratic_field_conjugate(element, expected):
+    from number_theory.arithmetic.quadratic_field import quadratic_field_conjugate
+
+    assert quadratic_field_conjugate(2, element) == expected
+
+
+@pytest.mark.parametrize(
+    ("element", "expected"),
+    [((3, 2), 6), ((1, 0), 2), ((0, -4), 0)],
+)
+def test_quadratic_field_trace(element, expected):
+    from number_theory.arithmetic.quadratic_field import quadratic_field_trace
+
+    assert quadratic_field_trace(2, element) == expected
+
+
+@pytest.mark.parametrize(
+    ("d", "element", "expected"),
+    [(2, (3, 2), 1), (5, (1, 1), -4), (-1, (3, 2), 13)],
+)
+def test_quadratic_field_norm(d, element, expected):
+    from number_theory.arithmetic.quadratic_field import quadratic_field_norm
+
+    assert quadratic_field_norm(d, element) == expected
+
+
+@pytest.mark.parametrize(
+    "function",
+    [
+        "quadratic_field_conjugate",
+        "quadratic_field_trace",
+        "quadratic_field_norm",
+    ],
+)
+def test_quadratic_field_operations_reject_invalid_elements(function):
+    from number_theory.arithmetic import quadratic_field
+
+    operation = getattr(quadratic_field, function)
+    with pytest.raises(TypeError):
+        operation(2, (1,))
+    with pytest.raises(TypeError):
+        operation(2, (1, True))
+
+
+@pytest.mark.parametrize(
+    ("function_name", "expected"),
+    [
+        ("quadratic_field_conjugate", (Fraction(1, 2), Fraction(-2, 3))),
+        ("quadratic_field_trace", Fraction(1, 1)),
+        ("quadratic_field_norm", Fraction(-23, 36)),
+    ],
+)
+def test_quadratic_field_operations_support_exact_rationals(function_name, expected):
+    from number_theory.arithmetic import quadratic_field
+
+    operation = getattr(quadratic_field, function_name)
+    assert operation(2, (Fraction(1, 2), Fraction(2, 3))) == expected
+
+
+@pytest.mark.parametrize(
+    "function_name",
+    [
+        "quadratic_field_conjugate",
+        "quadratic_field_trace",
+        "quadratic_field_norm",
+    ],
+)
+def test_quadratic_field_operations_reject_floats(function_name):
+    from number_theory.arithmetic import quadratic_field
+
+    operation = getattr(quadratic_field, function_name)
+    with pytest.raises(TypeError):
+        operation(2, (1.0, 2))
+
+
+def test_quadratic_integer_arithmetic():
+    from number_theory import quadratic_integer_add, quadratic_integer_multiply
+
+    assert quadratic_integer_add(5, (2, 3), (-1, 4)) == (1, 7)
+    assert quadratic_integer_multiply(5, (2, 3), (-1, 4)) == (10, 17)
+    assert quadratic_integer_add(-3, (2, 3), (-1, 4)) == (1, 7)
+    assert quadratic_integer_multiply(-3, (2, 3), (-1, 4)) == (-14, 17)
+    assert quadratic_integer_multiply(2, (2, 3), (-1, 4)) == (22, 5)
+
+
+def test_quadratic_integer_conjugate_trace_and_norm():
+    from number_theory import (
+        quadratic_integer_conjugate,
+        quadratic_integer_norm,
+        quadratic_integer_trace,
+    )
+
+    for d, element, conjugate, trace, norm in (
+        (5, (2, 3), (5, -3), 7, 1),
+        (-2, (2, 3), (2, -3), 4, 22),
+        (2, (2, 3), (2, -3), 4, -14),
+    ):
+        assert quadratic_integer_conjugate(d, element) == conjugate
+        assert quadratic_integer_trace(d, element) == trace
+        assert quadratic_integer_norm(d, element) == norm
+
+
+def test_quadratic_integer_operations_reject_invalid_radicands():
+    from number_theory import (
+        quadratic_integer_add,
+        quadratic_integer_conjugate,
+        quadratic_integer_multiply,
+        quadratic_integer_norm,
+        quadratic_integer_trace,
+    )
+
+    unary = (
+        quadratic_integer_conjugate,
+        quadratic_integer_norm,
+        quadratic_integer_trace,
+    )
+    binary = (quadratic_integer_add, quadratic_integer_multiply)
+
+    for operation in unary:
+        for d in (0, 1, 4, 8):
+            with pytest.raises(ValueError):
+                operation(d, (1, 2))
+
+    for operation in binary:
+        for d in (0, 1, 4, 8):
+            with pytest.raises(ValueError):
+                operation(d, (1, 2), (3, 4))
+
+    for operation in (*unary, *binary):
+        args = (True, (1, 2)) if operation in unary else (True, (1, 2), (3, 4))
+        with pytest.raises(TypeError):
+            operation(*args)
+
+
+def test_quadratic_integer_operations_reject_invalid_coordinates():
+    from number_theory import (
+        quadratic_integer_add,
+        quadratic_integer_conjugate,
+        quadratic_integer_multiply,
+        quadratic_integer_norm,
+        quadratic_integer_trace,
+    )
+
+    unary = (
+        quadratic_integer_conjugate,
+        quadratic_integer_norm,
+        quadratic_integer_trace,
+    )
+    binary = (quadratic_integer_add, quadratic_integer_multiply)
+
+    for operation in unary:
+        for element in ((1, True), (1, 2.0), [1, 2]):
+            with pytest.raises(TypeError):
+                operation(5, element)
+
+    for operation in binary:
+        for element in ((1, True), (1, 2.0), [1, 2]):
+            with pytest.raises(TypeError):
+                operation(5, element, (3, 4))

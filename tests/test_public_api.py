@@ -105,6 +105,14 @@ def test_top_level_all():
         "pell_solutions",
         "quadratic_field_discriminant",
         "quadratic_field_integral_basis",
+        "quadratic_field_conjugate",
+        "quadratic_field_norm",
+        "quadratic_field_trace",
+        "quadratic_integer_add",
+        "quadratic_integer_multiply",
+        "quadratic_integer_conjugate",
+        "quadratic_integer_norm",
+        "quadratic_integer_trace",
     }
 
 
@@ -145,6 +153,14 @@ def test_arithmetic_all():
         "pell_solutions",
         "quadratic_field_discriminant",
         "quadratic_field_integral_basis",
+        "quadratic_field_conjugate",
+        "quadratic_field_norm",
+        "quadratic_field_trace",
+        "quadratic_integer_add",
+        "quadratic_integer_multiply",
+        "quadratic_integer_conjugate",
+        "quadratic_integer_norm",
+        "quadratic_integer_trace",
     }
 
 
@@ -317,3 +333,23 @@ def test_quadratic_field_public_api() -> None:
     assert top_level_discriminant(-3) == -3
     assert top_level_basis(5) == ("1", "(1 + sqrt(d)) / 2")
     assert top_level_basis(2) == ("1", "sqrt(d)")
+
+
+def test_quadratic_field_operations_public_api() -> None:
+    from number_theory import (
+        quadratic_field_conjugate,
+        quadratic_field_norm,
+        quadratic_field_trace,
+    )
+    from number_theory.arithmetic import (
+        quadratic_field_conjugate as arithmetic_conjugate,
+    )
+    from number_theory.arithmetic import quadratic_field_norm as arithmetic_norm
+    from number_theory.arithmetic import quadratic_field_trace as arithmetic_trace
+
+    assert quadratic_field_conjugate is arithmetic_conjugate
+    assert quadratic_field_norm is arithmetic_norm
+    assert quadratic_field_trace is arithmetic_trace
+    assert quadratic_field_conjugate(2, (3, 2)) == (3, -2)
+    assert quadratic_field_trace(2, (3, 2)) == 6
+    assert quadratic_field_norm(2, (3, 2)) == 1
