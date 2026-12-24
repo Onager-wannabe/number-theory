@@ -35,6 +35,11 @@ from number_theory.arithmetic.primality import (
     is_probable_prime,
     is_probable_prime_solovay_strassen,
 )
+from number_theory.arithmetic.quadratic_field import (
+    is_squarefree,
+    quadratic_field_discriminant,
+    quadratic_field_integral_basis,
+)
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 from number_theory.arithmetic.totient import euler_totient
 from number_theory.arithmetic.valuation import p_adic_valuation
@@ -44,6 +49,7 @@ __all__ = [
     "carmichael_lambda",
     "continued_fraction_sqrt",
     "is_carmichael_number",
+    "is_squarefree",
     "chinese_remainder_theorem",
     "euler_totient",
     "factorial_valuation",
@@ -70,4 +76,6 @@ __all__ = [
     "p_adic_valuation",
     "pell_fundamental_solution",
     "pell_solutions",
+    "quadratic_field_discriminant",
+    "quadratic_field_integral_basis",
 ]

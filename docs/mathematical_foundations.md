@@ -3099,3 +3099,4 @@ The references provide further treatments of quadratic reciprocity, Jacobi symbo
 - [Primality algorithms and their implementation](primality.md).
 - [Quadratic reciprocity and primality theory](quadratic_reciprocity_and_primality_theory.md).
 - [Pell equations and continued fractions](pell.md).
+- [Quadratic number fields](quadratic_fields.md).

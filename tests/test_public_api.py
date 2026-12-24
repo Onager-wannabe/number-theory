@@ -82,6 +82,7 @@ def test_top_level_all():
         "gcd_recursive",
         "is_prime",
         "is_carmichael_number",
+        "is_squarefree",
         "is_primitive_root",
         "multiplicative_order",
         "primitive_roots",
@@ -102,6 +103,8 @@ def test_top_level_all():
         "continued_fraction_sqrt",
         "pell_fundamental_solution",
         "pell_solutions",
+        "quadratic_field_discriminant",
+        "quadratic_field_integral_basis",
     }
 
 
@@ -119,6 +122,7 @@ def test_arithmetic_all():
         "gcd_recursive",
         "is_prime",
         "is_carmichael_number",
+        "is_squarefree",
         "is_primitive_root",
         "multiplicative_order",
         "primitive_roots",
@@ -139,6 +143,8 @@ def test_arithmetic_all():
         "continued_fraction_sqrt",
         "pell_fundamental_solution",
         "pell_solutions",
+        "quadratic_field_discriminant",
+        "quadratic_field_integral_basis",
     }
 
 
@@ -286,3 +292,28 @@ def test_pell_public_api() -> None:
     assert top_level_cf(2) == (1, [2])
     assert top_level_fundamental(2) == (3, 2)
     assert top_level_solutions(2, 3) == [(3, 2), (17, 12), (99, 70)]
+
+
+def test_quadratic_field_public_api() -> None:
+    from number_theory import is_squarefree as top_level_squarefree
+    from number_theory import quadratic_field_discriminant as top_level_discriminant
+    from number_theory import quadratic_field_integral_basis as top_level_basis
+    from number_theory.arithmetic import is_squarefree as arithmetic_squarefree
+    from number_theory.arithmetic import (
+        quadratic_field_discriminant as arithmetic_discriminant,
+    )
+    from number_theory.arithmetic import (
+        quadratic_field_integral_basis as arithmetic_basis,
+    )
+
+    assert top_level_squarefree is arithmetic_squarefree
+    assert top_level_discriminant is arithmetic_discriminant
+    assert top_level_basis is arithmetic_basis
+
+    assert top_level_squarefree(30) is True
+    assert top_level_squarefree(12) is False
+    assert top_level_discriminant(5) == 5
+    assert top_level_discriminant(2) == 8
+    assert top_level_discriminant(-3) == -3
+    assert top_level_basis(5) == ("1", "(1 + sqrt(d)) / 2")
+    assert top_level_basis(2) == ("1", "sqrt(d)")
