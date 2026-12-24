@@ -2,24 +2,51 @@
 
 ## 1. Introduction
 
-This document develops the mathematical foundations connecting quadratic
-residues, quadratic reciprocity, Jacobi symbols and probabilistic primality
-tests.
+This document develops the mathematical foundations of several central
+topics in elementary and computational number theory. It presents the
+underlying definitions, theorems, structural connections and detailed
+proofs that explain why the algorithms and arithmetic functions in the
+library work.
 
-The progression is:
+The material progresses from fundamental properties of integers to
+more advanced results concerning finite groups, quadratic residues and
+primality testing.
 
-1. Quadratic residues and the Legendre symbol.
-2. Euler's criterion and the supplementary laws.
-3. Gauss's lemma.
-4. The law of quadratic reciprocity.
-5. The Jacobi symbol.
-6. Carmichael numbers.
-7. The Solovay–Strassen primality test.
-8. The Miller–Rabin primality test.
+The main topics are:
 
-The emphasis is on mathematical explanations and proofs rather than
-implementation details. The corresponding API and implementation
-documentation is maintained separately.
+1. **Divisibility and modular arithmetic:** divisibility, the Euclidean
+   algorithm, Bézout's identity, modular inverses and binary
+   exponentiation.
+2. **Prime numbers and multiplicative groups:** finite groups of units,
+   Fermat's little theorem and Euler's theorem.
+3. **Quadratic residues:** the Legendre symbol, Euler's criterion,
+   supplementary laws and Gauss's lemma.
+4. **Quadratic reciprocity:** the law of quadratic reciprocity and its
+   proof using floor sums and lattice-point counting.
+5. **The Jacobi symbol:** its definition, algebraic properties,
+   reciprocity law and limitations for composite moduli.
+6. **Carmichael numbers:** Fermat pseudoprimes, Korselt's criterion and
+   a complete proof of the criterion.
+7. **Probabilistic primality testing:** the mathematical foundations
+   of the Solovay–Strassen and Miller–Rabin tests, including their
+   error bounds and group-theoretic proofs.
+8. **Finite cyclic groups and congruence systems:** the structure of
+   multiplicative groups, the Chinese remainder theorem and its
+   generalisation to non-coprime moduli.
+9. **Multiplicative orders and primitive roots:** order divisibility,
+   order-reduction, the characterisation of moduli admitting primitive
+   roots and the number of primitive roots.
+
+The emphasis is on mathematical understanding and rigorous proofs
+rather than implementation details or benchmark results. Those topics
+are documented separately in the library's API, algorithm and
+benchmark documentation.
+
+The sections are intended to form a connected mathematical development:
+group theory explains exponentiation modulo integers, quadratic
+reciprocity leads to the Jacobi symbol, and the structure of finite
+groups provides the tools needed to analyse primality tests,
+multiplicative orders and primitive roots.
 
 ## 2. Divisibility and the Euclidean algorithm
 
@@ -102,6 +129,13 @@ Repeated squaring computes the powers $$a^{2^i}$$, reducing modulo $$n$$ after e
 
 This gives modular exponentiation in logarithmically many multiplications with respect to the exponent.
 
+**Applications**
+
+Binary exponentiation is particularly important when computing large powers modulo an integer. Instead of constructing the potentially enormous integer $$a^k$$, the intermediate results are reduced modulo $$n$$ throughout the computation.
+
+The library provides this functionality through `modular_pow(base, exponent, modulus)`. Modular exponentiation is also a fundamental operation in several primality-testing algorithms, including Fermat's test, Solovay–Strassen and Miller–Rabin. It is widely used in public-key cryptography, for example in RSA and Diffie–Hellman key exchange.
+
+Thus, binary exponentiation is not merely an optimisation: it makes computations involving very large exponents computationally feasible.
 ## 4. Prime numbers and the multiplicative group
 
 If $$p$$ is prime, every non-zero residue modulo $$p$$ has a multiplicative inverse.
