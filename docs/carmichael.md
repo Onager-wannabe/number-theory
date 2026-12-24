@@ -56,7 +56,7 @@ then the Chinese remainder theorem gives
 
 $$
 \boxed{
-\lambda(n)=\operatorname{lcm}
+\lambda(n)=\mathrm{lcm}
 \left(
 \lambda(p_1^{a_1}),\ldots,\lambda(p_r^{a_r})
 \right).
@@ -77,8 +77,8 @@ $$
 For $$n=12=2^2\cdot 3$$,
 
 $$
-\lambda(12)=\operatorname{lcm}(\lambda(4),\lambda(3))
-=\operatorname{lcm}(2,2)=2.
+\lambda(12)=\mathrm{lcm}(\lambda(4),\lambda(3))
+=\mathrm{lcm}(2,2)=2.
 $$
 
 For $$n=360=2^3\cdot 3^2\cdot 5$$,
@@ -86,8 +86,8 @@ For $$n=360=2^3\cdot 3^2\cdot 5$$,
 $$
 \begin{aligned}
 \lambda(360)
-&=\operatorname{lcm}(\lambda(8),\lambda(9),\lambda(5))\\
-&=\operatorname{lcm}(2,6,4)\\
+&=\mathrm{lcm}(\lambda(8),\lambda(9),\lambda(5))\\
+&=\mathrm{lcm}(2,6,4)\\
 &=12.
 \end{aligned}
 $$

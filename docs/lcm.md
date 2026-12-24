@@ -8,7 +8,7 @@ non-negative integer that is divisible by both arguments.
 For integers $$a$$ and $$b$$:
 
 $$
-\operatorname{lcm}(a,b) =
+\mathrm{lcm}(a,b) =
 \begin{cases}
 0 & \text{if } a = 0 \text{ or } b = 0,\\
 \frac{|a \cdot b|}{\gcd(a,b)} & \text{otherwise}.
@@ -18,7 +18,7 @@ $$
 The implementation uses the equivalent expression
 
 $$
-\operatorname{lcm}(a,b)
+\mathrm{lcm}(a,b)
 =
 \left|\frac{a}{\gcd(a,b)} \cdot b\right|
 $$
@@ -60,13 +60,13 @@ print(lcm(0, 0))  # 0
 
 For all integers $$a$$ and $$b$$:
 
-1. $$\operatorname{lcm}(a,b) \geq 0$$.
-2. $$\operatorname{lcm}(a,b) = \operatorname{lcm}(b,a)$$.
+1. $$\mathrm{lcm}(a,b) \geq 0$$.
+2. $$\mathrm{lcm}(a,b) = \mathrm{lcm}(b,a)$$.
 3. If $$a$$ is non-zero, then $$a$$ divides
-   $$\operatorname{lcm}(a,b)$$. Similarly, if $$b$$ is non-zero,
-   then $$b$$ divides $$\operatorname{lcm}(a,b)$$.
-4. $$\operatorname{lcm}(a,0)=0$$.
-5. $$\operatorname{lcm}(a,b)\cdot\gcd(a,b)=|a\cdot b|$$.
+   $$\mathrm{lcm}(a,b)$$. Similarly, if $$b$$ is non-zero,
+   then $$b$$ divides $$\mathrm{lcm}(a,b)$$.
+4. $$\mathrm{lcm}(a,0)=0$$.
+5. $$\mathrm{lcm}(a,b)\cdot\gcd(a,b)=|a\cdot b|$$.
 
 ## Complexity analysis
 

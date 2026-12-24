@@ -1773,7 +1773,7 @@ $$
 When a solution exists, it is unique modulo
 
 $$
-\operatorname{lcm}(m,n).
+\mathrm{lcm}(m,n).
 $$
 
 **Proof.** Put
@@ -1863,11 +1863,11 @@ $$n'$$ imposes no restriction and we may take $$k=0$$.
 
 The difference between any two solutions is divisible by both
 $$m$$ and $$n$$, and hence by their least common multiple. Conversely,
-adding any multiple of $$\operatorname{lcm}(m,n)$$ to a solution
+adding any multiple of $$\mathrm{lcm}(m,n)$$ to a solution
 preserves both congruences. Therefore the solution is unique modulo
 
 $$
-\operatorname{lcm}(m,n)=mn'.
+\mathrm{lcm}(m,n)=mn'.
 $$
 
 This proves the theorem.
@@ -1893,7 +1893,7 @@ for all $$i,j$$. When a solution exists, it is unique modulo
 
 $$
 \boxed{
-N=\operatorname{lcm}(n_1,\ldots,n_r).
+N=\mathrm{lcm}(n_1,\ldots,n_r).
 }
 $$
 
@@ -1913,7 +1913,7 @@ $$
 where
 
 $$
-M=\operatorname{lcm}(n_1,\ldots,n_{r-1}).
+M=\mathrm{lcm}(n_1,\ldots,n_{r-1}).
 $$
 
 We must show that this combined congruence is compatible with
@@ -1934,10 +1934,10 @@ Then
 
 $$
 \begin{aligned}
-v_p\left(\gcd(\operatorname{lcm}(n_1,\ldots,n_{r-1}),n_r)\right)
+v_p\left(\gcd(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r)\right)
 &=\min\left(\max_{i<r}v_i,v\right)\\
 &=\max_{i<r}\min(v_i,v)\\
-&=v_p\left(\operatorname{lcm}_{i<r}\gcd(n_i,n_r)\right).
+&=v_p\left(\mathrm{lcm}_{i<r}\gcd(n_i,n_r)\right).
 \end{aligned}
 $$
 
@@ -1964,9 +1964,9 @@ for every $$i<r$$.
 The identity
 
 $$
-\gcd\left(\operatorname{lcm}(n_1,\ldots,n_{r-1}),n_r\right)
+\gcd\left(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r\right)
 =
-\operatorname{lcm}_{1\leq i<r}\gcd(n_i,n_r)
+\mathrm{lcm}_{1\leq i<r}\gcd(n_i,n_r)
 $$
 
 then gives
@@ -1980,7 +1980,7 @@ accumulated congruence with the final one. The new combined modulus
 is
 
 $$
-\operatorname{lcm}(M,n_r)=N.
+\mathrm{lcm}(M,n_r)=N.
 $$
 
 This completes the induction. Uniqueness modulo $$N$$ follows
@@ -2035,7 +2035,7 @@ $$
 The new modulus is
 
 $$
-M_{\mathrm{new}}=Mn'=\operatorname{lcm}(M,n).
+M_{\mathrm{new}}=Mn'=\mathrm{lcm}(M,n).
 $$
 
 Thus each iteration preserves the accumulated congruences while
@@ -2173,7 +2173,7 @@ $$
 It is denoted by
 
 $$
-\operatorname{ord}_n(a).
+\mathrm{ord}_n(a).
 $$
 
 The order exists because Euler's theorem guarantees that
@@ -2185,24 +2185,24 @@ $$
 Consequently,
 
 $$
-1\leq \operatorname{ord}_n(a)\leq\varphi(n).
+1\leq \mathrm{ord}_n(a)\leq\varphi(n).
 $$
 
 **Theorem.** The multiplicative order of an invertible residue class
 divides the order of the group:
 
 $$
-\operatorname{ord}_n(a)\mid\varphi(n).
+\mathrm{ord}_n(a)\mid\varphi(n).
 $$
 
 **Proof.** The invertible residue classes modulo $$n$$ form a finite
 group $$U(n)$$ of order $$\varphi(n)$$. The cyclic subgroup generated
 by the residue class of $$a$$ has exactly
-$$\operatorname{ord}_n(a)$$ elements. By Lagrange's theorem, the order
+$$\mathrm{ord}_n(a)$$ elements. By Lagrange's theorem, the order
 of this subgroup divides the order of the whole group. Hence
 
 $$
-\operatorname{ord}_n(a)\mid\varphi(n).
+\mathrm{ord}_n(a)\mid\varphi(n).
 $$
 
 $$\square$$
@@ -2211,7 +2211,7 @@ Since the Carmichael function is the exponent of the finite group
 $$U(n)$$, it gives a potentially sharper upper bound:
 
 $$
-\operatorname{ord}_n(a)\mid\lambda(n).
+\mathrm{ord}_n(a)\mid\lambda(n).
 $$
 
 In particular, the multiplicative order can be calculated by starting
@@ -2232,12 +2232,12 @@ a^{m/q}\equiv 1\pmod n.
 $$
 
 When no further reduction is possible, the resulting value is exactly
-$$\operatorname{ord}_n(a)$$.
+$$\mathrm{ord}_n(a)$$.
 
 **Proof of correctness.** Let the true order be
 
 $$
-d=\operatorname{ord}_n(a).
+d=\mathrm{ord}_n(a).
 $$
 
 Initially, $$d\mid m$$ because $$d\mid\lambda(n)$$. Suppose the current
@@ -2275,7 +2275,7 @@ $$n$$** if its multiplicative order is equal to the order of the
 entire unit group:
 
 $$
-\operatorname{ord}_n(g)=\varphi(n).
+\mathrm{ord}_n(g)=\varphi(n).
 $$
 
 Equivalently, the powers of $$g$$ generate every invertible residue
@@ -2354,7 +2354,7 @@ $$
 
 Choose two distinct odd prime factors. Their corresponding cyclic
 groups have even orders, say $$A$$ and $$B$$. Their direct product
-has exponent $$\operatorname{lcm}(A,B)$$, which is strictly smaller
+has exponent $$\mathrm{lcm}(A,B)$$, which is strictly smaller
 than its order $$AB$$ because $$\gcd(A,B)\geq 2$$. Hence this
 product is not cyclic. It is a subgroup of $$U(n)$$ under the
 Chinese remainder decomposition, so $$U(n)$$ cannot be cyclic
@@ -2391,7 +2391,7 @@ $$
 The order of a power of an element gives
 
 $$
-\operatorname{ord}_n(g^j)
+\mathrm{ord}_n(g^j)
 =
 \frac{m}{\gcd(j,m)}.
 $$
