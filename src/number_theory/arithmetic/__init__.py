@@ -4,6 +4,13 @@ from number_theory.arithmetic.binomial import binomial_valuation
 from number_theory.arithmetic.carmichael import carmichael_lambda
 from number_theory.arithmetic.carmichael_number import is_carmichael_number
 from number_theory.arithmetic.chinese_remainder import chinese_remainder_theorem
+from number_theory.arithmetic.cyclotomic import cyclotomic_polynomial
+from number_theory.arithmetic.cyclotomic_field import (
+    cyclotomic_field_add,
+    cyclotomic_field_degree,
+    cyclotomic_field_multiply,
+    cyclotomic_field_reduce,
+)
 from number_theory.arithmetic.diophantine import solve_linear_diophantine
 from number_theory.arithmetic.divisor_count import tau
 from number_theory.arithmetic.divisor_sum import sigma
@@ -60,6 +67,11 @@ __all__ = [
     "is_carmichael_number",
     "is_squarefree",
     "chinese_remainder_theorem",
+    "cyclotomic_polynomial",
+    "cyclotomic_field_reduce",
+    "cyclotomic_field_multiply",
+    "cyclotomic_field_degree",
+    "cyclotomic_field_add",
     "euler_totient",
     "factorial_valuation",
     "extended_gcd",

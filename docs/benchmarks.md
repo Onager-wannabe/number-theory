@@ -1056,3 +1056,110 @@ Execution time in microseconds per call:
   not universal performance guarantees.
 
 Reproduction command: `python benchmarks/benchmark_valuation.py`
+
+## Cyclotomic polynomials and fields
+
+Cached cyclotomic polynomial lookup and exact arithmetic in cyclotomic
+fields were benchmarked against SymPy 1.14.0.
+
+### Methodology
+
+The tested indices are 5, 10, 20, 30, 60, 100 and 120. Their corresponding
+cyclotomic polynomial degrees are 4, 4, 8, 8, 16, 40 and 32.
+
+Five repetitions are performed, and the median execution time per call is
+reported in milliseconds.
+
+The library caches constructed cyclotomic polynomials. Consequently, repeated
+calls in this benchmark primarily measure cache-hit performance after the
+initial construction. The polynomial-construction figures must therefore be
+interpreted as cached lookup times, not as cold construction times. The
+SymPy reference constructs its polynomial during each timed call.
+
+The library returns coefficient tuples directly. The SymPy reference
+converts its polynomial coefficients to ascending-order tuples inside
+the timed function, so that conversion is included in its measurements.
+
+The field-arithmetic benchmark measures addition and multiplication in
+the quotient field defined by the cyclotomic polynomial. The reduction
+benchmark reduces input polynomials whose degrees are four times the
+degree of the corresponding cyclotomic polynomial.
+
+For field arithmetic, the SymPy reference constructs the modulus inside
+the timed function, while the library reuses its cached modulus. For
+polynomial reduction, the SymPy modulus is constructed once before timing
+and reused; the library retrieves its cached cyclotomic polynomial.
+SymPy results are converted to rational coefficient tuples before the
+timing is recorded.
+
+All benchmark cases verify exact equality of the results before timing.
+The field-arithmetic and reduction benchmarks use 20 calls per repetition;
+polynomial lookup uses one call per repetition.
+
+### Cyclotomic polynomial lookup (cached)
+
+Execution time in milliseconds per call:
+
+| Index | Degree | Our implementation | SymPy | Speedup (SymPy / ours) |
+|---:|---:|---:|---:|---:|
+| 5 | 4 | 0.001443 | 0.083862 | 58.12x |
+| 10 | 4 | 0.000681 | 0.062299 | 91.48x |
+| 20 | 8 | 0.000681 | 0.065148 | 95.67x |
+| 30 | 8 | 0.000701 | 0.091981 | 131.22x |
+| 60 | 16 | 0.000733 | 0.117342 | 160.08x |
+| 100 | 40 | 0.000732 | 0.112631 | 153.87x |
+| 120 | 32 | 0.001142 | 0.132751 | 116.24x |
+
+### Cyclotomic field arithmetic
+
+Execution time in milliseconds per call:
+
+| Index | Operation | Our implementation | SymPy | Speedup (SymPy / ours) |
+|---:|---|---:|---:|---:|
+| 5 | Addition | 0.014472 | 0.324712 | 22.44x |
+| 5 | Multiplication | 0.148339 | 0.447016 | 3.01x |
+| 10 | Addition | 0.013843 | 0.385547 | 27.85x |
+| 10 | Multiplication | 0.115548 | 0.582747 | 5.04x |
+| 20 | Addition | 0.027651 | 0.450613 | 16.30x |
+| 20 | Multiplication | 0.439256 | 0.794910 | 1.81x |
+| 30 | Addition | 0.027577 | 0.539672 | 19.57x |
+| 30 | Multiplication | 0.599331 | 0.910114 | 1.52x |
+| 60 | Addition | 0.053165 | 0.668898 | 12.58x |
+| 60 | Multiplication | 1.689441 | 1.980812 | 1.17x |
+| 100 | Addition | 0.132798 | 0.560176 | 4.22x |
+| 100 | Multiplication | 8.809147 | 7.154109 | 0.81x |
+| 120 | Addition | 0.144133 | 0.564466 | 3.92x |
+| 120 | Multiplication | 5.773551 | 5.083599 | 0.88x |
+
+### Cyclotomic polynomial reduction
+
+Execution time in milliseconds per call:
+
+| Index | Input degree | Our implementation | SymPy | Speedup (SymPy / ours) |
+|---:|---:|---:|---:|---:|
+| 5 | 16 | 0.444181 | 0.593927 | 1.34x |
+| 10 | 16 | 0.334878 | 0.402035 | 1.20x |
+| 20 | 32 | 1.102797 | 1.126832 | 1.02x |
+| 30 | 32 | 0.958409 | 1.492466 | 1.56x |
+| 60 | 64 | 3.324700 | 3.608115 | 1.09x |
+| 100 | 160 | 20.758052 | 19.752731 | 0.95x |
+| 120 | 128 | 13.782627 | 10.383427 | 0.75x |
+
+### Observations
+
+- Cached polynomial lookup is very fast, but these measurements do not
+  quantify the cost of constructing a previously unseen polynomial.
+- Field addition is faster than the SymPy reference for all tested indices.
+- Field multiplication is faster for indices 5 through 60; SymPy is faster
+  for indices 100 and 120.
+- Polynomial reduction is faster for indices 5 through 60; SymPy is faster
+  for indices 100 and 120.
+- In the field-arithmetic benchmark, the library reuses cached cyclotomic
+  moduli, whereas the SymPy reference constructs the modulus inside each
+  timed operation. In the reduction benchmark, both implementations reuse
+  a precomputed modulus. These timings therefore reflect the respective
+  workflows and are not an isolated comparison of arithmetic algorithms.
+- These results apply only to the tested indices, operations and environment.
+  They do not establish a general performance ranking.
+
+Reproduction command: \`python benchmarks/benchmark_cyclotomic.py\`
