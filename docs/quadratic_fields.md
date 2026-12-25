@@ -433,3 +433,66 @@ The following functions are available from both `number_theory` and
 The radicand must satisfy the same conditions as the other quadratic-field
 functions. Integral-basis elements must be tuples of length two containing
 integers; Boolean values and non-integer coordinates are rejected.
+
+
+## 10. Splitting of Rational Primes
+
+Let $$K=\mathbb{Q}(\sqrt d)$$ be a quadratic number field with fundamental
+discriminant $$D=\Delta_K$$. For a rational prime $$p$$, the ideal generated
+by $$p$$ in the ring of integers has one of three possible factorisations:
+
+- **Ramified:** $$ (p)=\mathfrak p^2 $$.
+- **Split:** $$ (p)=\mathfrak p_1\mathfrak p_2 $$, with distinct prime ideals.
+- **Inert:** $$ (p) $$ remains a prime ideal.
+
+For odd primes, the classification is determined by the Legendre symbol
+of the discriminant:
+
+$$
+\left(\frac{D}{p}\right)=
+\begin{cases}
+0 & \text{if }p\text{ ramifies},\\
+1 & \text{if }p\text{ splits},\\
+-1 & \text{if }p\text{ is inert}.
+\end{cases}
+$$
+
+Because $$p$$ is prime, the Legendre symbol agrees with the Jacobi symbol
+used by the implementation.
+
+### The prime 2
+
+The prime 2 requires a separate rule. For a fundamental quadratic
+discriminant:
+
+$$
+\begin{aligned}
+2\mid D &\implies 2\text{ ramifies},\\
+D\equiv1\pmod8 &\implies 2\text{ splits},\\
+D\equiv5\pmod8 &\implies 2\text{ is inert}.
+\end{aligned}
+$$
+
+These cases cover all quadratic field discriminants.
+
+### Examples
+
+In $$\mathbb{Q}(\sqrt5)$$, the discriminant is 5. The prime 5 ramifies,
+the prime 11 splits because $$\left(\frac{5}{11}\right)=1$$, and the
+prime 3 is inert because $$\left(\frac{5}{3}\right)=-1$$. The prime 2
+is inert since $$5\equiv5\pmod8$$.
+
+In $$\mathbb{Q}(\sqrt{-1})$$, the discriminant is -4. The prime 2
+ramifies, 5 splits, and 3 is inert.
+
+### Python API
+
+`quadratic_field_prime_splitting(d, p)` returns one of the strings
+`"ramified"`, `"split"`, or `"inert"`. The radicand must satisfy the
+usual quadratic-field conditions, and `p` must be a positive prime.
+The function is exported from both `number_theory` and
+`number_theory.arithmetic`.
+
+The implementation uses the discriminant and the Jacobi symbol for odd
+primes, and the discriminant modulo 8 for the prime 2. Its mathematical
+basis is the splitting criterion for quadratic extensions.

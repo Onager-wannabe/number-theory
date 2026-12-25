@@ -261,3 +261,56 @@ def test_quadratic_integer_operations_reject_invalid_coordinates():
         for element in ((1, True), (1, 2.0), [1, 2]):
             with pytest.raises(TypeError):
                 operation(5, element, (3, 4))
+
+
+@pytest.mark.parametrize(
+    ("d", "p", "expected"),
+    [
+        (2, 2, "ramified"),
+        (2, 3, "inert"),
+        (2, 7, "split"),
+        (5, 2, "inert"),
+        (5, 3, "inert"),
+        (5, 11, "split"),
+        (5, 5, "ramified"),
+        (-1, 2, "ramified"),
+        (-1, 5, "split"),
+        (-1, 3, "inert"),
+        (-3, 2, "inert"),
+        (-3, 3, "ramified"),
+        (-3, 7, "split"),
+        (13, 2, "inert"),
+        (13, 3, "split"),
+        (13, 13, "ramified"),
+    ],
+)
+def test_quadratic_field_prime_splitting(d, p, expected):
+    from number_theory import quadratic_field_prime_splitting
+
+    assert quadratic_field_prime_splitting(d, p) == expected
+
+
+@pytest.mark.parametrize("d", [0, 1, 4, 8, 9, 12, -4, -8])
+def test_quadratic_field_prime_splitting_rejects_invalid_radicands(d):
+    from number_theory import quadratic_field_prime_splitting
+
+    with pytest.raises(ValueError):
+        quadratic_field_prime_splitting(d, 3)
+
+
+@pytest.mark.parametrize("p", [0, 1, -2, -3, 4, 9, 15, 21])
+def test_quadratic_field_prime_splitting_rejects_non_primes(p):
+    from number_theory import quadratic_field_prime_splitting
+
+    with pytest.raises(ValueError, match="p must be a positive prime"):
+        quadratic_field_prime_splitting(5, p)
+
+
+@pytest.mark.parametrize("value", [True, False, 2.5, "5", None])
+def test_quadratic_field_prime_splitting_rejects_non_integer_arguments(value):
+    from number_theory import quadratic_field_prime_splitting
+
+    with pytest.raises(TypeError):
+        quadratic_field_prime_splitting(value, 3)
+    with pytest.raises(TypeError):
+        quadratic_field_prime_splitting(5, value)

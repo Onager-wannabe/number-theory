@@ -5,6 +5,9 @@ from __future__ import annotations
 from fractions import Fraction
 from math import isqrt
 
+from number_theory.arithmetic.jacobi import jacobi_symbol
+from number_theory.arithmetic.primality import is_prime
+
 
 def is_squarefree(n: int) -> bool:
     """Return whether n is a square-free integer."""
@@ -135,3 +138,36 @@ def _validate_element(
                 "element coefficients must be rational numbers (int or Fraction)."
             )
     return a, b
+
+
+def quadratic_field_prime_splitting(d: int, p: int) -> str:
+    """Classify a rational prime in the quadratic field Q(sqrt(d)).
+
+    Return "ramified", "split", or "inert" according to the factorisation
+    of the prime ideal (p) in the ring of integers.
+
+    The classification is determined by the fundamental discriminant D:
+    for odd p, the Kronecker symbol (D/p) is 0, 1, or -1 respectively.
+    The prime p=2 is handled separately using D modulo 8.
+
+    Raises:
+        TypeError: If d or p is not an integer or is a boolean.
+        ValueError: If d is not a valid radicand or p is not prime.
+    """
+    _validate_radicand(d)
+    if isinstance(p, bool) or not isinstance(p, int):
+        raise TypeError("p must be an integer.")
+    if not is_prime(p):
+        raise ValueError("p must be a positive prime.")
+
+    discriminant = quadratic_field_discriminant(d)
+
+    if p == 2:
+        if discriminant % 2 == 0:
+            return "ramified"
+        return "split" if discriminant % 8 == 1 else "inert"
+
+    symbol = jacobi_symbol(discriminant, p)
+    if symbol == 0:
+        return "ramified"
+    return "split" if symbol == 1 else "inert"
