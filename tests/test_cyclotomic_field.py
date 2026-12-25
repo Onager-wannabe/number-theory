@@ -6,9 +6,12 @@ import pytest
 
 from number_theory import (
     cyclotomic_field_add,
+    cyclotomic_field_conjugates,
     cyclotomic_field_degree,
     cyclotomic_field_multiply,
+    cyclotomic_field_norm,
     cyclotomic_field_reduce,
+    cyclotomic_field_trace,
 )
 
 
@@ -163,3 +166,89 @@ def test_first_cyclotomic_field_is_rational_field() -> None:
         Fraction(5, 6),
     )
     assert cyclotomic_field_multiply(1, (2, 3), (4, 5)) == (Fraction(45),)
+
+
+def test_fifth_cyclotomic_field_conjugates_of_root_of_unity() -> None:
+    zeta = (0, 1)
+    expected = (
+        (Fraction(0), Fraction(1)),
+        (Fraction(0), Fraction(0), Fraction(1)),
+        (Fraction(0), Fraction(0), Fraction(0), Fraction(1)),
+        (Fraction(-1), Fraction(-1), Fraction(-1), Fraction(-1)),
+    )
+    assert cyclotomic_field_conjugates(5, zeta) == expected
+
+
+def test_cyclotomic_field_conjugates_retain_repetitions() -> None:
+    assert cyclotomic_field_conjugates(5, (2,)) == ((Fraction(2),),) * 4
+
+
+def test_first_cyclotomic_field_has_one_conjugate() -> None:
+    assert cyclotomic_field_conjugates(1, (3, 2)) == ((Fraction(5),),)
+
+
+def test_fifth_cyclotomic_field_trace_and_norm_of_root_of_unity() -> None:
+    zeta = (0, 1)
+    assert cyclotomic_field_trace(5, zeta) == Fraction(-1)
+    assert cyclotomic_field_norm(5, zeta) == Fraction(1)
+
+
+def test_eighth_cyclotomic_field_trace_and_norm_of_root_of_unity() -> None:
+    zeta = (0, 1)
+    assert cyclotomic_field_trace(8, zeta) == Fraction(0)
+    assert cyclotomic_field_norm(8, zeta) == Fraction(1)
+
+
+def test_trace_and_norm_of_rational_element() -> None:
+    alpha = (Fraction(3, 2),)
+    assert cyclotomic_field_trace(5, alpha) == Fraction(6)
+    assert cyclotomic_field_norm(5, alpha) == Fraction(81, 16)
+
+
+def test_trace_and_norm_in_first_cyclotomic_field() -> None:
+    alpha = (Fraction(7, 3),)
+    assert cyclotomic_field_trace(1, alpha) == Fraction(7, 3)
+    assert cyclotomic_field_norm(1, alpha) == Fraction(7, 3)
+
+
+@pytest.mark.parametrize("n", [0, -1, -5])
+def test_cyclotomic_field_conjugates_reject_non_positive_indices(
+    n: int,
+) -> None:
+    with pytest.raises(ValueError):
+        cyclotomic_field_conjugates(n, (1,))
+
+
+@pytest.mark.parametrize("n", [True, 1.5, "5"])
+def test_cyclotomic_field_conjugates_reject_non_integer_indices(
+    n: object,
+) -> None:
+    with pytest.raises(TypeError):
+        cyclotomic_field_conjugates(n, (1,))  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "function",
+    [
+        cyclotomic_field_conjugates,
+        cyclotomic_field_trace,
+        cyclotomic_field_norm,
+    ],
+)
+def test_new_cyclotomic_field_functions_reject_invalid_coefficients(
+    function,
+) -> None:
+    with pytest.raises(TypeError):
+        function(5, (1.5,))
+
+
+def test_trace_and_norm_of_one_minus_fifth_root_of_unity() -> None:
+    alpha = (1, -1)
+    assert cyclotomic_field_trace(5, alpha) == Fraction(5)
+    assert cyclotomic_field_norm(5, alpha) == Fraction(5)
+
+
+def test_trace_and_norm_of_zero_element() -> None:
+    zero = (0,)
+    assert cyclotomic_field_trace(5, zero) == Fraction(0)
+    assert cyclotomic_field_norm(5, zero) == Fraction(0)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from math import gcd
 
 from number_theory.arithmetic.cyclotomic import cyclotomic_polynomial
 from number_theory.arithmetic.totient import euler_totient
@@ -61,6 +62,21 @@ def _reduce_coefficients(
     return _normalise(remainder)
 
 
+def _multiply_reduced(
+    a: tuple[Fraction, ...],
+    b: tuple[Fraction, ...],
+    modulus: tuple[int, ...],
+) -> tuple[Fraction, ...]:
+    """Multiply reduced field elements modulo the cyclotomic polynomial."""
+    product = [Fraction(0)] * (len(a) + len(b) - 1)
+
+    for i, left in enumerate(a):
+        for j, right in enumerate(b):
+            product[i + j] += left * right
+
+    return _reduce_coefficients(product, modulus)
+
+
 def cyclotomic_field_reduce(
     n: int,
     coefficients: tuple[int | Fraction, ...],
@@ -103,10 +119,87 @@ def cyclotomic_field_multiply(
     modulus = cyclotomic_polynomial(n)
     a = _reduce_coefficients(_validate_coefficients(alpha), modulus)
     b = _reduce_coefficients(_validate_coefficients(beta), modulus)
-    product = [Fraction(0)] * (len(a) + len(b) - 1)
+    return _multiply_reduced(a, b, modulus)
 
-    for i, left in enumerate(a):
-        for j, right in enumerate(b):
-            product[i + j] += left * right
 
-    return _reduce_coefficients(product, modulus)
+def _cyclotomic_field_power(
+    exponent: int,
+    modulus: tuple[int, ...],
+) -> tuple[Fraction, ...]:
+    """Return x**exponent modulo the nth cyclotomic polynomial."""
+    result = (Fraction(1),)
+    base = _reduce_coefficients([Fraction(0), Fraction(1)], modulus)
+
+    while exponent:
+        if exponent & 1:
+            result = _multiply_reduced(result, base, modulus)
+
+        exponent >>= 1
+        if exponent:
+            base = _multiply_reduced(base, base, modulus)
+
+    return result
+
+
+def cyclotomic_field_conjugates(
+    n: int,
+    alpha: tuple[int | Fraction, ...],
+) -> tuple[tuple[Fraction, ...], ...]:
+    """Return all Galois conjugates of an element of Q(zeta_n).
+
+    Conjugates are ordered by the integers a with 1 <= a <= n
+    and gcd(a, n) == 1. Repeated conjugates are retained.
+    """
+    _validate_index(n)
+    modulus = cyclotomic_polynomial(n)
+    coefficients = _reduce_coefficients(_validate_coefficients(alpha), modulus)
+
+    conjugates = []
+    for exponent in range(1, n + 1):
+        if gcd(exponent, n) != 1:
+            continue
+
+        power = _cyclotomic_field_power(exponent, modulus)
+        result = (Fraction(0),)
+
+        for coefficient in reversed(coefficients):
+            result = _multiply_reduced(result, power, modulus)
+            result = cyclotomic_field_add(n, result, (coefficient,))
+
+        conjugates.append(result)
+
+    return tuple(conjugates)
+
+
+def cyclotomic_field_trace(
+    n: int,
+    alpha: tuple[int | Fraction, ...],
+) -> Fraction:
+    """Return the field trace from Q(zeta_n) to Q."""
+    conjugates = cyclotomic_field_conjugates(n, alpha)
+    total = (Fraction(0),)
+
+    for conjugate in conjugates:
+        total = cyclotomic_field_add(n, total, conjugate)
+
+    if any(coefficient != 0 for coefficient in total[1:]):
+        raise ArithmeticError("The field trace is not rational.")
+
+    return total[0]
+
+
+def cyclotomic_field_norm(
+    n: int,
+    alpha: tuple[int | Fraction, ...],
+) -> Fraction:
+    """Return the field norm from Q(zeta_n) to Q."""
+    conjugates = cyclotomic_field_conjugates(n, alpha)
+    product = (Fraction(1),)
+
+    for conjugate in conjugates:
+        product = cyclotomic_field_multiply(n, product, conjugate)
+
+    if any(coefficient != 0 for coefficient in product[1:]):
+        raise ArithmeticError("The field norm is not rational.")
+
+    return product[0]

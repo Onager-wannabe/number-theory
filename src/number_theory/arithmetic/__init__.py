@@ -7,9 +7,12 @@ from number_theory.arithmetic.chinese_remainder import chinese_remainder_theorem
 from number_theory.arithmetic.cyclotomic import cyclotomic_polynomial
 from number_theory.arithmetic.cyclotomic_field import (
     cyclotomic_field_add,
+    cyclotomic_field_conjugates,
     cyclotomic_field_degree,
     cyclotomic_field_multiply,
+    cyclotomic_field_norm,
     cyclotomic_field_reduce,
+    cyclotomic_field_trace,
 )
 from number_theory.arithmetic.diophantine import solve_linear_diophantine
 from number_theory.arithmetic.divisor_count import tau
@@ -72,6 +75,9 @@ __all__ = [
     "cyclotomic_field_multiply",
     "cyclotomic_field_degree",
     "cyclotomic_field_add",
+    "cyclotomic_field_conjugates",
+    "cyclotomic_field_norm",
+    "cyclotomic_field_trace",
     "euler_totient",
     "factorial_valuation",
     "extended_gcd",

@@ -234,7 +234,139 @@ satisfy the usual field laws: associativity, commutativity,
 distributivity, and the existence of additive and multiplicative
 identities and multiplicative inverses for non-zero elements.
 
-The implementation currently provides exact degree computation,
-polynomial reduction, addition and multiplication. Conjugation,
-field traces, norms, inverses and Galois automorphisms are natural
-subsequent extensions.
+The implementation provides exact degree computation, polynomial
+reduction, addition, multiplication, Galois conjugates, field traces
+and norms. Inverses remain a possible subsequent extension.
+
+## 7. Galois conjugates, trace and norm
+
+Let $$K_n=\mathbb{Q}(\zeta_n)$$, where $$\zeta_n$$ is a
+primitive nth root of unity. The field is a Galois extension of
+$$\mathbb{Q}$$. Its Galois group consists of the automorphisms
+
+$$
+\sigma_a(\zeta_n)=\zeta_n^a,
+\qquad
+a\in(\mathbb{Z}/n\mathbb{Z})^\times.
+$$
+
+Here $$(\mathbb{Z}/n\mathbb{Z})^\times$$ denotes the
+multiplicative group of invertible residue classes modulo $$n$$.
+There are exactly $$\varphi(n)$$ such automorphisms.
+
+### 7.1 Galois conjugates
+
+Every element $$\alpha\in K_n$$ can be written as
+
+$$
+\alpha=f(\zeta_n),
+\qquad f(x)\in\mathbb{Q}[x],
+\quad \deg f<\varphi(n).
+$$
+
+Its Galois conjugates are
+
+$$
+\sigma_a(\alpha)=f(\zeta_n^a),
+\qquad
+a\in(\mathbb{Z}/n\mathbb{Z})^\times.
+$$
+
+Each conjugate is reduced modulo $$\Phi_n(x)$$ to obtain its
+canonical coefficient representation. The implementation retains
+repeated values: distinct automorphisms may produce the same
+conjugate, and each embedding must be counted when computing trace
+and norm.
+
+The conjugates are returned in the order of the integers
+$$a=1,\ldots,n$$ satisfying $$\gcd(a,n)=1$$.
+
+### 7.2 Field trace
+
+The field trace is the sum over all Galois embeddings:
+
+$$
+\operatorname{Tr}_{K_n/\mathbb{Q}}(\alpha)
+=
+\sum_{a\in(\mathbb{Z}/n\mathbb{Z})^\times}
+\sigma_a(\alpha).
+$$
+
+The result belongs to $$\mathbb{Q}$$.
+
+### 7.3 Field norm
+
+The field norm is the product over all Galois embeddings:
+
+$$
+\operatorname{N}_{K_n/\mathbb{Q}}(\alpha)
+=
+\prod_{a\in(\mathbb{Z}/n\mathbb{Z})^\times}
+\sigma_a(\alpha).
+$$
+
+The result also belongs to $$\mathbb{Q}$$.
+
+For a rational element $$r\in\mathbb{Q}$$, these definitions
+give
+
+$$
+\operatorname{Tr}_{K_n/\mathbb{Q}}(r)
+=\varphi(n)r,
+\qquad
+\operatorname{N}_{K_n/\mathbb{Q}}(r)
+=r^{\varphi(n)}.
+$$
+
+### 7.4 Examples
+
+In the fifth cyclotomic field, the conjugates of $$\zeta_5$$ are
+
+$$
+\zeta_5,\quad
+\zeta_5^2,\quad
+\zeta_5^3,\quad
+\zeta_5^4.
+$$
+
+Since
+
+$$
+1+\zeta_5+\zeta_5^2+\zeta_5^3+\zeta_5^4=0,
+$$
+
+we obtain
+
+$$
+\operatorname{Tr}_{K_5/\mathbb{Q}}(\zeta_5)=-1,
+\qquad
+\operatorname{N}_{K_5/\mathbb{Q}}(\zeta_5)=1.
+$$
+
+For $$1-\zeta_5$$, the trace is
+
+$$
+\operatorname{Tr}_{K_5/\mathbb{Q}}(1-\zeta_5)=5.
+$$
+
+Its norm is
+
+$$
+\operatorname{N}_{K_5/\mathbb{Q}}(1-\zeta_5)
+=\prod_{a=1}^{4}(1-\zeta_5^a)
+=\Phi_5(1)=5.
+$$
+
+### 7.5 Python API
+
+- `cyclotomic_field_conjugates(n, alpha)` returns all Galois
+  conjugates as a tuple of canonical field-element tuples.
+- `cyclotomic_field_trace(n, alpha)` returns the field trace as a
+  `Fraction`.
+- `cyclotomic_field_norm(n, alpha)` returns the field norm as a
+  `Fraction`.
+
+All calculations use exact rational arithmetic. The index and
+coefficient validation rules are the same as for the other
+cyclotomic field operations. The case $$n=1$$ is supported and
+corresponds to the trivial extension $$\mathbb{Q}/\mathbb{Q}$$.
