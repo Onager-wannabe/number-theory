@@ -1,10 +1,12 @@
 """Benchmark exact arithmetic in quadratic number fields against SymPy."""
 
 import gc
+import platform
 from fractions import Fraction
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy import QQ, Poly, invert, symbols
 
 from number_theory import (
@@ -127,6 +129,15 @@ def benchmark_field_inversion() -> None:
 
 def main() -> None:
     """Run all quadratic-field benchmarks."""
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions; 1,000 calls "
+        "per measurement; garbage collection before timing. "
+        "Times are reported per call in ms."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     benchmark_field_arithmetic()
     benchmark_field_inversion()
 

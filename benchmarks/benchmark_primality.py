@@ -1,8 +1,10 @@
 """Benchmark exact and probabilistic primality testing implementations."""
 
+import platform
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy import isprime as sympy_isprime
 
 from number_theory import is_prime, is_probable_prime
@@ -61,6 +63,15 @@ def print_results(title, cases, our_function):
 
 def main():
     """Run exact and probabilistic primality benchmarks."""
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions; call counts "
+        "vary by input size; time reported per call in µs. "
+        f"Probabilistic test uses {ROUNDS} rounds."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print_results(
         "Exact primality testing",
         EXACT_CASES,

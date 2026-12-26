@@ -1,9 +1,11 @@
 """Benchmark multiplicative orders and primitive-root enumeration."""
 
+import platform
 from math import gcd
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy.ntheory import n_order as sympy_n_order
 from sympy.ntheory import primitive_root as sympy_primitive_root
 
@@ -125,6 +127,16 @@ def benchmark_primitive_roots() -> None:
 
 def main() -> None:
     """Run all benchmarks."""
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions. Multiplicative "
+        "order uses 500 calls for optimised and SymPy methods, "
+        "100 for the naive method; primitive-root benchmarks "
+        "use 3 calls per method. Times are per call in ms."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     benchmark_multiplicative_order()
     benchmark_primitive_roots()
 

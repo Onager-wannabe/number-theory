@@ -1,6 +1,7 @@
 """Benchmark GCD implementations."""
 
 import math
+import platform
 import statistics
 import timeit
 
@@ -35,6 +36,11 @@ def main() -> None:
 
     print("GCD benchmark")
     print("=" * 72)
+    print(f"Python version: {platform.python_version()}")
+    print("Reference: Python's math.gcd.")
+    print("Measurement: median of 5 repetitions; call count depends on input size.")
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"{'Input':<15} {'Algorithm':<15} {'Time (µs)':>15}")
     print("-" * 72)
 

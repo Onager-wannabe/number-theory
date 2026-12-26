@@ -1,5 +1,6 @@
 """Benchmark reproducible starting parameters for Pollard-Brent."""
 
+import platform
 from math import gcd
 from random import Random
 from timeit import repeat
@@ -74,6 +75,10 @@ def run_seed(n: int, seed: int) -> int | None:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()}")
+    print("Method: best of 5 repetitions; one call per repetition; results in ms.")
+    print("Each seed deterministically generates its starting parameters.")
+    print("Failed attempts are reported without a timing.")
     for n in NUMBERS:
         print(f"\nNumber: {n:,} ({n.bit_length()} bits)")
         print(f"{'Seed':>8} {'Time (ms)':>12} {'Result':>12}")

@@ -1,5 +1,6 @@
 """Compare deterministic and seeded-random Pollard-Brent strategies."""
 
+import platform
 from math import gcd
 from random import Random
 from timeit import repeat
@@ -107,6 +108,10 @@ def best_time(function, repetitions: int = 5) -> float:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()}")
+    print("Method: best of 5 repetitions; one call per repetition; results in ms.")
+    print("Random strategy reports min, median and max across five seeds.")
+    print("Primality checks and factor validation are reported separately.")
     print("Pollard-Brent strategy comparison")
     print("=================================")
 

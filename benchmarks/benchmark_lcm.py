@@ -1,5 +1,6 @@
 """Benchmark LCM implementations."""
 
+import platform
 from math import lcm as math_lcm
 from statistics import median
 from timeit import repeat
@@ -28,6 +29,11 @@ def main() -> None:
     """Run LCM benchmarks."""
     print("LCM benchmark")
     print("-" * 65)
+    print(f"Python version: {platform.python_version()}")
+    print("Reference: Python's math.lcm.")
+    print("Measurement: median of 5 repetitions; call count depends on input size.")
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"{'Input':<15}{'Our LCM (µs)':>18}{'math.lcm (µs)':>18}")
     print("-" * 65)
 

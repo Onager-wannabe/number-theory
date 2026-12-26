@@ -1,5 +1,6 @@
 """Benchmark Pollard p-1 using a combined exponent."""
 
+import platform
 from math import gcd, isqrt, prod
 from timeit import repeat
 
@@ -63,6 +64,10 @@ def benchmark(function) -> float:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()}")
+    print("Method: best of 7 repetitions; one call per repetition; results in ms.")
+    print("Prime-power exponents are prepared outside the timed calls.")
+    print("The best successful base is reported for each bound.")
     print("Pollard p-1: combined exponent vs Pollard-Brent")
     print("================================================")
 

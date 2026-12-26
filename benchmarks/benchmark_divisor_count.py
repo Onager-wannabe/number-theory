@@ -1,8 +1,10 @@
 """Benchmark the divisor-counting function against SymPy."""
 
+import platform
 from statistics import median
 from time import perf_counter
 
+import sympy
 from sympy import divisor_count, sieve
 
 from number_theory import tau
@@ -43,9 +45,21 @@ def main() -> None:
 
     print("Divisor-counting function benchmark")
     print("===================================")
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions; 1 call per repetition. "
+        "SymPy's prime sieve is reset before each measurement."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"{'n':>16} {'Our (ms)':>12} {'SymPy (ms)':>12} {'Speedup':>10}")
 
     for n in values:
+        our_result = tau(n)
+        sympy_result = int(divisor_count(n))
+        assert our_result == sympy_result
+
         our_time = measure(tau, n)
         sympy_time = measure_sympy(n)
         speedup = sympy_time / our_time

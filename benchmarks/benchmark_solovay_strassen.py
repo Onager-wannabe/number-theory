@@ -1,8 +1,10 @@
 """Benchmark Miller-Rabin and Solovay-Strassen primality testing."""
 
+import platform
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy import isprime as sympy_isprime
 
 from number_theory import (
@@ -31,6 +33,15 @@ def benchmark(function, n: int, number: int) -> float:
 
 def main() -> None:
     """Compare the two probabilistic primality tests."""
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions; call count "
+        "is specified per case; time reported per call in µs. "
+        f"Both probabilistic tests use {ROUNDS} rounds."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"Probabilistic primality testing ({ROUNDS} rounds)")
     print(
         f"{'Input':<20}"

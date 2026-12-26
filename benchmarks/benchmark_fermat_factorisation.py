@@ -1,5 +1,6 @@
 """Benchmark bounded Fermat factorisation against Pollard-Brent."""
 
+import platform
 from math import isqrt
 from timeit import repeat
 
@@ -49,6 +50,9 @@ def benchmark(function) -> float:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()}")
+    print("Method: best of 7 repetitions; one call per repetition; results in ms.")
+    print("Fermat iteration limits are tested separately; setup is excluded.")
     print("Bounded Fermat factorisation vs Pollard-Brent")
     print("==============================================")
 

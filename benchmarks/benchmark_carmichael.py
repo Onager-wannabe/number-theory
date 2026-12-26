@@ -1,7 +1,9 @@
 """Benchmark Carmichael's lambda function against SymPy."""
 
+import platform
 from timeit import repeat
 
+import sympy
 from sympy.core.cache import clear_cache
 from sympy.functions.combinatorial.numbers import reduced_totient
 
@@ -39,16 +41,24 @@ def main() -> None:
 
     print("Carmichael's lambda function: benchmark")
     print("---------------------------------------")
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: minimum of 7 repetitions; 3 calls per library "
+        "repetition and 1 uncached SymPy call per repetition."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"{'n':>16} {'Our (ms)':>12} {'SymPy (ms)':>12} {'Speedup':>10}")
 
     for n in values:
-        ours = benchmark_ours(n)
-        sympy = benchmark_sympy(n)
-        speedup = sympy / ours
-
         assert carmichael_lambda(n) == int(reduced_totient(n))
 
-        print(f"{n:>16} {ours:>12.4f} {sympy:>12.4f} {speedup:>9.2f}x")
+        ours = benchmark_ours(n)
+        sympy_time = benchmark_sympy(n)
+        speedup = sympy_time / ours
+
+        print(f"{n:>16} {ours:>12.4f} {sympy_time:>12.4f} {speedup:>9.2f}x")
 
 
 if __name__ == "__main__":

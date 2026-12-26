@@ -1,5 +1,6 @@
 """Benchmark Pollard-Brent block sizes."""
 
+import platform
 from timeit import repeat
 
 from number_theory.arithmetic.factorisation import _pollard_brent
@@ -16,6 +17,9 @@ def benchmark(n: int, block_size: int, repetitions: int = 5) -> float:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()}")
+    print("Method: best of 5 repetitions; one call per repetition; results in ms.")
+    print("Each returned divisor is checked before its timing is measured.")
     numbers = (
         1_000_036_000_099,
         1_000_002_936_999_811,

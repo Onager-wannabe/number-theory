@@ -1,5 +1,6 @@
 """Benchmark prime-adic, factorial, and binomial valuations."""
 
+import platform
 from timeit import repeat
 
 from number_theory import (
@@ -39,6 +40,15 @@ def run_benchmark(
 
 
 def main() -> None:
+    print(f"Python version: {platform.python_version()}")
+    print(
+        "Measurement: minimum of 7 repetitions after calibration; "
+        "adaptive call count targets approximately 0.1 seconds "
+        "per repetition, capped at 100,000 calls. Times per call "
+        "in µs."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     run_benchmark(
         "Prime-adic valuation",
         p_adic_valuation,

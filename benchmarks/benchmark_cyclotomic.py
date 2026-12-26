@@ -1,10 +1,12 @@
 """Benchmark cyclotomic polynomials and exact cyclotomic-field arithmetic."""
 
 import gc
+import platform
 from fractions import Fraction
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy import QQ, Poly, cyclotomic_poly, invert, symbols
 
 from number_theory import (
@@ -218,6 +220,16 @@ def benchmark_field_inversion() -> None:
 
 def main() -> None:
     """Run all cyclotomic benchmarks."""
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions; 1,000 calls "
+        "for polynomial lookup, 20 for field arithmetic and "
+        "reduction, and 5 for inversion. Garbage collection "
+        "before each measurement; times per call in ms."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     benchmark_polynomials()
     benchmark_field_arithmetic()
     benchmark_reduction()

@@ -1,5 +1,6 @@
 """Benchmark modular exponentiation implementations."""
 
+import platform
 from statistics import median
 from timeit import repeat
 
@@ -25,6 +26,11 @@ def benchmark(function, base, exponent, modulus, number):
 
 def main():
     """Run modular exponentiation benchmarks."""
+    print(f"Python version: {platform.python_version()}")
+    print("Reference: Python's built-in pow.")
+    print("Measurement: median of 5 repetitions; call count depends on input size.")
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(
         f"{'Input':<12}"
         f"{'Our algorithm (µs)':>22}"

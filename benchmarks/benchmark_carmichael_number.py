@@ -1,7 +1,9 @@
 """Benchmark Carmichael number detection against a SymPy-based reference."""
 
+import platform
 from timeit import repeat
 
+import sympy
 from sympy import factorint
 
 from number_theory import is_carmichael_number
@@ -47,6 +49,11 @@ def main() -> None:
 
     print("Carmichael number detection: benchmark")
     print("--------------------------------------")
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print("Measurement: minimum of 7 repetitions; 1 call per repetition.")
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(
         f"{'Number':>16} {'Result':>10} "
         f"{'Our (ms)':>12} {'SymPy (ms)':>12} {'Speedup':>10}"

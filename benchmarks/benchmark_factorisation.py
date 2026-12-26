@@ -1,7 +1,9 @@
 """Benchmark prime factorisation against SymPy."""
 
+import platform
 from timeit import repeat
 
+import sympy
 from sympy import factorint
 
 from number_theory import prime_factorisation
@@ -18,6 +20,9 @@ def benchmark(function, number: int, repetitions: int = 5) -> float:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()} | SymPy: {sympy.__version__}")
+    print("Method: best of 5 repetitions; one call per repetition; results in ms.")
+    print("Exact factorisation results are compared before timing.")
     numbers = [
         999_999_937,
         1_000_003 * 1_000_033,

@@ -1,7 +1,9 @@
 """Benchmark the Jacobi symbol against SymPy using distinct inputs."""
 
+import platform
 from timeit import repeat
 
+import sympy
 from sympy.core.cache import clear_cache
 from sympy.functions.combinatorial.numbers import jacobi_symbol as sympy_jacobi_symbol
 
@@ -37,6 +39,15 @@ def benchmark(
 
 
 def main() -> None:
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: minimum of 7 repetitions; 100 distinct "
+        "inputs per batch; time reported per input in ms. "
+        "SymPy cache cleared before each SymPy repetition."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"{'a':>12} {'n':>16} {'Our (ms)':>12} {'SymPy (ms)':>12} {'Speedup':>10}")
     print("-" * 68)
 

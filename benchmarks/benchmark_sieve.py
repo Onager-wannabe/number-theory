@@ -1,7 +1,9 @@
 """Benchmark the Sieve of Eratosthenes against SymPy."""
 
+import platform
 from time import perf_counter
 
+import sympy
 from sympy import primerange
 
 from number_theory import sieve_of_eratosthenes
@@ -20,6 +22,15 @@ def benchmark(function, limit: int, repetitions: int = 5) -> float:
 
 def main() -> None:
     limits = [1_000, 10_000, 100_000, 1_000_000]
+
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: minimum of 5 repetitions; 1 call per "
+        "repetition. Times are reported in ms."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
 
     print(
         f"{'Limit':>10} "

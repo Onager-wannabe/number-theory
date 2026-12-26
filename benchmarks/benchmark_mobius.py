@@ -1,8 +1,10 @@
 """Benchmark the Möbius function against SymPy."""
 
+import platform
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy import mobius as sympy_mobius
 from sympy.core.cache import clear_cache
 
@@ -29,6 +31,14 @@ def main() -> None:
 
     print("Möbius function benchmark")
     print("=========================")
+    print(f"Python version: {platform.python_version()}")
+    print(f"SymPy version: {sympy.__version__}")
+    print(
+        "Measurement: median of 5 repetitions; 1 call per repetition. "
+        "SymPy's cache is cleared before each SymPy measurement."
+    )
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(f"{'n':>20} {'Our (ms)':>12} {'SymPy (ms)':>12} {'Speedup':>10}")
 
     for n in numbers:

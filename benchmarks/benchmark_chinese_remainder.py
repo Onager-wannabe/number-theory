@@ -1,9 +1,11 @@
 """Benchmark the generalised Chinese Remainder Theorem."""
 
+import platform
 from math import lcm
 from statistics import median
 from timeit import repeat
 
+import sympy
 from sympy import primerange
 from sympy.ntheory.modular import crt
 
@@ -149,6 +151,10 @@ def benchmark_scaling() -> None:
 
 
 def main() -> None:
+    print(f"Python: {platform.python_version()} | SymPy: {sympy.__version__}")
+    print("Method: median of 5 repetitions; 500 calls per measurement by default,")
+    print("with fewer calls for larger scaling cases; results in ms per call.")
+    print("Correctness is checked before timing; setup is excluded.")
     """Run all CRT benchmarks."""
     print("GENERALISED CHINESE REMAINDER THEOREM BENCHMARK")
     print("=" * 82)

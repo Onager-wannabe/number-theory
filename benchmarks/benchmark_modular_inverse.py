@@ -1,5 +1,6 @@
 """Benchmark modular inverse implementations."""
 
+import platform
 from math import gcd
 from statistics import median
 from timeit import repeat
@@ -28,6 +29,11 @@ def main() -> None:
     """Run modular inverse benchmarks."""
     print("Modular inverse benchmark")
     print("-" * 75)
+    print(f"Python version: {platform.python_version()}")
+    print("Reference: Python's built-in modular pow.")
+    print("Measurement: median of 5 repetitions; call count depends on input size.")
+    print("Timings are specific to this environment and these inputs.")
+    print()
     print(
         f"{'Input':<15}"
         f"{'Our algorithm (µs)':>22}"
