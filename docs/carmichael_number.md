@@ -17,18 +17,14 @@ Fermat's little theorem for every admissible base.
 Korselt's criterion provides an exact characterisation of Carmichael
 numbers.
 
-An integer $$n\geq 2$$ is a Carmichael number if and only if:
+**Theorem (Korselt's Criterion).**
 
-1. $$n$$ is composite;
-2. $$n$$ is square-free;
-3. for every prime divisor $$p$$ of $$n$$,
-
-   $$
-   p-1\mid n-1.
-   $$
+A positive composite integer $n$ is a Carmichael number if and only if
+$n$ is square-free, and for every prime divisor $p$ of $n$, it holds
+that $(p - 1) \mid (n - 1)$.
 
 Square-freeness means that no prime factor occurs more than once in the
-prime factorisation of $$n$$.
+prime factorisation of $n$.
 
 This criterion makes it possible to test Carmichael numbers using
 integer factorisation and divisibility alone.
