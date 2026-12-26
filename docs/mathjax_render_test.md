@@ -13,3 +13,13 @@ $$
 $$
 H_n= \bigl\lbrace a\in U(n): a^{2^{i_0}k}\equiv \pm1 \pmod {p_\ell^{\alpha_\ell}} \text{ for every }\ell \bigr\rbrace.
 $$
+
+$$
+\Phi_n(x) = \frac{x^n - 1}{\displaystyle\prod_{\substack{d \mid n \\ d < n}} \Phi_d(x)}.
+$$
+
+$\Phi_n(x) = \frac{x^n - 1}{\displaystyle\prod_{\substack{d \mid n \\ d < n}} \Phi_d(x)}$
+
+$$
+\Phi_n(x) = \frac{x^n - 1}{\displaystyle\prod_{\substack{d \mid n\\ d < n}} \Phi_d(x)}.
+$$
