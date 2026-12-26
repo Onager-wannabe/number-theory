@@ -539,9 +539,9 @@ Reproduction: `python benchmarks/benchmark_pollard_seeds.py`
 ## Deterministic and seeded-random Pollard-Brent strategies
 
 The deterministic strategy is compared with a seeded-random search.
-The primality check is measured separately. For each of five seeds, the
-best of five repetitions is retained; the minimum, median and maximum
-of those five values are reported.
+The primality check and deterministic search each use the best of five
+repetitions. For each of five seeds, the best of five repetitions is
+retained; the minimum, median and maximum of those five values are reported.
 
 | Input | Primality (ms) | Deterministic (ms) | Random min (ms) | Random median (ms) | Random max (ms) |
 |---:|---:|---:|---:|---:|---:|
@@ -615,8 +615,8 @@ The timed workflows differ between implementations:
 - For field arithmetic, the library reuses its cached cyclotomic
   modulus, while the SymPy reference constructs the modulus inside
   the timed operation.
-- For polynomial reduction, the SymPy modulus is constructed before
-  timing and reused.
+- For polynomial reduction, the library reuses its cached cyclotomic
+  modulus, while the SymPy modulus is constructed before timing and reused.
 - For inversion, the input polynomials and moduli are prepared before
   timing. Conversion of the SymPy result to coefficient tuples is
   included in its timed operation.
@@ -747,9 +747,9 @@ is reported in milliseconds. Element construction and conversion of
 SymPy results into coefficient tuples are excluded from timing.
 
 The ambient field degree and the degree of the element's minimal polynomial
-are reported separately. The following results are retained from the
-previous recorded benchmark run; this benchmark was not part of the latest
-27-script execution batch.
+are reported separately. These results are retained from the previous
+recorded benchmark run; this benchmark was not rerun during the latest
+benchmark review.
 
 ### Quadratic fields
 
