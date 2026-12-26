@@ -1068,17 +1068,17 @@ The tested indices are 5, 10, 20, 30, 60, 100 and 120. Their corresponding
 cyclotomic polynomial degrees are 4, 4, 8, 8, 16, 40 and 32.
 
 Five repetitions are performed, and the median execution time per call is
-reported in milliseconds.
+reported in milliseconds. Garbage collection is run before each measurement
+series.
 
 The library caches constructed cyclotomic polynomials. Consequently, repeated
-calls in this benchmark primarily measure cache-hit performance after the
-initial construction. The polynomial-construction figures must therefore be
-interpreted as cached lookup times, not as cold construction times. The
+calls primarily measure cache-hit performance after initial construction.
+These figures are cached lookup times, not cold construction times. The
 SymPy reference constructs its polynomial during each timed call.
 
 The library returns coefficient tuples directly. The SymPy reference
-converts its polynomial coefficients to ascending-order tuples inside
-the timed function, so that conversion is included in its measurements.
+converts polynomial coefficients to ascending-order tuples inside the timed
+function, so that conversion is included in its measurements.
 
 The field-arithmetic benchmark measures addition and multiplication in
 the quotient field defined by the cyclotomic polynomial. The reduction
@@ -1089,12 +1089,13 @@ For field arithmetic, the SymPy reference constructs the modulus inside
 the timed function, while the library reuses its cached modulus. For
 polynomial reduction, the SymPy modulus is constructed once before timing
 and reused; the library retrieves its cached cyclotomic polynomial.
-SymPy results are converted to rational coefficient tuples before the
-timing is recorded.
+SymPy results are converted to rational coefficient tuples as part of
+the timed operation.
 
 All benchmark cases verify exact equality of the results before timing.
-The field-arithmetic and reduction benchmarks use 20 calls per repetition;
-polynomial lookup uses one call per repetition.
+Polynomial lookup and reduction use 1,000 and 20 calls per repetition,
+respectively. Field arithmetic uses 20 calls per repetition, while
+multiplicative inversion uses five calls per repetition.
 
 ### Cyclotomic polynomial lookup (cached)
 
@@ -1102,13 +1103,13 @@ Execution time in milliseconds per call:
 
 | Index | Degree | Our implementation | SymPy | Speedup (SymPy / ours) |
 |---:|---:|---:|---:|---:|
-| 5 | 4 | 0.001443 | 0.083862 | 58.12x |
-| 10 | 4 | 0.000681 | 0.062299 | 91.48x |
-| 20 | 8 | 0.000681 | 0.065148 | 95.67x |
-| 30 | 8 | 0.000701 | 0.091981 | 131.22x |
-| 60 | 16 | 0.000733 | 0.117342 | 160.08x |
-| 100 | 40 | 0.000732 | 0.112631 | 153.87x |
-| 120 | 32 | 0.001142 | 0.132751 | 116.24x |
+| 5 | 4 | 0.000155 | 0.018382 | 118.87x |
+| 10 | 4 | 0.000162 | 0.024465 | 150.91x |
+| 20 | 8 | 0.000160 | 0.028966 | 180.76x |
+| 30 | 8 | 0.000161 | 0.037702 | 233.97x |
+| 60 | 16 | 0.000161 | 0.046276 | 287.35x |
+| 100 | 40 | 0.000156 | 0.052428 | 336.88x |
+| 120 | 32 | 0.000159 | 0.065075 | 409.42x |
 
 ### Cyclotomic field arithmetic
 
@@ -1116,20 +1117,20 @@ Execution time in milliseconds per call:
 
 | Index | Operation | Our implementation | SymPy | Speedup (SymPy / ours) |
 |---:|---|---:|---:|---:|
-| 5 | Addition | 0.014472 | 0.324712 | 22.44x |
-| 5 | Multiplication | 0.148339 | 0.447016 | 3.01x |
-| 10 | Addition | 0.013843 | 0.385547 | 27.85x |
-| 10 | Multiplication | 0.115548 | 0.582747 | 5.04x |
-| 20 | Addition | 0.027651 | 0.450613 | 16.30x |
-| 20 | Multiplication | 0.439256 | 0.794910 | 1.81x |
-| 30 | Addition | 0.027577 | 0.539672 | 19.57x |
-| 30 | Multiplication | 0.599331 | 0.910114 | 1.52x |
-| 60 | Addition | 0.053165 | 0.668898 | 12.58x |
-| 60 | Multiplication | 1.689441 | 1.980812 | 1.17x |
-| 100 | Addition | 0.132798 | 0.560176 | 4.22x |
-| 100 | Multiplication | 8.809147 | 7.154109 | 0.81x |
-| 120 | Addition | 0.144133 | 0.564466 | 3.92x |
-| 120 | Multiplication | 5.773551 | 5.083599 | 0.88x |
+| 5 | Addition | 0.006447 | 0.126228 | 19.58x |
+| 5 | Multiplication | 0.044594 | 0.168466 | 3.78x |
+| 10 | Addition | 0.006451 | 0.141837 | 21.99x |
+| 10 | Multiplication | 0.044321 | 0.187696 | 4.24x |
+| 20 | Addition | 0.011456 | 0.151642 | 13.24x |
+| 20 | Multiplication | 0.165826 | 0.299012 | 1.80x |
+| 30 | Addition | 0.011455 | 0.182489 | 15.93x |
+| 30 | Multiplication | 0.166093 | 0.326686 | 1.97x |
+| 60 | Addition | 0.020973 | 0.198387 | 9.46x |
+| 60 | Multiplication | 0.643142 | 0.735204 | 1.14x |
+| 100 | Addition | 0.050642 | 0.208338 | 4.11x |
+| 100 | Multiplication | 3.974246 | 3.243269 | 0.82x |
+| 120 | Addition | 0.040608 | 0.233593 | 5.75x |
+| 120 | Multiplication | 2.587833 | 2.268293 | 0.88x |
 
 ### Cyclotomic polynomial reduction
 
@@ -1137,13 +1138,41 @@ Execution time in milliseconds per call:
 
 | Index | Input degree | Our implementation | SymPy | Speedup (SymPy / ours) |
 |---:|---:|---:|---:|---:|
-| 5 | 16 | 0.444181 | 0.593927 | 1.34x |
-| 10 | 16 | 0.334878 | 0.402035 | 1.20x |
-| 20 | 32 | 1.102797 | 1.126832 | 1.02x |
-| 30 | 32 | 0.958409 | 1.492466 | 1.56x |
-| 60 | 64 | 3.324700 | 3.608115 | 1.09x |
-| 100 | 160 | 20.758052 | 19.752731 | 0.95x |
-| 120 | 128 | 13.782627 | 10.383427 | 0.75x |
+| 5 | 16 | 0.104616 | 0.138600 | 1.33x |
+| 10 | 16 | 0.105905 | 0.145452 | 1.37x |
+| 20 | 32 | 0.351157 | 0.408932 | 1.16x |
+| 30 | 32 | 0.352153 | 0.412503 | 1.17x |
+| 60 | 64 | 1.289019 | 1.343789 | 1.04x |
+| 100 | 160 | 7.299858 | 7.011061 | 0.96x |
+| 120 | 128 | 4.729205 | 4.602801 | 0.97x |
+
+### Cyclotomic field multiplicative inversion
+
+The multiplicative-inversion benchmark compares
+`cyclotomic_field_inverse(n, alpha)` with SymPy's polynomial `invert`
+operation modulo the corresponding cyclotomic polynomial.
+
+For each index, the input polynomial and modulus are constructed before
+timing. Both implementations are checked for exact agreement, and the
+resulting product is verified to be congruent to one modulo the modulus.
+The SymPy result is converted to a tuple of `Fraction` coefficients as
+part of its timed operation. Each measurement uses five repetitions of
+five calls, with the median reported.
+
+| Index n | Field degree | Library (ms) | SymPy (ms) | SymPy / library |
+|---:|---:|---:|---:|---:|
+| 5 | 4 | 0.112026 | 0.120836 | 1.08x |
+| 10 | 4 | 0.157424 | 0.144369 | 0.92x |
+| 20 | 8 | 0.450772 | 0.360269 | 0.80x |
+| 30 | 8 | 0.527678 | 0.402058 | 0.76x |
+| 60 | 16 | 3.007827 | 2.012579 | 0.67x |
+| 100 | 40 | 9.929411 | 5.846143 | 0.59x |
+| 120 | 32 | 37.158822 | 20.594325 | 0.55x |
+
+SymPy is faster for every tested degree above four. At index 100, the
+library takes approximately 1.70 times as long; at index 120, approximately
+1.80 times as long. This is a potential optimisation opportunity, not a
+correctness issue.
 
 ### Observations
 
@@ -1152,14 +1181,65 @@ Execution time in milliseconds per call:
 - Field addition is faster than the SymPy reference for all tested indices.
 - Field multiplication is faster for indices 5 through 60; SymPy is faster
   for indices 100 and 120.
-- Polynomial reduction is faster for indices 5 through 60; SymPy is faster
-  for indices 100 and 120.
+- Polynomial reduction is faster for indices 5 through 60; SymPy is slightly
+  faster for indices 100 and 120.
+- Multiplicative inversion is close to SymPy for degree-four fields, while
+  SymPy is faster for all tested degrees above four.
 - In the field-arithmetic benchmark, the library reuses cached cyclotomic
   moduli, whereas the SymPy reference constructs the modulus inside each
   timed operation. In the reduction benchmark, both implementations reuse
-  a precomputed modulus. These timings therefore reflect the respective
-  workflows and are not an isolated comparison of arithmetic algorithms.
+  a precomputed modulus. These timings reflect the respective workflows
+  and are not an isolated comparison of arithmetic algorithms.
 - These results apply only to the tested indices, operations and environment.
   They do not establish a general performance ranking.
 
-Reproduction command: \`python benchmarks/benchmark_cyclotomic.py\`
+Reproduce the measurements with
+`python benchmarks/benchmark_cyclotomic.py`.
+
+## Quadratic fields
+
+This benchmark compares exact arithmetic in quadratic fields against SymPy. It covers addition, multiplication and multiplicative inversion in
+
+$$
+\mathbb{Q}(\sqrt{d}) \cong \mathbb{Q}[x]/(x^2-d).
+$$
+
+The tested radicands are $$d \in \{2,5,-1,-3,6,13\}$$. All coefficients are rational numbers represented by `Fraction`.
+
+For each operation, exact results are checked against SymPy before timing. The benchmark reports the median of five repetitions, with 1,000 calls per repetition. Garbage collection is explicitly run before each measurement series. The comparison measures complete API workflows: the SymPy timings include polynomial reduction and conversion back to coefficient pairs, whereas the library uses direct coordinate formulae. The results should therefore be interpreted as practical API-level comparisons rather than isolated algorithm timings.
+
+### Addition and multiplication
+
+| d | Operation | Library (ms) | SymPy (ms) | Speed-up |
+|---:|---|---:|---:|---:|
+| 2 | Addition | 0.002315 | 0.014035 | 6.06x |
+| 2 | Multiplication | 0.005438 | 0.030281 | 5.57x |
+| 5 | Addition | 0.002340 | 0.013998 | 5.98x |
+| 5 | Multiplication | 0.005348 | 0.030592 | 5.72x |
+| -1 | Addition | 0.002267 | 0.013350 | 5.89x |
+| -1 | Multiplication | 0.005143 | 0.028367 | 5.52x |
+| -3 | Addition | 0.002185 | 0.013149 | 6.02x |
+| -3 | Multiplication | 0.005124 | 0.028689 | 5.60x |
+| 6 | Addition | 0.002280 | 0.013661 | 5.99x |
+| 6 | Multiplication | 0.005234 | 0.029041 | 5.55x |
+| 13 | Addition | 0.002247 | 0.013535 | 6.03x |
+| 13 | Multiplication | 0.005238 | 0.028993 | 5.53x |
+
+### Multiplicative inversion
+
+| d | Library (ms) | SymPy (ms) | Speed-up |
+|---:|---:|---:|---:|
+| 2 | 0.006545 | 0.075246 | 11.50x |
+| 5 | 0.006578 | 0.077247 | 11.74x |
+| -1 | 0.006325 | 0.075244 | 11.90x |
+| -3 | 0.006452 | 0.075491 | 11.70x |
+| 6 | 0.006570 | 0.077163 | 11.74x |
+| 13 | 0.006608 | 0.076947 | 11.65x |
+
+### Observations
+
+In these measurements, the library is faster than SymPy for every tested operation and radicand. Addition is approximately 5.9–6.1 times faster, multiplication 5.5–5.7 times faster, and inversion 11.5–11.9 times faster.
+
+The results reflect the compact coordinate representation and direct arithmetic formulae used by the library. They do not establish general performance superiority over SymPy: the comparison is limited to these inputs, operations and benchmark environment.
+
+Reproduce the benchmark with `python benchmarks/benchmark_quadratic_field.py`.

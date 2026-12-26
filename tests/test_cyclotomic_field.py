@@ -8,6 +8,7 @@ from number_theory import (
     cyclotomic_field_add,
     cyclotomic_field_conjugates,
     cyclotomic_field_degree,
+    cyclotomic_field_inverse,
     cyclotomic_field_multiply,
     cyclotomic_field_norm,
     cyclotomic_field_reduce,
@@ -252,3 +253,61 @@ def test_trace_and_norm_of_zero_element() -> None:
     zero = (0,)
     assert cyclotomic_field_trace(5, zero) == Fraction(0)
     assert cyclotomic_field_norm(5, zero) == Fraction(0)
+
+
+@pytest.mark.parametrize(
+    ("n", "alpha"),
+    [
+        (1, (2,)),
+        (1, (Fraction(3, 7),)),
+        (2, (0, 1)),
+        (3, (0, 1)),
+        (5, (0, 1)),
+        (5, (1, -1)),
+        (5, (2, 1, 3)),
+        (8, (1, 0, 1)),
+        (12, (Fraction(2, 3), 1, -1)),
+    ],
+)
+def test_cyclotomic_field_inverse_multiplies_to_one(
+    n: int,
+    alpha: tuple[int | Fraction, ...],
+) -> None:
+    inverse = cyclotomic_field_inverse(n, alpha)
+    assert cyclotomic_field_multiply(n, alpha, inverse) == (Fraction(1),)
+    assert len(inverse) <= cyclotomic_field_degree(n)
+    assert len(inverse) == 1 or inverse[-1] != 0
+
+
+@pytest.mark.parametrize("n", [1, 2, 3, 5, 8, 12])
+@pytest.mark.parametrize("zero", [(0,), (0, 0, 0), ()])
+def test_cyclotomic_field_inverse_rejects_zero(
+    n: int,
+    zero: tuple[int, ...],
+) -> None:
+    with pytest.raises(ValueError, match="zero"):
+        cyclotomic_field_inverse(n, zero)
+
+
+@pytest.mark.parametrize("n", [0, -1])
+def test_cyclotomic_field_inverse_rejects_non_positive_indices(
+    n: int,
+) -> None:
+    with pytest.raises(ValueError):
+        cyclotomic_field_inverse(n, (1,))
+
+
+@pytest.mark.parametrize("n", [True, 1.5, "5"])
+def test_cyclotomic_field_inverse_rejects_non_integer_indices(
+    n: object,
+) -> None:
+    with pytest.raises(TypeError):
+        cyclotomic_field_inverse(n, (1,))  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("alpha", [(1.5,), (True,), ("1",), [1, 2]])
+def test_cyclotomic_field_inverse_rejects_invalid_coefficients(
+    alpha: object,
+) -> None:
+    with pytest.raises(TypeError):
+        cyclotomic_field_inverse(5, alpha)  # type: ignore[arg-type]

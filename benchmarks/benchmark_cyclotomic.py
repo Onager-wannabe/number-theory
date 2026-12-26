@@ -1,13 +1,15 @@
 """Benchmark cyclotomic polynomials and exact cyclotomic-field arithmetic."""
 
+import gc
 from fractions import Fraction
 from statistics import median
 from timeit import repeat
 
-from sympy import QQ, Poly, cyclotomic_poly, symbols
+from sympy import QQ, Poly, cyclotomic_poly, invert, symbols
 
 from number_theory import (
     cyclotomic_field_add,
+    cyclotomic_field_inverse,
     cyclotomic_field_multiply,
     cyclotomic_field_reduce,
     cyclotomic_polynomial,
@@ -18,8 +20,9 @@ INDICES = [5, 10, 20, 30, 60, 100, 120]
 REPETITIONS = 5
 
 
-def measure(function, number: int = 1) -> float:
+def measure(function, number: int = 1000) -> float:
     """Return median execution time per call in milliseconds."""
+    gc.collect()
     timings = repeat(function, number=number, repeat=REPETITIONS)
     return median(timings) * 1000 / number
 
@@ -172,11 +175,53 @@ def benchmark_reduction() -> None:
         )
 
 
+def benchmark_field_inversion() -> None:
+    """Compare exact field inversion with SymPy polynomial inversion."""
+    print("\nCYCLOTOMIC FIELD MULTIPLICATIVE INVERSION")
+    print("=" * 88)
+    print(
+        f"{'n':>6} {'Degree':>8} {'Our (ms)':>14} {'SymPy (ms)':>14} {'Speed-up':>12}"
+    )
+    print("-" * 88)
+
+    for n in INDICES:
+        modulus = Poly(cyclotomic_poly(n, X), X, domain=QQ)
+        degree = modulus.degree()
+        alpha = tuple(range(1, degree + 1))
+        polynomial = Poly(
+            sum(c * X**i for i, c in enumerate(alpha)),
+            X,
+            domain=QQ,
+        )
+
+        expected = invert(polynomial, modulus)
+        expected_coefficients = sympy_fraction_coefficients(expected)
+        actual = cyclotomic_field_inverse(n, alpha)
+
+        assert tuple(actual) == expected_coefficients
+        assert cyclotomic_field_multiply(n, alpha, actual) == (Fraction(1),)
+
+        def our_inverse(n=n, alpha=alpha):
+            return cyclotomic_field_inverse(n, alpha)
+
+        def sympy_inverse(polynomial=polynomial, modulus=modulus):
+            return sympy_fraction_coefficients(invert(polynomial, modulus))
+
+        our_time = measure(our_inverse, number=5)
+        sympy_time = measure(sympy_inverse, number=5)
+
+        print(
+            f"{n:6d} {degree:8d} {our_time:14.6f} "
+            f"{sympy_time:14.6f} {sympy_time / our_time:11.3f}x"
+        )
+
+
 def main() -> None:
     """Run all cyclotomic benchmarks."""
     benchmark_polynomials()
     benchmark_field_arithmetic()
     benchmark_reduction()
+    benchmark_field_inversion()
 
 
 if __name__ == "__main__":

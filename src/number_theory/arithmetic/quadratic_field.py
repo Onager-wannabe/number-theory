@@ -140,6 +140,44 @@ def _validate_element(
     return a, b
 
 
+def quadratic_field_add(
+    d: int,
+    alpha: tuple[int | Fraction, int | Fraction],
+    beta: tuple[int | Fraction, int | Fraction],
+) -> tuple[int | Fraction, int | Fraction]:
+    """Add two elements of Q(sqrt(d)) in rational power-basis coordinates."""
+    _validate_radicand(d)
+    a, b = _validate_element(alpha)
+    c, e = _validate_element(beta)
+    return a + c, b + e
+
+
+def quadratic_field_multiply(
+    d: int,
+    alpha: tuple[int | Fraction, int | Fraction],
+    beta: tuple[int | Fraction, int | Fraction],
+) -> tuple[int | Fraction, int | Fraction]:
+    """Multiply two elements of Q(sqrt(d)) in rational power-basis coordinates."""
+    _validate_radicand(d)
+    a, b = _validate_element(alpha)
+    c, e = _validate_element(beta)
+    return a * c + d * b * e, a * e + b * c
+
+
+def quadratic_field_inverse(
+    d: int,
+    element: tuple[int | Fraction, int | Fraction],
+) -> tuple[Fraction, Fraction]:
+    """Return the exact multiplicative inverse in Q(sqrt(d))."""
+    _validate_radicand(d)
+    a, b = _validate_element(element)
+    norm = a * a - d * b * b
+    if norm == 0:
+        raise ValueError("The zero element has no multiplicative inverse.")
+    denominator = Fraction(norm)
+    return Fraction(a) / denominator, Fraction(-b) / denominator
+
+
 def quadratic_field_prime_splitting(d: int, p: int) -> str:
     """Classify a rational prime in the quadratic field Q(sqrt(d)).
 

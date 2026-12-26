@@ -61,6 +61,9 @@ The module `number_theory.arithmetic.quadratic_field` provides:
 - `is_squarefree(n)`
 - `quadratic_field_discriminant(d)`
 - `quadratic_field_integral_basis(d)`
+- `quadratic_field_add(d, alpha, beta)`
+- `quadratic_field_multiply(d, alpha, beta)`
+- `quadratic_field_inverse(d, element)`
 - `quadratic_field_conjugate(d, element)`
 - `quadratic_field_trace(d, element)`
 - `quadratic_field_norm(d, element)`
@@ -181,6 +184,47 @@ $$
 
 The function `quadratic_field_norm(d, element)` returns the norm.
 
+### Addition, multiplication, and inversion
+
+For two elements
+
+$$
+\alpha=a+b\sqrt d,
+\qquad
+\beta=c+e\sqrt d,
+$$
+
+addition is coordinate-wise:
+
+$$
+\alpha+\beta=(a+c)+(b+e)\sqrt d.
+$$
+
+Multiplication uses the relation $$(\sqrt d)^2=d$$:
+
+$$
+\alpha\beta=(ac+dbe)+(ae+bc)\sqrt d.
+$$
+
+The functions `quadratic_field_add(d, alpha, beta)` and
+`quadratic_field_multiply(d, alpha, beta)` implement these operations
+in rational power-basis coordinates. They accept integer and
+`fractions.Fraction` coefficients and preserve integer results where
+possible.
+
+For every non-zero element, inversion is given by
+
+$$
+\alpha^{-1}
+=
+\frac{a-b\sqrt d}{a^2-db^2}.
+$$
+
+The function `quadratic_field_inverse(d, element)` implements this
+formula using exact rational arithmetic. It returns a pair of
+`fractions.Fraction` coefficients. Attempting to invert the zero
+element raises `ValueError`.
+
 ### Example
 
 Consider the field $$\mathbb{Q}(\sqrt{2})$$ and the element
@@ -217,11 +261,14 @@ $$
 
 The following functions are available from both `number_theory` and `number_theory.arithmetic`:
 
+- `quadratic_field_add(d, alpha, beta)`
+- `quadratic_field_multiply(d, alpha, beta)`
+- `quadratic_field_inverse(d, element)`
 - `quadratic_field_conjugate(d, element)`
 - `quadratic_field_trace(d, element)`
 - `quadratic_field_norm(d, element)`
 
-Each function validates the radicand and the two rational coefficients supplied in the element tuple. Coefficients may be integers or `fractions.Fraction` instances; floating-point values are rejected.
+These functions validate the radicand and the rational coefficients supplied in their element arguments. Coefficients may be integers or `fractions.Fraction` instances; floating-point values are rejected. The inverse function also rejects the zero element.
 
 ## 9. Arithmetic in the Integral Basis
 

@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 from number_theory import (
     chinese_remainder_theorem,
     extended_gcd,
@@ -77,6 +79,7 @@ def test_top_level_all():
         "chinese_remainder_theorem",
         "cyclotomic_polynomial",
         "cyclotomic_field_add",
+        "cyclotomic_field_inverse",
         "cyclotomic_field_conjugates",
         "cyclotomic_field_norm",
         "cyclotomic_field_trace",
@@ -113,7 +116,10 @@ def test_top_level_all():
         "pell_solutions",
         "quadratic_field_discriminant",
         "quadratic_field_integral_basis",
+        "quadratic_field_add",
         "quadratic_field_conjugate",
+        "quadratic_field_inverse",
+        "quadratic_field_multiply",
         "quadratic_field_norm",
         "quadratic_field_prime_splitting",
         "quadratic_field_trace",
@@ -134,6 +140,7 @@ def test_arithmetic_all():
         "chinese_remainder_theorem",
         "cyclotomic_polynomial",
         "cyclotomic_field_add",
+        "cyclotomic_field_inverse",
         "cyclotomic_field_conjugates",
         "cyclotomic_field_norm",
         "cyclotomic_field_trace",
@@ -170,7 +177,10 @@ def test_arithmetic_all():
         "pell_solutions",
         "quadratic_field_discriminant",
         "quadratic_field_integral_basis",
+        "quadratic_field_add",
         "quadratic_field_conjugate",
+        "quadratic_field_inverse",
+        "quadratic_field_multiply",
         "quadratic_field_norm",
         "quadratic_field_prime_splitting",
         "quadratic_field_trace",
@@ -371,3 +381,21 @@ def test_quadratic_field_operations_public_api() -> None:
     assert quadratic_field_conjugate(2, (3, 2)) == (3, -2)
     assert quadratic_field_trace(2, (3, 2)) == 6
     assert quadratic_field_norm(2, (3, 2)) == 1
+
+
+def test_quadratic_field_arithmetic_public_api() -> None:
+    from number_theory import (
+        quadratic_field_add,
+        quadratic_field_inverse,
+        quadratic_field_multiply,
+    )
+    from number_theory.arithmetic import quadratic_field_add as arithmetic_add
+    from number_theory.arithmetic import quadratic_field_inverse as arithmetic_inverse
+    from number_theory.arithmetic import quadratic_field_multiply as arithmetic_multiply
+
+    assert quadratic_field_add is arithmetic_add
+    assert quadratic_field_inverse is arithmetic_inverse
+    assert quadratic_field_multiply is arithmetic_multiply
+    assert quadratic_field_add(2, (1, 2), (3, 4)) == (4, 6)
+    assert quadratic_field_multiply(2, (1, 2), (3, 4)) == (19, 10)
+    assert quadratic_field_inverse(2, (3, 2)) == (Fraction(3), Fraction(-2))

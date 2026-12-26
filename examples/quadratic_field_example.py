@@ -3,9 +3,12 @@
 from fractions import Fraction
 
 from number_theory import (
+    quadratic_field_add,
     quadratic_field_conjugate,
     quadratic_field_discriminant,
     quadratic_field_integral_basis,
+    quadratic_field_inverse,
+    quadratic_field_multiply,
     quadratic_field_norm,
     quadratic_field_trace,
     quadratic_integer_add,
@@ -63,6 +66,11 @@ def main() -> None:
     element = (Fraction(1, 2), Fraction(2, 3))
 
     print(f"Element: {element[0]} + {element[1]}*sqrt({d})")
+    other = (Fraction(1, 3), Fraction(-1, 2))
+    print(f"Other element: {other}")
+    print(f"Sum: {quadratic_field_add(d, element, other)}")
+    print(f"Product: {quadratic_field_multiply(d, element, other)}")
+    print(f"Inverse: {quadratic_field_inverse(d, element)}")
     print(f"Conjugate: {quadratic_field_conjugate(d, element)}")
     print(f"Trace: {quadratic_field_trace(d, element)}")
     print(f"Norm: {quadratic_field_norm(d, element)}")

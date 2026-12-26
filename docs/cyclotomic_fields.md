@@ -198,7 +198,39 @@ The index $$n$$ must be a positive integer. Boolean values are not
 accepted as integers. Coefficient arguments must be tuples containing
 integers or `Fraction` values.
 
-### 6.3 Example: the fifth cyclotomic field
+### 6.3 Multiplicative inverses
+
+Let $$\alpha=f(\zeta_n)$$ be a non-zero element of
+$$\mathbb{Q}(\zeta_n)$$. Since $$\Phi_n(x)$$ is irreducible
+over $$\mathbb{Q}$$ and $$f$$ represents a non-zero residue class,
+their polynomial greatest common divisor is one:
+
+$$
+\gcd(f(x),\Phi_n(x))=1.
+$$
+
+The extended Euclidean algorithm over $$\mathbb{Q}[x]$$ therefore
+produces polynomials $$u(x),v(x)\in\mathbb{Q}[x]$$ satisfying
+
+$$
+u(x)f(x)+v(x)\Phi_n(x)=1.
+$$
+
+Evaluating at $$x=\zeta_n$$ gives
+
+$$
+u(\zeta_n)f(\zeta_n)=1,
+$$
+
+so $$u(\zeta_n)$$ is the multiplicative inverse of
+$$\alpha$$. The implementation computes this identity using exact
+rational polynomial arithmetic and reduces the result modulo
+$$\Phi_n(x)$$.
+
+The public function `cyclotomic_field_inverse(n, alpha)` rejects the
+zero element with `ValueError`. The case $$n=1$$ is also supported.
+
+### 6.4 Example: the fifth cyclotomic field
 
 For a primitive fifth root of unity,
 
@@ -226,7 +258,7 @@ $$
 
 These relations are obtained exactly by polynomial reduction.
 
-### 6.4 Algebraic structure
+### 6.5 Algebraic structure
 
 The quotient $$\mathbb{Q}[x]/(\Phi_n(x))$$ is a field because
 $$\Phi_n(x)$$ is irreducible over $$\mathbb{Q}$$. Its operations
@@ -236,7 +268,8 @@ identities and multiplicative inverses for non-zero elements.
 
 The implementation provides exact degree computation, polynomial
 reduction, addition, multiplication, Galois conjugates, field traces
-and norms. Inverses remain a possible subsequent extension.
+and norms. Multiplicative inverses are implemented using the polynomial
+extended Euclidean algorithm; see Section 6.3.
 
 ## 7. Galois conjugates, trace and norm
 

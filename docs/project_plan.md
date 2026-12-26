@@ -339,7 +339,8 @@ The following are not yet general features of the library:
 
 - General minimal-polynomial computation for arbitrary algebraic
   elements.
-- General field inverses and field composita.
+- Field inverses in general number fields beyond the implemented
+  cyclotomic case, and field composita.
 - General rings of integers and ideal arithmetic.
 - General prime-ideal factorisation and class groups.
 - General Galois groups and their computation.
@@ -351,11 +352,43 @@ capabilities.
 
 The following are possible directions, not a fixed sequence.
 
-### 7.1 Complete basic cyclotomic field arithmetic
+### 7.1 Completed: Review and consolidate quadratic and cyclotomic fields
 
-- Multiplicative inverses.
-- Further algebraic identities and validation tests.
-- Comparison of cyclotomic and quadratic field interfaces.
+This milestone has been completed. The quadratic-field and cyclotomic-field
+implementations have been reviewed and brought to the same level of exact
+field arithmetic.
+
+The review should consider:
+
+- Consistency of public interfaces and canonical representations.
+- Exact arithmetic and mathematical invariants.
+- Relationships between conjugation, trace and norm.
+- Multiplicative inverses in cyclotomic fields and their algebraic
+  properties.
+- Opportunities for additional useful identities and validation tests.
+- Clarity and consistency of mathematical documentation.
+
+The cyclotomic field implementation already supports polynomial
+reduction, addition, multiplication, conjugates, trace, norm and
+multiplicative inverses. The inverse operation is available through
+`cyclotomic_field_inverse(n, alpha)` and uses the polynomial extended
+Euclidean algorithm over the rationals.
+
+Completion criteria:
+
+- Review the quadratic and cyclotomic field APIs together.
+- Ensure that both fields support addition, multiplication, conjugates,
+  trace, norm and multiplicative inverses, using exact arithmetic.
+- Add tests for any meaningful gaps discovered during the review.
+- Ensure that practical mathematical examples demonstrate the
+  functionality.
+- Maintain benchmark coverage where performance comparisons are useful.
+- Update the mathematical documentation and project roadmap.
+- Run the full test suite, Ruff checks, formatting checks and
+  `git diff --check`.
+
+This milestone does not introduce a general abstract algebra framework.
+Further development should be agreed after the review.
 
 ### 7.2 Develop algebraic number functionality
 

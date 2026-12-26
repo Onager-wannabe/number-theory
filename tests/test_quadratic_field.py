@@ -314,3 +314,88 @@ def test_quadratic_field_prime_splitting_rejects_non_integer_arguments(value):
         quadratic_field_prime_splitting(value, 3)
     with pytest.raises(TypeError):
         quadratic_field_prime_splitting(5, value)
+
+
+@pytest.mark.parametrize(
+    ("d", "alpha", "beta", "expected_add", "expected_multiply"),
+    [
+        (2, (3, 2), (1, -1), (4, 1), (-1, -1)),
+        (
+            5,
+            (Fraction(1, 2), Fraction(2, 3)),
+            (2, 1),
+            (Fraction(5, 2), Fraction(5, 3)),
+            (Fraction(13, 3), Fraction(11, 6)),
+        ),
+        (-3, (1, 2), (3, -1), (4, 1), (9, 5)),
+    ],
+)
+def test_quadratic_field_add_and_multiply(
+    d, alpha, beta, expected_add, expected_multiply
+):
+    from number_theory import quadratic_field_add, quadratic_field_multiply
+
+    assert quadratic_field_add(d, alpha, beta) == expected_add
+    assert quadratic_field_multiply(d, alpha, beta) == expected_multiply
+
+
+@pytest.mark.parametrize(
+    ("d", "element", "expected"),
+    [
+        (2, (3, 2), (Fraction(3), Fraction(-2))),
+        (5, (1, 1), (Fraction(-1, 4), Fraction(1, 4))),
+        (-1, (3, 2), (Fraction(3, 13), Fraction(-2, 13))),
+        (2, (Fraction(1, 2), Fraction(1, 3)), (Fraction(18, 1), Fraction(-12, 1))),
+    ],
+)
+def test_quadratic_field_inverse(d, element, expected):
+    from number_theory import quadratic_field_inverse, quadratic_field_multiply
+
+    inverse = quadratic_field_inverse(d, element)
+    assert inverse == expected
+    assert quadratic_field_multiply(d, element, inverse) == (Fraction(1), Fraction(0))
+
+
+def test_quadratic_field_inverse_rejects_zero():
+    from number_theory import quadratic_field_inverse
+
+    with pytest.raises(ValueError, match="zero element"):
+        quadratic_field_inverse(2, (0, 0))
+
+
+@pytest.mark.parametrize(
+    "function_name",
+    [
+        "quadratic_field_add",
+        "quadratic_field_multiply",
+        "quadratic_field_inverse",
+    ],
+)
+def test_new_quadratic_field_operations_validate_inputs(function_name):
+    from number_theory.arithmetic import quadratic_field
+
+    operation = getattr(quadratic_field, function_name)
+
+    with pytest.raises(ValueError):
+        if function_name == "quadratic_field_inverse":
+            operation(4, (1, 2))
+        else:
+            operation(4, (1, 2), (3, 4))
+
+    with pytest.raises(TypeError):
+        if function_name == "quadratic_field_inverse":
+            operation(2, (1, True))
+        else:
+            operation(2, (1, True), (3, 4))
+
+    with pytest.raises(TypeError):
+        if function_name == "quadratic_field_inverse":
+            operation(2, (1.0, 2))
+        else:
+            operation(2, (1.0, 2), (3, 4))
+
+    with pytest.raises(TypeError):
+        if function_name == "quadratic_field_inverse":
+            operation(2, [1, 2])
+        else:
+            operation(2, [1, 2], (3, 4))

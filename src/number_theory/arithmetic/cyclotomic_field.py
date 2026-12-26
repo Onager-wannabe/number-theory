@@ -77,6 +77,115 @@ def _multiply_reduced(
     return _reduce_coefficients(product, modulus)
 
 
+def _polynomial_trim(
+    coefficients: list[Fraction],
+) -> list[Fraction]:
+    while len(coefficients) > 1 and coefficients[-1] == 0:
+        coefficients.pop()
+    return coefficients or [Fraction(0)]
+
+
+def _polynomial_divmod(
+    dividend: list[Fraction],
+    divisor: list[Fraction],
+) -> tuple[list[Fraction], list[Fraction]]:
+    """Return quotient and remainder over the rational numbers."""
+    dividend = _polynomial_trim(dividend.copy())
+    divisor = _polynomial_trim(divisor.copy())
+
+    if divisor == [Fraction(0)]:
+        raise ZeroDivisionError("Polynomial division by zero.")
+
+    quotient = [Fraction(0)] * max(1, len(dividend) - len(divisor) + 1)
+
+    while dividend != [Fraction(0)] and len(dividend) >= len(divisor):
+        shift = len(dividend) - len(divisor)
+        factor = dividend[-1] / divisor[-1]
+        quotient[shift] = factor
+
+        for index, coefficient in enumerate(divisor):
+            dividend[shift + index] -= factor * coefficient
+
+        _polynomial_trim(dividend)
+
+    return _polynomial_trim(quotient), _polynomial_trim(dividend)
+
+
+def _polynomial_extended_gcd(
+    a: list[Fraction],
+    b: list[Fraction],
+) -> tuple[list[Fraction], list[Fraction], list[Fraction]]:
+    """Return monic gcd and Bézout coefficients over the rationals."""
+    old_r, r = _polynomial_trim(a.copy()), _polynomial_trim(b.copy())
+    old_s, s = [Fraction(1)], [Fraction(0)]
+    old_t, t = [Fraction(0)], [Fraction(1)]
+
+    while r != [Fraction(0)]:
+        quotient, remainder = _polynomial_divmod(old_r, r)
+        old_r, r = r, remainder
+
+        product_s = [Fraction(0)] * max(1, len(quotient) + len(s) - 1)
+        product_t = [Fraction(0)] * max(1, len(quotient) + len(t) - 1)
+
+        for i, left in enumerate(quotient):
+            for j, right in enumerate(s):
+                product_s[i + j] += left * right
+            for j, right in enumerate(t):
+                product_t[i + j] += left * right
+
+        old_s, s = (
+            s,
+            _polynomial_trim(
+                [
+                    (old_s[i] if i < len(old_s) else Fraction(0))
+                    - (product_s[i] if i < len(product_s) else Fraction(0))
+                    for i in range(max(len(old_s), len(product_s)))
+                ]
+            ),
+        )
+        old_t, t = (
+            t,
+            _polynomial_trim(
+                [
+                    (old_t[i] if i < len(old_t) else Fraction(0))
+                    - (product_t[i] if i < len(product_t) else Fraction(0))
+                    for i in range(max(len(old_t), len(product_t)))
+                ]
+            ),
+        )
+
+    leading = old_r[-1]
+    return (
+        [coefficient / leading for coefficient in old_r],
+        [coefficient / leading for coefficient in old_s],
+        [coefficient / leading for coefficient in old_t],
+    )
+
+
+def cyclotomic_field_inverse(
+    n: int,
+    alpha: tuple[int | Fraction, ...],
+) -> tuple[Fraction, ...]:
+    """Return the multiplicative inverse of a nonzero cyclotomic element."""
+    _validate_index(n)
+    modulus = cyclotomic_polynomial(n)
+    coefficients = _reduce_coefficients(_validate_coefficients(alpha), modulus)
+
+    if coefficients == (Fraction(0),):
+        raise ValueError("The zero element has no multiplicative inverse.")
+
+    gcd_polynomial, inverse, _ = _polynomial_extended_gcd(
+        list(coefficients),
+        [Fraction(coefficient) for coefficient in modulus],
+    )
+
+    if len(gcd_polynomial) != 1:
+        raise ArithmeticError("The element is not invertible in this quotient.")
+
+    inverse = [coefficient / gcd_polynomial[0] for coefficient in inverse]
+    return _reduce_coefficients(inverse, modulus)
+
+
 def cyclotomic_field_reduce(
     n: int,
     coefficients: tuple[int | Fraction, ...],
