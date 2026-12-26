@@ -63,7 +63,7 @@ $$
 
 Indeed, the common divisors of $$a$$ and $$b$$ are exactly the common divisors of $$b$$ and $$a-qb$$, for any integer $$q$$.
 
-Repeated application gives a strictly decreasing sequence of non-negative remainders, so the algorithm terminates.
+Replacing the inputs by their absolute values if necessary, repeated application gives a strictly decreasing sequence of non-negative remainders until the remainder is zero. Thus the algorithm terminates.
 
 ### 2.1 Bézout's identity
 
@@ -75,7 +75,7 @@ $$
 
 The extended Euclidean algorithm computes such coefficients.
 
-If $$\gcd(a,n)=1$$, Bézout's identity gives
+Let $$n>1$$. If $$\gcd(a,n)=1$$, Bézout's identity gives
 
 $$
 ax+ny=1.
@@ -127,7 +127,7 @@ $$
 
 Repeated squaring computes the powers $$a^{2^i}$$, reducing modulo $$n$$ after each multiplication.
 
-This gives modular exponentiation in logarithmically many multiplications with respect to the exponent.
+For $$k\geq1$$, this requires $$O(\log k)$$ modular multiplications. The case $$k=0$$ is handled separately by returning $$1\bmod n$$.
 
 **Applications**
 
@@ -140,7 +140,7 @@ Thus, binary exponentiation is not merely an optimisation: it makes computations
 
 If $$p$$ is prime, every non-zero residue modulo $$p$$ has a multiplicative inverse.
 
-The non-zero residue classes therefore form a finite group:
+The non-zero residue classes form the multiplicative group of the finite field $$\mathbb F_p$$:
 
 $$
 \mathbb F_p^\times = \lbrace1,2,\ldots,p-1\rbrace.
@@ -152,7 +152,7 @@ $$
 |\mathbb F_p^\times|=p-1.
 $$
 
-A fundamental theorem states that this group is cyclic. Consequently, it has a generator $$g$$ such that every non-zero residue can be written as a power of $$g$$.
+**Theorem.** The multiplicative group of every finite field is cyclic. Consequently, this group has a generator $$g$$ such that every non-zero residue can be written as a power of $$g$$.
 
 This cyclic structure is central to the theory of quadratic residues and primality tests.
 
@@ -178,7 +178,7 @@ Since $$p$$ does not divide $$(p-1)!$$, cancellation gives the result.
 
 ### 5.2 Euler's theorem
 
-Let $$n\geq1$$, and suppose $$\gcd(a,n)=1$$. Then
+Let $$n>1$$, and suppose $$\gcd(a,n)=1$$. Then
 
 $$
 a^{\varphi(n)}\equiv1\pmod n.
@@ -239,7 +239,7 @@ $$
 x\equiv y\pmod p \quad\text{or}\quad x\equiv-y\pmod p.
 $$
 
-Thus every value in the image has exactly two preimages, x and -x.
+Thus every value in the image has exactly two preimages, $$x$$ and $$-x$$. Since $$p$$ is odd and $$x$$ is non-zero, these two preimages are distinct. Hence the map is exactly two-to-one.
 
 Consequently, there are exactly
 
@@ -427,8 +427,9 @@ $$
 i\equiv-j\pmod p.
 $$
 
-For 1 <= i,j <= m, the second possibility is impossible, and the first
-implies i = j.
+The first possibility implies $$i=j$$ because $$1\leq i,j\leq m<p$$.
+The second would imply $$p\mid(i+j)$$, which is impossible because
+$$2\leq i+j\leq2m=p-1$$.
 
 Therefore,
 
@@ -712,8 +713,7 @@ Put $$k=n-1$$. Since $$p\mid n$$, we have $$p\nmid k$$.
 By the binomial theorem,
 
 $$
-(1+p^{e-1})^k
-\equiv1+kp^{e-1}\pmod{p^e}.
+(1+p^{e-1})^k \equiv1+kp^{e-1}\pmod{p^e}.
 $$
 
 Indeed, every term of degree at least two is divisible by
@@ -798,10 +798,7 @@ $$
 It follows that
 
 $$
-a^{n-1}
-=
-\left(a^{p-1}\right)^{k_p}
-\equiv1\pmod p.
+a^{n-1} = \left(a^{p-1}\right)^{k_p} \equiv1\pmod p.
 $$
 
 Thus
@@ -1630,7 +1627,7 @@ $$
 All strong liars belong to $$G_n$$. Therefore
 
 $$
-\frac{\left|\lbracea\in\lbrace1,\ldots,n-1\rbrace: a\text{ is a strong liar}\rbrace\right|}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
+\frac{\left|\lbrace a\in\lbrace1,\ldots,n-1\rbrace: a\text{ is a strong liar}\rbrace\right|}{n-1} \leq \frac{|G_n|}{n-1} < \frac{|G_n|}{\varphi(n)} \leq \frac14.
 $$
 
 Together with the prime-power case, this proves that the proportion
@@ -1877,24 +1874,19 @@ $$n_1,\ldots,n_r$$ be positive integers and let
 $$a_1,\ldots,a_r$$ be integers. The system
 
 $$
-x\equiv a_i\pmod{n_i},
-\qquad 1\leq i\leq r,
+x\equiv a_i\pmod{n_i}, \qquad 1\leq i\leq r,
 $$
 
 has a solution if and only if every pair satisfies
 
 $$
-\boxed{
-a_i\equiv a_j\pmod{\gcd(n_i,n_j)}
-}
+\boxed{ a_i\equiv a_j\pmod{\gcd(n_i,n_j)} }
 $$
 
 for all $$i,j$$. When a solution exists, it is unique modulo
 
 $$
-\boxed{
-N=\mathrm{lcm}(n_1,\ldots,n_r).
-}
+\boxed{ N=\mathrm{lcm}(n_1,\ldots,n_r). }
 $$
 
 **Proof.** Necessity follows immediately from the two-congruence
@@ -1933,12 +1925,7 @@ $$
 Then
 
 $$
-\begin{aligned}
-v_p\left(\gcd(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r)\right)
-&=\min\left(\max_{i\lt r}v_i,v\right)\\
-&=\max_{i\lt r}\min(v_i,v)\\
-&=v_p\left(\mathrm{lcm}_{i\lt r}\gcd(n_i,n_r)\right).
-\end{aligned}
+\begin{aligned} v_p\left(\gcd(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r)\right) &=\min\left(\max_{i\lt r}v_i,v\right)\\ &=\max_{i\lt r}\min(v_i,v)\\ &=v_p\left(\mathrm{lcm}_{i\lt r}\gcd(n_i,n_r)\right). \end{aligned}
 $$
 
 Since the prime valuations agree for every prime, the two positive
@@ -1964,9 +1951,7 @@ for every $$i<r$$.
 The identity
 
 $$
-\gcd\left(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r\right)
-=
-\mathrm{lcm}_{1\leq i<r}\gcd(n_i,n_r)
+\gcd\left(\mathrm{lcm}(n_1,\ldots,n_{r-1}),n_r\right) = \mathrm{lcm}_{1\leq i<r}\gcd(n_i,n_r)
 $$
 
 then gives
@@ -2027,9 +2012,7 @@ $$
 and
 
 $$
-\boxed{
-A_{\mathrm{new}}=(A+Mk)\bmod(Mn').
-}
+\boxed{ A_{\mathrm{new}}=(A+Mk)\bmod(Mn'). }
 $$
 
 The new modulus is
@@ -2332,9 +2315,7 @@ $$
 has at least four distinct solutions:
 
 $$
-x\equiv 1,\quad -1,\quad
-1+2^{t-1},\quad -1+2^{t-1}
-\pmod{2^t}.
+x\equiv 1,\quad -1,\quad 1+2^{t-1},\quad -1+2^{t-1} \pmod{2^t}.
 $$
 
 All four are distinct when $$t\geq 3$$, and each has square
@@ -2348,17 +2329,18 @@ $$U(p_i^{e_i})$$. Each such factor is cyclic and has even order,
 since
 
 $$
-\lvert U(p_i^{e_i})\rvert
-= p_i^{e_i-1}(p_i-1).
+\lvert U(p_i^{e_i})\rvert = p_i^{e_i-1}(p_i-1).
 $$
 
 Choose two distinct odd prime factors. Their corresponding cyclic
 groups have even orders, say $$A$$ and $$B$$. Their direct product
 has exponent $$\mathrm{lcm}(A,B)$$, which is strictly smaller
 than its order $$AB$$ because $$\gcd(A,B)\geq 2$$. Hence this
-product is not cyclic. It is a subgroup of $$U(n)$$ under the
-Chinese remainder decomposition, so $$U(n)$$ cannot be cyclic
-either, since every subgroup of a cyclic group is cyclic.
+product is not cyclic. Under the Chinese remainder decomposition,
+the product embeds into $$U(n)$$ by taking the identity element
+in every other factor. It is therefore a subgroup of $$U(n)$$.
+Since every subgroup of a cyclic group is cyclic, $$U(n)$$
+cannot be cyclic either.
 
 Finally, suppose that $$r=1$$ and $$t=2$$. Then
 
@@ -2391,9 +2373,7 @@ $$
 The order of a power of an element gives
 
 $$
-\mathrm{ord}_n(g^j)
-=
-\frac{m}{\gcd(j,m)}.
+\mathrm{ord}_n(g^j) = \frac{m}{\gcd(j,m)}.
 $$
 
 Thus $$g^j$$ is a primitive root if and only if
@@ -2424,10 +2404,7 @@ This proof also gives a way to construct all primitive roots once
 one primitive root is known:
 
 $$
-\boxed{
-\lbraceg^j:1\leq j\leq\varphi(n),\
-\gcd(j,\varphi(n))=1\rbrace.
-}
+\boxed{ \lbrace g^j:1\leq j\leq\varphi(n),\ \gcd(j,\varphi(n))=1\rbrace. }
 $$
 
 For $$\varphi(n)>1$$, the selected exponents represent distinct
@@ -2495,7 +2472,7 @@ Let $$p$$ be a prime and let $$n$$ be a non-zero integer. The
 p-adic valuation of $$n$$ is
 
 $$
-v_p(n)=\max\lbracek\geq 0:p^k\mid n\rbrace.
+v_p(n)=\max\lbrace k\geq 0:p^k\mid n\rbrace.
 $$
 
 We also define
@@ -2526,7 +2503,7 @@ for all integers $$a,b$$, with the usual convention for infinity.
 It also satisfies
 
 $$
-v_p(a+b)\geq\min\lbracev_p(a),v_p(b)\rbrace.
+v_p(a+b)\geq\min\lbrace v_p(a),v_p(b)\rbrace.
 $$
 
 If the two valuations are different, equality holds.
@@ -2553,9 +2530,7 @@ For a non-negative integer $$n$$ and a prime $$p$$, the valuation
 of the factorial is
 
 $$
-v_p(n!)=
-\sum_{j=1}^{\infty}
-\left\lfloor\frac{n}{p^j}\right\rfloor.
+v_p(n!)= \sum_{j=1}^{\infty} \left\lfloor\frac{n}{p^j}\right\rfloor.
 $$
 
 Only finitely many terms are non-zero.
@@ -2596,35 +2571,25 @@ $$
 **Proof.** By Legendre's formula,
 
 $$
-v_p(n!)=
-\sum_{j=1}^{m}
-\left\lfloor\frac{n}{p^j}\right\rfloor.
+v_p(n!)= \sum_{j=1}^{m} \left\lfloor\frac{n}{p^j}\right\rfloor.
 $$
 
 The base-$$p$$ expansion gives
 
 $$
-\left\lfloor\frac{n}{p^j}\right\rfloor
-=
-\sum_{i=j}^{m}a_i p^{i-j}.
+\left\lfloor\frac{n}{p^j}\right\rfloor = \sum_{i=j}^{m}a_i p^{i-j}.
 $$
 
 Reversing the order of summation yields
 
 $$
-v_p(n!)
-=
-\sum_{i=1}^{m}a_i(1+p+\cdots+p^{i-1}).
+v_p(n!) = \sum_{i=1}^{m}a_i(1+p+\cdots+p^{i-1}).
 $$
 
 Using the geometric sum,
 
 $$
-v_p(n!)
-=
-\sum_{i=1}^{m}a_i\frac{p^i-1}{p-1}
-=
-\frac{n-s_p(n)}{p-1}.
+v_p(n!) = \sum_{i=1}^{m}a_i\frac{p^i-1}{p-1} = \frac{n-s_p(n)}{p-1}.
 $$
 
 This proves the identity. $$\square$$
@@ -2640,36 +2605,19 @@ $$
 Taking valuations gives
 
 $$
-\boxed{
-v_p\binom{n}{k}
-=
-v_p(n!)-v_p(k!)-v_p((n-k)!).
-}
+\boxed{ v_p\binom{n}{k} = v_p(n!)-v_p(k!)-v_p((n-k)!). }
 $$
 
 Substituting Legendre's formula gives
 
 $$
-v_p\binom{n}{k}
-=
-\sum_{j=1}^{\infty}
-\left(
-\left\lfloor\frac{n}{p^j}\right\rfloor
--
-\left\lfloor\frac{k}{p^j}\right\rfloor
--
-\left\lfloor\frac{n-k}{p^j}\right\rfloor
-\right).
+v_p\binom{n}{k} = \sum_{j=1}^{\infty} \left( \left\lfloor\frac{n}{p^j}\right\rfloor - \left\lfloor\frac{k}{p^j}\right\rfloor - \left\lfloor\frac{n-k}{p^j}\right\rfloor \right).
 $$
 
 The digit-sum formula gives another expression:
 
 $$
-\boxed{
-v_p\binom{n}{k}
-=
-\frac{s_p(k)+s_p(n-k)-s_p(n)}{p-1}.
-}
+\boxed{ v_p\binom{n}{k} = \frac{s_p(k)+s_p(n-k)-s_p(n)}{p-1}. }
 $$
 
 ### 15.4 Kummer's theorem
@@ -2694,9 +2642,7 @@ Extend the digit expansions by zeros. Since all sufficiently large
 carries vanish, summing over all positions $$i\geq 0$$ gives
 
 $$
-s_p(k)+s_p(n-k)-s_p(n)
-=
-(p-1)\sum_i c_i.
+s_p(k)+s_p(n-k)-s_p(n) = (p-1)\sum_i c_i.
 $$
 
 Each carry is either zero or one. Thus the sum on the right
@@ -2705,9 +2651,7 @@ counts the carries.
 By the digit-sum formula,
 
 $$
-v_p\binom{n}{k}
-=
-\frac{s_p(k)+s_p(n-k)-s_p(n)}{p-1}.
+v_p\binom{n}{k} = \frac{s_p(k)+s_p(n-k)-s_p(n)}{p-1}.
 $$
 
 Consequently,
@@ -2796,8 +2740,7 @@ Since $$\gcd(A,B)=1$$, Euclid\x27s lemma implies that $$B\mid x-x_0$$. Hence $$x
 Consequently, all solutions are
 
 $$
-x=x_0+\frac{b}{g}t,\qquad
-y=y_0-\frac{a}{g}t,\qquad t\in\mathbb Z.
+x=x_0+\frac{b}{g}t,\qquad y=y_0-\frac{a}{g}t,\qquad t\in\mathbb Z.
 $$
 
 Substitution verifies that every such pair is a solution. The preceding argument proves that there are no others.
@@ -2847,8 +2790,7 @@ d_{n+1}=\frac{D-m_{n+1}^2}{d_n},
 $$
 
 $$
-a_{n+1}=
-\left\lfloor\frac{a_0+m_{n+1}}{d_{n+1}}\right\rfloor.
+a_{n+1}= \left\lfloor\frac{a_0+m_{n+1}}{d_{n+1}}\right\rfloor.
 $$
 
 For a non-square positive integer $$D$$, the period ends when the coefficient $$2a_0$$ is reached.
@@ -2858,9 +2800,7 @@ For a non-square positive integer $$D$$, the period ends when the coefficient $$
 Let $$p_n/q_n$$ denote the convergents of the continued fraction. They satisfy
 
 $$
-p_{-2}=0,\quad p_{-1}=1,
-\qquad
-q_{-2}=1,\quad q_{-1}=0,
+p_{-2}=0,\quad p_{-1}=1, \qquad q_{-2}=1,\quad q_{-1}=0,
 $$
 
 and
@@ -2883,13 +2823,14 @@ follows by induction. It implies that every convergent is in lowest terms.
 
 ### 17.3 The fundamental solution
 
-**Theorem.** Let $$L$$ be the period length of the continued fraction of $$\sqrt D$$. The fundamental positive solution of
+**Theorem.** Let $$L$$ be the period length of the continued fraction of
+$$\sqrt D$$. The fundamental positive solution of
 
 $$
 x^2-Dy^2=1
 $$
 
-is given by the convergent $$p_n/q_n$$ with
+is given by the convergent $$p_n/q_n$$, where
 
 $$
 n=
@@ -2905,37 +2846,178 @@ $$
 x_1=p_n,\qquad y_1=q_n.
 $$
 
-**Proof.** We use the standard convergent theorem for periodic continued fractions of quadratic irrationals. For the continued fraction of $$\sqrt D$$, its complete-quotient recurrence gives
+**Proof.** Write the complete quotients of $$\sqrt D$$ as
 
 $$
-p_{L-1}^2-Dq_{L-1}^2=(-1)^L.
+\alpha_k=\frac{\sqrt D+P_k}{Q_k},
 $$
 
-More generally, applying the period recurrence twice gives
+where
 
 $$
-p_{2L-1}^2-Dq_{2L-1}^2=1
+P_0=0,\qquad Q_0=1,
 $$
 
-when $$L$$ is odd. These identities follow by expressing one period as a product of the matrices
+and
 
 $$
-\begin{pmatrix}a_j&1\\1&0\end{pmatrix}
+P_{k+1}=a_kQ_k-P_k,\qquad
+Q_{k+1}=\frac{D-P_{k+1}^2}{Q_k}.
 $$
 
-and using the periodicity of the complete quotients.
+Here $$a_k=\lfloor\alpha_k\rfloor$$. The convergents are defined by
 
-It remains to establish minimality. If $$x,y$$ are positive integers satisfying the Pell equation, then
+$$
+p_{-2}=0,\quad p_{-1}=1,\qquad
+q_{-2}=1,\quad q_{-1}=0,
+$$
+
+with
+
+$$
+p_k=a_kp_{k-1}+p_{k-2},\qquad
+q_k=a_kq_{k-1}+q_{k-2}.
+$$
+
+The complete-quotient identity
+
+$$
+\sqrt D=
+\frac{p_k\alpha_{k+1}+p_{k-1}}
+{q_k\alpha_{k+1}+q_{k-1}}
+$$
+
+follows by iterating the continued-fraction recurrence. Rearranging
+and using the determinant identity
+
+$$
+p_kq_{k-1}-p_{k-1}q_k=(-1)^{k-1}
+$$
+
+gives
+
+$$
+p_k-\sqrt Dq_k
+=
+\frac{(-1)^{k-1}}
+{q_k\alpha_{k+1}+q_{k-1}}.
+$$
+
+The recurrences for the complete quotients and convergents give
+
+$$
+p_k=P_{k+1}q_k+Q_{k+1}q_{k-1}.
+$$
+
+This identity follows by induction from their defining recurrences.
+Using $$Q_{k+1}\alpha_{k+1}=\sqrt D+P_{k+1}$$, we obtain
+
+$$
+p_k+\sqrt Dq_k
+=
+Q_{k+1}(q_k\alpha_{k+1}+q_{k-1}).
+$$
+
+Multiplying these two identities establishes the norm formula
+
+$$
+\boxed{p_k^2-Dq_k^2=(-1)^{k-1}Q_{k+1}.}
+$$
+
+**Lemma.** For every positive integer $$r$$,
+
+$$
+Q_r=1\quad\Longleftrightarrow\quad L\mid r.
+$$
+
+**Proof.** The complete quotients after the initial term are reduced
+quadratic surds. Thus their parameters satisfy
+
+$$
+0\leq P_r<\sqrt D<P_r+Q_r.
+$$
+
+If $$Q_r=1$$, these inequalities imply
+$$
+P_r=\lfloor\sqrt D\rfloor=a_0.
+$$
+Hence the state is $$ (P_r,Q_r)=(a_0,1) $$.
+
+This state occurs at $$r=L$$. If it also occurs at another positive
+index $$r$$, the deterministic complete-quotient recurrence gives
+the same subsequent coefficient sequence from both indices.
+Consequently, the difference $$|r-L|$$ is a period of the purely
+periodic coefficient sequence. Since its minimal period is $$L$$,
+we must have $$L\mid(r-L)$$, and therefore $$L\mid r$$.
+
+Conversely, periodicity of the continued fraction implies that the
+state $$ (a_0,1) $$ recurs at every positive multiple of $$L$$.
+Thus $$Q_r=1$$ if and only if $$L\mid r$$. $$\square$$
+
+Taking $$k=jL-1$$ in the norm identity therefore gives
+
+$$
+p_{jL-1}^2-Dq_{jL-1}^2=(-1)^{jL-2}.
+$$
+
+If $$L$$ is even, the choice $$j=1$$ gives norm $$+1$$, so
+
+$$
+p_{L-1}^2-Dq_{L-1}^2=1.
+$$
+
+If $$L$$ is odd, the choice $$j=1$$ gives norm $$-1$$, whereas
+the choice $$j=2$$ gives norm $$+1$$:
+
+$$
+p_{2L-1}^2-Dq_{2L-1}^2=1.
+$$
+
+It remains to prove that the resulting solution is minimal.
+Suppose that positive integers $$x,y$$ satisfy
+
+$$
+x^2-Dy^2=1.
+$$
+
+Since any common divisor of $$x$$ and $$y$$ must divide
+$$x^2-Dy^2=1$$, we have $$\gcd(x,y)=1$$. Moreover,
+
+$$
+\frac xy>\sqrt D>a_0,
+$$
+
+and hence $$\sqrt D+x/y>2$$, since $$D>1$$. Consequently,
 
 $$
 \left|\sqrt D-\frac xy\right|
-=
-\frac{1}{y^2(\sqrt D+x/y)}
-<
-\frac{1}{2y^2}.
+=\frac{1}{y^2(\sqrt D+x/y)}
+<\frac{1}{2y^2}.
 $$
 
-The convergent criterion therefore implies that $$x/y$$ is a convergent of $$\sqrt D$$. The period recurrence determines the first convergent whose norm is $$+1$$: its index is $$L-1$$ for even $$L$$ and $$2L-1$$ for odd $$L$$. Since the denominators of the convergents are strictly increasing, no earlier positive convergent can give a smaller positive solution. This proves the theorem. $$\square$$
+By Legendre's criterion, the reduced fraction $$x/y$$ must therefore
+be a convergent $$p_k/q_k$$ of $$\sqrt D$$. Since $$x/y>a_0$$,
+its index satisfies $$k\geq 1$$.
+
+The norm identity and the assumed equation imply
+
+$$
+Q_{k+1}=1.
+$$
+
+The period property then forces $$k+1=jL$$ for some positive
+integer $$j$$. The sign of the norm is consequently
+$$(-1)^{jL-2}$$. The smallest index giving norm $$+1$$ is
+therefore $$L-1$$ when $$L$$ is even, and $$2L-1$$ when
+$$L$$ is odd.
+
+The denominators satisfy $$q_{k+1}>q_k$$ for every $$k\geq 1$$.
+All indices giving norm $$+1$$ in the argument above are at least
+one. Hence the first such convergent has the smallest denominator
+and therefore the smallest positive value of $$y$$. Since
+$$x=\sqrt{Dy^2+1}$$ is strictly increasing with $$y$$, it also
+gives the smallest positive value of $$x$$. This proves the theorem.
+$$\square$$
 
 ### 17.4 Generating all positive solutions
 
@@ -2948,16 +3030,13 @@ $$
 be the fundamental positive unit, where $$x_1,y_1$$ are given by the theorem above. Its norm is
 
 $$
-N(\varepsilon)
-=(x_1+y_1\sqrt D)(x_1-y_1\sqrt D)
-=x_1^2-Dy_1^2=1.
+N(\varepsilon) =(x_1+y_1\sqrt D)(x_1-y_1\sqrt D) =x_1^2-Dy_1^2=1.
 $$
 
-All positive solutions are obtained from its positive integer powers:
+We will prove that all positive solutions are obtained from its positive integer powers:
 
 $$
-x_n+y_n\sqrt D=\varepsilon^n,
-\qquad n\geq1.
+x_n+y_n\sqrt D=\varepsilon^n, \qquad n\geq1.
 $$
 
 Multiplication gives the recurrence
@@ -2988,7 +3067,26 @@ $$
 1\leq\frac{\alpha}{\varepsilon^k}<\varepsilon.
 $$
 
-Because $$N(\alpha)=N(\varepsilon)=1$$, the quotient $$\alpha/\varepsilon^k$$ also has norm $$1$$. It belongs to $$\mathbb Z[\sqrt D]$$: the inverse of a norm-one element $$a+b\sqrt D$$ is $$a-b\sqrt D$$, so multiplication preserves integer coefficients. If the quotient were greater than $$1$$, it would be a positive unit smaller than the fundamental unit, contradicting its minimality. Hence the quotient is $$1$$, and
+Because $$N(\alpha)=N(\varepsilon)=1$$, the quotient $$\alpha/\varepsilon^k$$ also has norm $$1$$. It belongs to $$\mathbb Z[\sqrt D]$$ because the inverse of
+a norm-one element $$a+b\sqrt D$$ is $$a-b\sqrt D$$.
+Thus multiplication by $$\varepsilon^{-k}$$ preserves integer
+coefficients.
+
+Write the quotient as $$\beta=A+B\sqrt D$$. Since
+$$N(\beta)=1$$ and $$\beta\geq1$$, its conjugate is
+$$\beta^{-1}=A-B\sqrt D$$. If $$\beta>1$$, then
+
+$$
+A=\frac{\beta+\beta^{-1}}2>0,
+\qquad
+B=\frac{\beta-\beta^{-1}}{2\sqrt D}>0.
+$$
+
+As $$A,B$$ are integers, the quotient is then a unit with positive
+integer coefficients. Moreover, minimality gives
+$$\alpha\geq\varepsilon$$, so $$k\geq1$$.
+
+If the quotient were greater than $$1$$, it would be a positive unit smaller than the fundamental unit, contradicting its minimality. Hence the quotient is $$1$$, and
 
 $$
 \alpha=\varepsilon^k.
@@ -3087,11 +3185,11 @@ These results connect elementary number theory, finite group theory, divisibilit
 ## 21. Suggested references
 
 - G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*.
-- Kenneth H. Rosen, *Elementary Number Theory and Its Applications*.
+- Kenneth H. Rosen, *Elementary Number Theory and Its Applications*, Section 11.3 (Pell's equations and continued fractions).
 - Ivan Niven, Herbert S. Zuckerman and Hugh L. Montgomery, *An Introduction to the Theory of Numbers*.
 - Richard Crandall and Carl Pomerance, *Prime Numbers: A Computational Perspective*.
 
-The references provide further treatments of quadratic reciprocity, Jacobi symbols, Carmichael numbers and probabilistic primality testing.
+The references provide further treatments of quadratic reciprocity, Jacobi symbols, Carmichael numbers, probabilistic primality testing, Pell equations and continued fractions.
 
 ## 22. Related project documentation
 
@@ -3113,17 +3211,13 @@ and $$\alpha\in K$$. The Galois group acts on $$\alpha$$,
 and its orbit is the set of conjugates
 
 $$
-\operatorname{Orb}(\alpha)
-=
-\{\sigma(\alpha):\sigma\in\operatorname{Gal}(K/\mathbb{Q})\}.
+\mathrm{Orb}(\alpha) = \{\sigma(\alpha):\sigma\in\mathrm{Gal}(K/\mathbb{Q})\}.
 $$
 
 The minimal polynomial is
 
 $$
-m_\alpha(x)
-=
-\prod_{\beta\in\operatorname{Orb}(\alpha)}(x-\beta).
+m_\alpha(x) = \prod_{\beta\in\mathrm{Orb}(\alpha)}(x-\beta).
 $$
 
 The product is taken over distinct conjugate values. Its degree
@@ -3131,12 +3225,7 @@ is the size of the orbit, equivalently the index of the stabiliser
 of $$\alpha$$ in the Galois group:
 
 $$
-[\mathbb{Q}(\alpha):\mathbb{Q}]
-=
-|\operatorname{Orb}(\alpha)|
-=
-\frac{|\operatorname{Gal}(K/\mathbb{Q})|}
-{|\operatorname{Stab}(\alpha)|}.
+[\mathbb{Q}(\alpha):\mathbb{Q}] = |\mathrm{Orb}(\alpha)| = \frac{|\mathrm{Gal}(K/\mathbb{Q})|} {|\mathrm{Stab}(\alpha)|}.
 $$
 
 Thus an element need not generate its ambient field. Its minimal
@@ -3147,9 +3236,7 @@ polynomial can have smaller degree than the extension degree.
 For
 
 $$
-K=\mathbb{Q}(\sqrt d),
-\qquad
-\alpha=a+b\sqrt d,
+K=\mathbb{Q}(\sqrt d), \qquad \alpha=a+b\sqrt d,
 $$
 
 the conjugation map sends
@@ -3162,11 +3249,7 @@ If $$b=0$$, the element is rational and its minimal polynomial
 is $$x-a$$. Otherwise its two conjugates give
 
 $$
-\begin{aligned}
-m_\alpha(x)
-&=(x-\alpha)(x-\overline{\alpha})\\
-&=x^2-\operatorname{Tr}(\alpha)x+N(\alpha).
-\end{aligned}
+\begin{aligned} m_\alpha(x) &=(x-\alpha)(x-\overline{\alpha})\\ &=x^2-\mathrm{Tr}(\alpha)x+N(\alpha). \end{aligned}
 $$
 
 This connects minimal polynomials directly to the trace and norm
@@ -3183,8 +3266,7 @@ $$
 the Galois group consists of the automorphisms
 
 $$
-\sigma_a(\zeta_n)=\zeta_n^a,
-\qquad \gcd(a,n)=1.
+\sigma_a(\zeta_n)=\zeta_n^a, \qquad \gcd(a,n)=1.
 $$
 
 For an element $$\alpha\in K_n$$, its minimal polynomial is

@@ -17,11 +17,7 @@ Positive d gives a real quadratic field; negative d gives an imaginary quadratic
 The ring of integers is
 
 $$
-\mathcal O_K=
-\begin{cases}
-\mathbb Z[(1+\sqrt d)/2],&d\equiv1\pmod4,\\
-\mathbb Z[\sqrt d],&d\not\equiv1\pmod4.
-\end{cases}
+\mathcal O_K= \begin{cases} \mathbb Z[(1+\sqrt d)/2],&d\equiv1\pmod4,\\ \mathbb Z[\sqrt d],&d\not\equiv1\pmod4. \end{cases}
 $$
 
 The corresponding integral bases are $$\{1,(1+\sqrt d)/2\}$$ and $$\{1,\sqrt d\}$$.
@@ -31,17 +27,13 @@ The corresponding integral bases are $$\{1,(1+\sqrt d)/2\}$$ and $$\{1,\sqrt d\}
 The field discriminant is
 
 $$
-\Delta_K=
-\begin{cases}
-d,&d\equiv1\pmod4,\\
-4d,&d\not\equiv1\pmod4.
-\end{cases}
+\Delta_K= \begin{cases} d,&d\equiv1\pmod4,\\ 4d,&d\not\equiv1\pmod4. \end{cases}
 $$
 
 For an integral basis $$\{\omega_1,\omega_2\}$$, the discriminant is the determinant of the trace matrix:
 
 $$
-\Delta_K=\det\left(\operatorname{Tr}_{K/\mathbb Q}(\omega_i\omega_j)\right).
+\Delta_K=\det\left(\mathrm{Tr}_{K/\mathbb Q}(\omega_i\omega_j)\right).
 $$
 
 ## 4. Examples
@@ -91,8 +83,7 @@ $$
 where $$d$$ is a square-free integer different from $$0$$ and $$1$$. Every element of $$K$$ can be written uniquely as
 
 $$
-\alpha = a + b\sqrt{d},
-\qquad a,b\in\mathbb{Q}.
+\alpha = a + b\sqrt{d}, \qquad a,b\in\mathbb{Q}.
 $$
 
 In the implementation, an element is represented by the tuple `(a, b)`, where each coefficient is an integer or a `fractions.Fraction`. Floating-point coefficients are rejected to preserve exact arithmetic. This is the representation in the power basis $$1,\sqrt{d}$$, not necessarily in the integral basis of the ring of integers.
@@ -114,11 +105,7 @@ $$
 It also preserves addition and multiplication:
 
 $$
-\overline{\alpha+\beta}
-=\overline{\alpha}+\overline{\beta},
-\qquad
-\overline{\alpha\beta}
-=\overline{\alpha}\,\overline{\beta}.
+\overline{\alpha+\beta} =\overline{\alpha}+\overline{\beta}, \qquad \overline{\alpha\beta} =\overline{\alpha}\,\overline{\beta}.
 $$
 
 The function `quadratic_field_conjugate(d, element)` returns the tuple representing the conjugate.
@@ -128,24 +115,19 @@ The function `quadratic_field_conjugate(d, element)` returns the tuple represent
 The field trace is the sum of an element and its conjugate:
 
 $$
-\operatorname{Tr}_{K/\mathbb{Q}}(\alpha)
-=\alpha+\overline{\alpha}
-=2a.
+\mathrm{Tr}_{K/\mathbb{Q}}(\alpha) =\alpha+\overline{\alpha} =2a.
 $$
 
 Thus the trace always belongs to $$\mathbb{Q}$$. It is linear over $$\mathbb{Q}$$:
 
 $$
-\operatorname{Tr}(\alpha+\beta)
-=\operatorname{Tr}(\alpha)+\operatorname{Tr}(\beta),
+\mathrm{Tr}(\alpha+\beta) =\mathrm{Tr}(\alpha)+\mathrm{Tr}(\beta),
 $$
 
 and
 
 $$
-\operatorname{Tr}(q\alpha)
-=q\operatorname{Tr}(\alpha)
-\qquad (q\in\mathbb{Q}).
+\mathrm{Tr}(q\alpha) =q\mathrm{Tr}(\alpha) \qquad (q\in\mathbb{Q}).
 $$
 
 The function `quadratic_field_trace(d, element)` returns the trace.
@@ -155,10 +137,7 @@ The function `quadratic_field_trace(d, element)` returns the trace.
 The field norm is the product of an element and its conjugate:
 
 $$
-N_{K/\mathbb{Q}}(\alpha)
-=\alpha\overline{\alpha}
-=(a+b\sqrt{d})(a-b\sqrt{d})
-=a^2-db^2.
+N_{K/\mathbb{Q}}(\alpha) =\alpha\overline{\alpha} =(a+b\sqrt{d})(a-b\sqrt{d}) =a^2-db^2.
 $$
 
 The norm is multiplicative:
@@ -178,8 +157,7 @@ If $$b\neq 0$$, this would imply $$d=(a/b)^2$$, contradicting the fact that $$d$
 The inverse of every non-zero element is therefore
 
 $$
-\alpha^{-1}
-=\frac{\overline{\alpha}}{N(\alpha)}.
+\alpha^{-1} =\frac{\overline{\alpha}}{N(\alpha)}.
 $$
 
 The function `quadratic_field_norm(d, element)` returns the norm.
@@ -189,9 +167,7 @@ The function `quadratic_field_norm(d, element)` returns the norm.
 For two elements
 
 $$
-\alpha=a+b\sqrt d,
-\qquad
-\beta=c+e\sqrt d,
+\alpha=a+b\sqrt d, \qquad \beta=c+e\sqrt d,
 $$
 
 addition is coordinate-wise:
@@ -215,9 +191,7 @@ possible.
 For every non-zero element, inversion is given by
 
 $$
-\alpha^{-1}
-=
-\frac{a-b\sqrt d}{a^2-db^2}.
+\alpha^{-1} = \frac{a-b\sqrt d}{a^2-db^2}.
 $$
 
 The function `quadratic_field_inverse(d, element)` implements this
@@ -242,7 +216,7 @@ $$
 its trace is
 
 $$
-\operatorname{Tr}(\alpha)=6,
+\mathrm{Tr}(\alpha)=6,
 $$
 
 and its norm is
@@ -279,18 +253,13 @@ integral basis.
 Write an element as
 
 $$
-\alpha=x+y\omega,
-\qquad x,y\in\mathbb{Z},
+\alpha=x+y\omega, \qquad x,y\in\mathbb{Z},
 $$
 
 where
 
 $$
-\omega=
-\begin{cases}
-(1+\sqrt{d})/2, & d\equiv 1\pmod 4,\\
-\sqrt{d}, & d\not\equiv 1\pmod 4.
-\end{cases}
+\omega= \begin{cases} (1+\sqrt{d})/2, & d\equiv 1\pmod 4,\\ \sqrt{d}, & d\not\equiv 1\pmod 4. \end{cases}
 $$
 
 The implementation represents such an element by the integer tuple `(x, y)`.
@@ -303,8 +272,7 @@ This representation is distinct from the rational power-basis tuple used by
 Addition is coordinate-wise:
 
 $$
-(x+y\omega)+(u+v\omega)
-=(x+u)+(y+v)\omega.
+(x+y\omega)+(u+v\omega) =(x+u)+(y+v)\omega.
 $$
 
 Thus the corresponding tuple operation is
@@ -326,29 +294,20 @@ $$
 Consequently,
 
 $$
-(x+y\omega)(u+v\omega)
-=
-\left(xu+\frac{d-1}{4}yv\right)
-+(xv+yu+yv)\omega.
+(x+y\omega)(u+v\omega) = \left(xu+\frac{d-1}{4}yv\right) +(xv+yu+yv)\omega.
 $$
 
 In tuple form, this becomes
 
 $$
-(x,y)(u,v)
-=
-\left(
-xu+\frac{d-1}{4}yv,\,
-xv+yu+yv
-\right).
+(x,y)(u,v) = \left( xu+\frac{d-1}{4}yv,\, xv+yu+yv \right).
 $$
 
 When $$d\not\equiv 1\pmod 4$$, we have $$\omega=\sqrt d$$ and
 $$\omega^2=d$$. Therefore,
 
 $$
-(x+y\omega)(u+v\omega)
-=(xu+dyv)+(xv+yu)\omega,
+(x+y\omega)(u+v\omega) =(xu+dyv)+(xv+yu)\omega,
 $$
 
 or, in tuple form,
@@ -387,14 +346,13 @@ $$
 The trace and norm are
 
 $$
-\operatorname{Tr}(\alpha)=2x+y
+\mathrm{Tr}(\alpha)=2x+y
 $$
 
 and
 
 $$
-N(\alpha)
-=x^2+xy+\frac{1-d}{4}y^2.
+N(\alpha) =x^2+xy+\frac{1-d}{4}y^2.
 $$
 
 If $$d\not\equiv 1\pmod 4$$, then
@@ -407,9 +365,7 @@ $$
 In this case,
 
 $$
-\operatorname{Tr}(\alpha)=2x,
-\qquad
-N(\alpha)=x^2-dy^2.
+\mathrm{Tr}(\alpha)=2x, \qquad N(\alpha)=x^2-dy^2.
 $$
 
 The functions `quadratic_integer_conjugate(d, element)`,
@@ -434,11 +390,7 @@ $$
 Let
 
 $$
-\omega=\frac{1+\sqrt 5}{2},
-\qquad
-\alpha=2+3\omega,
-\qquad
-\beta=-1+4\omega.
+\omega=\frac{1+\sqrt 5}{2}, \qquad \alpha=2+3\omega, \qquad \beta=-1+4\omega.
 $$
 
 Their sum is
@@ -456,11 +408,7 @@ $$
 The conjugate, trace, and norm of $$\alpha$$ are
 
 $$
-\overline{\alpha}=5-3\omega,
-\qquad
-\operatorname{Tr}(\alpha)=7,
-\qquad
-N(\alpha)=1.
+\overline{\alpha}=5-3\omega, \qquad \mathrm{Tr}(\alpha)=7, \qquad N(\alpha)=1.
 $$
 
 In tuple representation, these results are respectively `(5, -3)`,
@@ -496,12 +444,7 @@ For odd primes, the classification is determined by the Legendre symbol
 of the discriminant:
 
 $$
-\left(\frac{D}{p}\right)=
-\begin{cases}
-0 & \text{if }p\text{ ramifies},\\
-1 & \text{if }p\text{ splits},\\
--1 & \text{if }p\text{ is inert}.
-\end{cases}
+\left(\frac{D}{p}\right)= \begin{cases} 0 & \text{if }p\text{ ramifies},\\ 1 & \text{if }p\text{ splits},\\ -1 & \text{if }p\text{ is inert}. \end{cases}
 $$
 
 Because $$p$$ is prime, the Legendre symbol agrees with the Jacobi symbol
@@ -513,11 +456,7 @@ The prime 2 requires a separate rule. For a fundamental quadratic
 discriminant:
 
 $$
-\begin{aligned}
-2\mid D &\implies 2\text{ ramifies},\\
-D\equiv1\pmod8 &\implies 2\text{ splits},\\
-D\equiv5\pmod8 &\implies 2\text{ is inert}.
-\end{aligned}
+\begin{aligned} 2\mid D &\implies 2\text{ ramifies},\\ D\equiv1\pmod8 &\implies 2\text{ splits},\\ D\equiv5\pmod8 &\implies 2\text{ is inert}. \end{aligned}
 $$
 
 These cases cover all quadratic field discriminants.
@@ -571,26 +510,19 @@ $$
 If $$b\ne0$$, the two Galois conjugates are
 
 $$
-\alpha=a+b\sqrt d,
-\qquad
-\overline{\alpha}=a-b\sqrt d.
+\alpha=a+b\sqrt d, \qquad \overline{\alpha}=a-b\sqrt d.
 $$
 
 Their product gives
 
 $$
-\begin{aligned}
-m_\alpha(x)
-&=(x-\alpha)(x-\overline{\alpha})\\
-&=x^2-\operatorname{Tr}(\alpha)x+N(\alpha).
-\end{aligned}
+\begin{aligned} m_\alpha(x) &=(x-\alpha)(x-\overline{\alpha})\\ &=x^2-\mathrm{Tr}(\alpha)x+N(\alpha). \end{aligned}
 $$
 
 Consequently,
 
 $$
-m_\alpha(x)
-=x^2-2ax+(a^2-db^2).
+m_\alpha(x) =x^2-2ax+(a^2-db^2).
 $$
 
 The degree of the minimal polynomial is therefore either one or two.
