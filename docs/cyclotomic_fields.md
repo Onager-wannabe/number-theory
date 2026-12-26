@@ -5,9 +5,7 @@
 The nth cyclotomic polynomial is
 
 $$
-\Phi_n(x)=
-\prod_{\substack{1\leq k\leq n\\ \gcd(k,n)=1}}
-\left(x-e^{2\pi i k/n}\right).
+\Phi_n(x)= \prod_{\substack{1\leq k\leq n\\ \gcd(k,n)=1}} \left(x-e^{2\pi i k/n}\right).
 $$
 
 Its roots are precisely the primitive nth roots of unity.
@@ -158,16 +156,13 @@ $$
 Since the minimal polynomial of $\zeta_n$ is $\Phi_n(x)$, we have
 
 $$
-\mathbb{Q}(\zeta_n) \cong
-\mathbb{Q}[x]/(\Phi_n(x)).
+\mathbb{Q}(\zeta_n) \cong \mathbb{Q}[x]/(\Phi_n(x)).
 $$
 
 Every element has a unique representation
 
 $$
-a_0+a_1\zeta_n+\cdots+
-a_{\varphi(n)-1}\zeta_n^{\varphi(n)-1},
-\qquad a_i\in\mathbb{Q}.
+a_0+a_1\zeta_n+\cdots+ a_{\varphi(n)-1}\zeta_n^{\varphi(n)-1}, \qquad a_i\in\mathbb{Q}.
 $$
 
 The defining relation is $\Phi_n(\zeta_n)=0$. Every polynomial
@@ -290,9 +285,7 @@ primitive nth root of unity. The field is a Galois extension of
 $\mathbb{Q}$. Its Galois group consists of the automorphisms
 
 $$
-\sigma_a(\zeta_n)=\zeta_n^a,
-\qquad
-a\in(\mathbb{Z}/n\mathbb{Z})^\times.
+\sigma_a(\zeta_n)=\zeta_n^a, \qquad a\in(\mathbb{Z}/n\mathbb{Z})^\times.
 $$
 
 Here $(\mathbb{Z}/n\mathbb{Z})^\times$ denotes the
@@ -304,17 +297,13 @@ There are exactly $\varphi(n)$ such automorphisms.
 Every element $\alpha\in K_n$ can be written as
 
 $$
-\alpha=f(\zeta_n),
-\qquad f(x)\in\mathbb{Q}[x],
-\quad \deg f<\varphi(n).
+\alpha=f(\zeta_n), \qquad f(x)\in\mathbb{Q}[x], \quad \deg f<\varphi(n).
 $$
 
 Its Galois conjugates are
 
 $$
-\sigma_a(\alpha)=f(\zeta_n^a),
-\qquad
-a\in(\mathbb{Z}/n\mathbb{Z})^\times.
+\sigma_a(\alpha)=f(\zeta_n^a), \qquad a\in(\mathbb{Z}/n\mathbb{Z})^\times.
 $$
 
 Each conjugate is reduced modulo $\Phi_n(x)$ to obtain its
@@ -331,10 +320,7 @@ $a=1,\ldots,n$ satisfying $\gcd(a,n)=1$.
 The field trace is the sum over all Galois embeddings:
 
 $$
-\operatorname{Tr}_{K_n/\mathbb{Q}}(\alpha)
-=
-\sum_{a\in(\mathbb{Z}/n\mathbb{Z})^\times}
-\sigma_a(\alpha).
+\mathrm{Tr}_{K_n/\mathbb{Q}}(\alpha) = \sum_{a\in(\mathbb{Z}/n\mathbb{Z})^\times} \sigma_a(\alpha).
 $$
 
 The result belongs to $\mathbb{Q}$.
@@ -344,10 +330,7 @@ The result belongs to $\mathbb{Q}$.
 The field norm is the product over all Galois embeddings:
 
 $$
-\operatorname{N}_{K_n/\mathbb{Q}}(\alpha)
-=
-\prod_{a\in(\mathbb{Z}/n\mathbb{Z})^\times}
-\sigma_a(\alpha).
+\mathrm{N}_{K_n/\mathbb{Q}}(\alpha) = \prod_{a\in(\mathbb{Z}/n\mathbb{Z})^\times} \sigma_a(\alpha).
 $$
 
 The result also belongs to $\mathbb{Q}$.
@@ -356,11 +339,7 @@ For a rational element $r\in\mathbb{Q}$, these definitions
 give
 
 $$
-\operatorname{Tr}_{K_n/\mathbb{Q}}(r)
-=\varphi(n)r,
-\qquad
-\operatorname{N}_{K_n/\mathbb{Q}}(r)
-=r^{\varphi(n)}.
+\mathrm{Tr}_{K_n/\mathbb{Q}}(r) =\varphi(n)r, \qquad \mathrm{N}_{K_n/\mathbb{Q}}(r) =r^{\varphi(n)}.
 $$
 
 ### 7.4 Examples
@@ -368,10 +347,7 @@ $$
 In the fifth cyclotomic field, the conjugates of $\zeta_5$ are
 
 $$
-\zeta_5,\quad
-\zeta_5^2,\quad
-\zeta_5^3,\quad
-\zeta_5^4.
+\zeta_5,\quad \zeta_5^2,\quad \zeta_5^3,\quad \zeta_5^4.
 $$
 
 Since
@@ -383,23 +359,19 @@ $$
 we obtain
 
 $$
-\operatorname{Tr}_{K_5/\mathbb{Q}}(\zeta_5)=-1,
-\qquad
-\operatorname{N}_{K_5/\mathbb{Q}}(\zeta_5)=1.
+\mathrm{Tr}_{K_5/\mathbb{Q}}(\zeta_5)=-1, \qquad \mathrm{N}_{K_5/\mathbb{Q}}(\zeta_5)=1.
 $$
 
 For $1-\zeta_5$, the trace is
 
 $$
-\operatorname{Tr}_{K_5/\mathbb{Q}}(1-\zeta_5)=5.
+\mathrm{Tr}_{K_5/\mathbb{Q}}(1-\zeta_5)=5.
 $$
 
 Its norm is
 
 $$
-\operatorname{N}_{K_5/\mathbb{Q}}(1-\zeta_5)
-=\prod_{a=1}^{4}(1-\zeta_5^a)
-=\Phi_5(1)=5.
+\mathrm{N}_{K_5/\mathbb{Q}}(1-\zeta_5) =\prod_{a=1}^{4}(1-\zeta_5^a) =\Phi_5(1)=5.
 $$
 
 ### 7.5 Python API
@@ -429,26 +401,20 @@ the invertible residue classes modulo $n$. Its automorphisms
 act by
 
 $$
-\sigma_a(\zeta_n)=\zeta_n^a,
-\qquad \gcd(a,n)=1.
+\sigma_a(\zeta_n)=\zeta_n^a, \qquad \gcd(a,n)=1.
 $$
 
 The minimal polynomial of $\alpha$ over $\mathbb{Q}$ is
 the product over its distinct Galois conjugates:
 
 $$
-m_\alpha(x)
-=
-\prod_{\beta\in\operatorname{Orb}(\alpha)}
-(x-\beta),
+m_\alpha(x) = \prod_{\beta\in\mathrm{Orb}(\alpha)} (x-\beta),
 $$
 
 where
 
 $$
-\operatorname{Orb}(\alpha)
-=
-\{\sigma_a(\alpha):a\in(\mathbb{Z}/n\mathbb{Z})^\times\}
+\mathrm{Orb}(\alpha) = \{\sigma_a(\alpha):a\in(\mathbb{Z}/n\mathbb{Z})^\times\}
 $$
 
 is a set, so repeated conjugate values occur only once.
