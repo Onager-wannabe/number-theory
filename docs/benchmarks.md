@@ -2,1244 +2,801 @@
 
 ## Purpose and methodology
 
-This document collects performance benchmarks for the Number Theory Library.
-It records benchmark methodology, tested inputs, measured results and observations.
+This document records performance measurements for the Number Theory Library.
+The benchmarks compare selected library operations with Python's built-in
+functions or SymPy 1.14.0 where an appropriate reference exists.
 
-Results are specific to the environment in which the benchmarks were run.
-They are intended for comparative analysis, not as universal performance guarantees.
+All measurements are environment-dependent. They are intended for comparative
+analysis of the tested inputs, not as universal performance guarantees.
 
-## Greatest Common Divisor (GCD)
+### Environment
 
-The iterative and recursive Euclidean algorithms were benchmarked against Python's built-in `math.gcd`.
+The latest benchmark run used:
 
-### Methodology
+- Python 3.14.10
+- SymPy 1.14.0
 
-Five repetitions are performed, and the median execution time per call is reported.
+Benchmarks that do not use SymPy report only the Python version.
 
-Each repetition executes:
-- 10,000 calls for the Small case.
-- 1,000 calls for the Medium and Large cases.
-- 100 calls for the Very large case.
+### Measurement conventions
 
-### Input values
+The benchmark scripts use different measurement procedures. Depending on the
+operation, they report the median or minimum of repeated measurements.
+The number of calls per repetition also varies with the benchmark.
 
-| Input size | First argument | Second argument |
-|---|---|---|
-| Small | `252` | `105` |
-| Medium | `10**50 + 1` | `10**25 + 1` |
-| Large | `10**200 + 1` | `10**100 + 1` |
-| Very large | `10**1000 + 1` | `10**500 + 1` |
+The reported time is normally per call. Units are stated in each table.
+Some experiments deliberately measure cached operations, while others clear
+SymPy caches or construct reference objects during timing. These differences
+are described in the relevant sections.
 
-### Results
+Correctness checks are performed before timing where implemented by the
+benchmark. The benchmark results should not be interpreted as a controlled
+comparison of isolated algorithms when the measured API workflows differ.
 
-Execution time in microseconds per call:
+## Greatest common divisor
 
-| Input size | Iterative | Recursive | `math.gcd` |
+The iterative and recursive Euclidean algorithms are compared with Python's
+built-in `math.gcd`.
+
+Five repetitions are performed, and the median time per call is reported.
+Each repetition uses 10,000 calls for the Small case, 1,000 for Medium and
+Large, and 100 for Very large.
+
+| Input size | Iterative (µs) | Recursive (µs) | `math.gcd` (µs) |
 |---|---:|---:|---:|
-| Small | 0.3783 | 1.0672 | 0.0638 |
-| Medium | 0.4380 | 1.1993 | 0.1698 |
-| Large | 0.7679 | 1.5305 | 0.5016 |
-| Very large | 5.4534 | 6.2960 | 5.1704 |
+| Small | 0.3182 | 1.0045 | 0.0656 |
+| Medium | 0.4274 | 1.0913 | 0.1731 |
+| Large | 0.7564 | 1.4205 | 0.4966 |
+| Very large | 5.5517 | 6.2373 | 5.2626 |
 
-### Observations
+The iterative implementation is consistently faster than the recursive
+implementation. Python's built-in function is fastest in all four cases.
+The relative difference becomes smaller for the largest integers.
 
-- The iterative implementation is consistently faster than the recursive implementation.
-- `math.gcd` is the fastest implementation in all tested cases.
-- The relative performance difference between the iterative implementation and `math.gcd` decreases as the input integers become larger.
-- The recursive implementation has additional function-call and stack overhead.
+Reproduction: `python benchmarks/benchmark_gcd.py`
 
-These results are specific to the tested environment and should not be treated as universal performance guarantees.
+## Least common multiple
 
-Reproduction command: `python benchmarks/benchmark_gcd.py`
+The library's `lcm` is compared with Python's `math.lcm`. Five repetitions
+are performed, and the median time per call is reported.
 
-## Jacobi Symbol
+| Input size | Library (µs) | `math.lcm` (µs) |
+|---|---:|---:|
+| Small | 0.6035 | 0.0979 |
+| Medium | 0.8549 | 0.2799 |
+| Large | 1.4982 | 1.0204 |
+| Very large | 13.5853 | 12.0294 |
 
-The Jacobi symbol implementation was benchmarked against SymPy's
-`jacobi_symbol`.
+`math.lcm` is faster in all tested cases. The difference is largest for
+small inputs and narrows for very large integers.
 
-### Methodology
+Reproduction: `python benchmarks/benchmark_lcm.py`
 
-Four denominators were tested. For each denominator, the benchmark evaluates
-100 distinct numerators, starting at the specified value and incrementing
-by one.
+## Jacobi symbol
 
-Seven repetitions are performed. The minimum total execution time is used,
-and the result is reported in milliseconds per call.
+The library's Jacobi symbol is compared with SymPy's `jacobi_symbol`.
+For each case, 100 distinct numerators are evaluated. Seven repetitions
+are performed, and the minimum time per input is reported in milliseconds.
+SymPy's internal cache is cleared before each SymPy repetition.
 
-SymPy's internal cache is cleared before each repetition.
-
-### Input values
-
-| Starting numerator | Denominator |
-|---:|---:|
-| 123 | 999 |
-| 123456 | 999983 |
-| 123456789 | 1000036000099 |
-| 123456789 | 1000000007 |
-
-### Results
-
-Execution time in milliseconds per call:
-
-| Starting numerator | Denominator | Our implementation | SymPy | Speedup |
+| Starting numerator | Denominator | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|---:|
-| 123 | 999 | 0.001694 | 0.101888 | 60.14x |
-| 123456 | 999983 | 0.003002 | 0.104637 | 34.86x |
-| 123456789 | 1000036000099 | 0.004874 | 0.104953 | 21.53x |
-| 123456789 | 1000000007 | 0.003195 | 0.108501 | 33.96x |
+| 123 | 999 | 0.000783 | 0.046636 | 59.55x |
+| 123456 | 999983 | 0.001386 | 0.049943 | 36.05x |
+| 123456789 | 1000036000099 | 0.002235 | 0.052168 | 23.34x |
+| 123456789 | 1000000007 | 0.001473 | 0.048856 | 33.17x |
 
-### Observations
+The library is faster in all four tested cases. These measurements include
+the complete public operation and are specific to the selected inputs.
 
-- Our implementation is faster than SymPy in all four tested cases.
-- The measured speedups range from 21.53x to 60.14x.
-- The results depend on the tested inputs, Python version, hardware and SymPy version.
-- SymPy's cache is cleared before each repetition, not before every individual call.
+Reproduction: `python benchmarks/benchmark_jacobi.py`
 
-Reproduction command: `python benchmarks/benchmark_jacobi.py`
+## Legendre symbol
 
-## Legendre Symbol
+The library's Legendre symbol is compared with SymPy's `legendre_symbol`.
+Each case evaluates 100 distinct numerators. Seven repetitions are performed,
+and the minimum time per input is reported in milliseconds. SymPy's cache is
+cleared before each repetition.
 
-The Legendre symbol implementation was benchmarked against SymPy's
-`legendre_symbol`.
+The measurements include the library's primality check through `is_prime`.
 
-### Methodology
-
-Four cases were tested. For each case, the benchmark evaluates 100 distinct
-numerators, starting at the specified value and incrementing by one.
-
-Seven repetitions are performed. The minimum total execution time is used,
-and the result is reported in milliseconds per call.
-
-SymPy's internal cache is cleared before each repetition.
-
-The measurements include the complete public implementation, including its
-primality check through `is_prime`.
-
-### Input values
-
-| Starting numerator | Prime denominator |
-|---:|---:|
-| 2 | 101 |
-| 123 | 999983 |
-| 123456789 | 1000000007 |
-| 123456789 | 1000000009 |
-
-### Results
-
-Execution time in milliseconds per call:
-
-| Starting numerator | Prime denominator | Our implementation | SymPy | Speedup |
+| Starting numerator | Prime denominator | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|---:|
-| 2 | 101 | 0.007132 | 0.107880 | 15.13x |
-| 123 | 999983 | 0.017883 | 0.111303 | 6.22x |
-| 123456789 | 1000000007 | 0.025344 | 0.115222 | 4.55x |
-| 123456789 | 1000000009 | 0.028074 | 0.109987 | 3.92x |
+| 2 | 101 | 0.003312 | 0.046498 | 14.04x |
+| 123 | 999983 | 0.008143 | 0.045606 | 5.60x |
+| 123456789 | 1000000007 | 0.011979 | 0.047248 | 3.94x |
+| 123456789 | 1000000009 | 0.012122 | 0.045837 | 3.78x |
 
-### Observations
+The library is faster in all four cases. The measured advantage decreases
+for the larger prime denominators. The primality check contributes to the
+cost of the public operation.
 
-- Our implementation is faster than SymPy in all four tested cases.
-- The measured speedups range from 3.92x to 15.13x.
-- The speedup decreases as the prime denominator grows.
-- The primality check in the public implementation contributes significantly
-  to the execution time. The Jacobi-symbol calculation itself is not the
-  dominant cost for these inputs.
-- SymPy's cache is cleared before each repetition, not before every individual call.
+Reproduction: `python benchmarks/benchmark_legendre.py`
 
-These results depend on the tested inputs, Python version, hardware and
-SymPy version.
+## Multiplicative order
 
-Reproduction command: `python benchmarks/benchmark_legendre.py`
+The library's multiplicative order is compared with SymPy's `n_order` and
+a naive consecutive-exponent implementation. The median of five repetitions
+is reported. The optimised library and SymPy methods use 500 calls per
+repetition; the naive method uses 100.
 
-## Multiplicative Order
-
-The multiplicative order implementation was benchmarked against SymPy 1.14.0
-using `sympy.ntheory.n_order`. A naive implementation based on consecutive
-exponent testing was also included as a reference.
-
-### Methodology
-
-Five repetitions are performed, and the median execution time per call is
-reported in milliseconds.
-
-For each modulus, the base is 2. The optimised implementation and SymPy
-are each measured over 500 calls per repetition. The naive implementation
-is measured over 100 calls per repetition.
-
-All three implementations are checked to return the same order.
-
-### Results
-
-Execution time in milliseconds per call:
-
-| Modulus | Order | Our implementation | SymPy | Naive |
+| Modulus | Order | Library (ms) | SymPy (ms) | Naive (ms) |
 |---:|---:|---:|---:|---:|
-| 101 | 100 | 0.009056 | 0.009497 | 0.026552 |
-| 1009 | 504 | 0.016475 | 0.012237 | 0.226607 |
-| 10007 | 5003 | 0.018377 | 0.020178 | 3.256034 |
-| 100003 | 100002 | 0.039335 | 0.037698 | 115.618147 |
+| 101 | 100 | 0.007240 | 0.005053 | 0.012267 |
+| 1009 | 504 | 0.013041 | 0.006264 | 0.109905 |
+| 10007 | 5003 | 0.010322 | 0.009469 | 1.553623 |
+| 100003 | 100002 | 0.018369 | 0.018576 | 49.902593 |
 
-### Observations
+SymPy is faster in the first three cases, while the library is marginally
+faster in the final case. The library is substantially faster than the naive
+method as the order grows.
 
-- Our implementation and SymPy have comparable performance.
-- Neither implementation is consistently faster across all tested moduli.
-- The naive implementation becomes substantially slower as the multiplicative
-  order increases.
-- At modulus 100003, both optimised implementations are several thousand times
-  faster than the naive implementation.
+### Primitive root enumeration
 
-## Primitive Root Enumeration
+The library's enumeration is compared with a SymPy-based enumeration.
+SymPy's single-root discovery is also measured separately. Each method uses
+three calls per repetition; the median of five repetitions is reported.
 
-Primitive-root enumeration was benchmarked against a SymPy-based implementation
-using SymPy 1.14.0.
-
-The SymPy implementation first obtains one primitive root using
-`sympy.ntheory.primitive_root`. It then generates all primitive roots by
-raising that generator to exponents coprime to the group order.
-
-SymPy's single-root discovery function was also measured separately.
-
-### Methodology
-
-Five repetitions are performed, and the median execution time per call is
-reported in milliseconds.
-
-Each enumeration benchmark uses three calls per repetition. The single-root
-benchmark also uses three calls per repetition.
-
-The benchmark verifies that our implementation and the SymPy-based enumeration
-produce exactly the same set of primitive roots.
-
-### Results
-
-Execution time in milliseconds per call:
-
-| Modulus | Number of roots | Our enumeration | SymPy enumeration | SymPy single root |
+| Modulus | Root count | Library (ms) | SymPy enumeration (ms) | SymPy single root (ms) |
 |---:|---:|---:|---:|---:|
-| 101 | 40 | 0.175858 | 0.039369 | 0.012324 |
-| 257 | 128 | 0.355678 | 0.103486 | 0.010788 |
-| 1009 | 288 | 2.023742 | 0.553579 | 0.018893 |
-| 10007 | 5002 | 20.717798 | 5.489481 | 0.017554 |
-| 100003 | 28560 | 167.420637 | 53.112715 | 0.024018 |
+| 101 | 40 | 0.057020 | 0.013709 | 0.003729 |
+| 257 | 128 | 0.181566 | 0.041132 | 0.003505 |
+| 1009 | 288 | 0.647985 | 0.154184 | 0.008140 |
+| 10007 | 5002 | 9.206250 | 2.440249 | 0.007739 |
+| 100003 | 28560 | 72.997041 | 23.533980 | 0.010950 |
 
-### Observations
+SymPy-based enumeration is faster in every case. Single-root discovery
+produces a different result from enumeration and should not be treated as
+an equivalent operation.
 
-- SymPy-based enumeration is faster in all five tested cases.
-- The measured speed advantage ranges from approximately 3.15x to 4.47x.
-- The performance difference remains relatively consistent as the modulus
-  increases.
-- SymPy's single-root discovery is substantially faster than enumerating
-  every primitive root. These operations have different outputs and should
-  not be treated as equivalent benchmarks.
-- The equality checks confirm that both enumeration methods produce the
-  same sets of primitive roots for the tested moduli.
+Reproduction: `python benchmarks/benchmark_multiplicative_order.py`
 
-These results depend on the tested inputs, Python version, hardware and
-SymPy version.
+## Generalised Chinese Remainder Theorem
 
-Reproduction command: `python benchmarks/benchmark_multiplicative_order.py`
+The library's generalised CRT is compared with SymPy's `crt`. Five
+repetitions are performed, and the median time per call is reported.
+The benchmark includes pairwise coprime systems, consistent non-coprime
+systems and scaling tests. The default is 500 calls per repetition, reduced
+for the largest scaling cases. Correctness is checked before timing.
 
-## Generalised Chinese Remainder Theorem (CRT)
+### Pairwise coprime moduli
 
-Our generalised Chinese Remainder Theorem implementation was benchmarked
-against SymPy 1.14.0 using `sympy.ntheory.modular.crt`.
-
-### Methodology
-
-Five repetitions are performed, and the median execution time per call is
-reported in milliseconds.
-
-The benchmark covers three groups:
-
-- Pairwise coprime moduli, with 4, 10 and 20 congruences.
-- Consistent systems with non-coprime moduli, with 3, 4 and 5 congruences.
-- Scaling tests with 10, 25, 50 and 100 congruences.
-
-The number of calls per repetition is 500 for the smaller cases, 100 for
-the 50-congruence case and 25 for the 100-congruence case.
-
-Before timing, the benchmark verifies that both implementations return
-equivalent solutions modulo the least common multiple of the moduli.
-
-### Results
-
-Execution time in milliseconds per call:
-
-#### Pairwise coprime moduli
-
-| Case | Number of congruences | Our implementation | SymPy | Speedup |
-|---|---:|---:|---:|---:|
-| Small | 4 | 0.010813 | 0.016874 | 1.56x |
-| Medium | 10 | 0.038374 | 0.043632 | 1.14x |
-| Large | 20 | 0.071577 | 0.089429 | 1.25x |
-
-#### Non-coprime moduli
-
-| Case | Number of congruences | Our implementation | SymPy | Speedup |
-|---|---:|---:|---:|---:|
-| Small | 3 | 0.007698 | 0.015895 | 2.06x |
-| Medium | 4 | 0.009184 | 0.020690 | 2.25x |
-| Large | 5 | 0.010189 | 0.024266 | 2.38x |
-
-#### Scaling with the number of congruences
-
-| Number of congruences | Our implementation | SymPy | Speedup |
+| Congruences | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|
-| 10 | 0.035579 | 0.049368 | 1.39x |
-| 25 | 0.111012 | 0.155022 | 1.40x |
-| 50 | 0.275508 | 0.316845 | 1.15x |
-| 100 | 0.880648 | 0.891077 | 1.01x |
+| 4 | 0.004355 | 0.006682 | 1.53x |
+| 10 | 0.013866 | 0.018837 | 1.36x |
+| 20 | 0.029953 | 0.038786 | 1.29x |
 
-### Observations
+### Consistent non-coprime moduli
 
-- Our implementation is faster in every tested case.
-- The largest relative advantage occurs for consistent systems with
-  non-coprime moduli, where the measured speedup ranges from 2.06x to 2.38x.
-- For pairwise coprime moduli, the speedup ranges from 1.14x to 1.56x.
-- In the scaling tests, the advantage decreases as the number of
-  congruences increases.
-- At 100 congruences, the two implementations have nearly identical
-  execution times. The measured difference is too small to establish a
-  meaningful performance advantage.
+| Congruences | Library (ms) | SymPy (ms) | Speedup |
+|---:|---:|---:|---:|
+| 3 | 0.002809 | 0.006502 | 2.31x |
+| 4 | 0.003555 | 0.008628 | 2.43x |
+| 5 | 0.004211 | 0.012328 | 2.93x |
 
-These results depend on the tested inputs, Python version, hardware and
-SymPy version. They should not be treated as universal performance guarantees.
+### Scaling
 
-Reproduction command: `python benchmarks/benchmark_chinese_remainder.py`
+| Congruences | Library (ms) | SymPy (ms) | Speedup |
+|---:|---:|---:|---:|
+| 10 | 0.018539 | 0.021113 | 1.14x |
+| 25 | 0.051986 | 0.065259 | 1.26x |
+| 50 | 0.121242 | 0.148132 | 1.22x |
+| 100 | 0.304263 | 0.376795 | 1.24x |
+
+The library is faster in all tested cases. The advantage is modest for
+larger systems and should not be generalised beyond these inputs.
+
+Reproduction: `python benchmarks/benchmark_chinese_remainder.py`
 
 ## Primality testing
 
-### Methodology
-
-The benchmark compares the library's exact `is_prime` implementation and probabilistic `is_probable_prime` implementation against SymPy's `isprime`.
-
-The exact tests cover small, medium and large prime and composite inputs. The probabilistic tests use a 127-bit prime and a large composite number.
-
-Each measurement uses five repetitions. The median execution time is reported in microseconds per call. The probabilistic test uses 40 Miller–Rabin rounds. Every result is checked against SymPy before timing.
+The exact `is_prime` implementation and probabilistic `is_probable_prime`
+are compared with SymPy's `isprime`. Five repetitions are performed and
+the median time per call is reported in microseconds. The probabilistic
+test uses 40 Miller-Rabin rounds.
 
 ### Exact primality testing
 
-| Input | Our implementation (µs) | SymPy (µs) | Relative execution time (ours / SymPy) |
+| Input | Library (µs) | SymPy (µs) | Library / SymPy |
 |---|---:|---:|---:|
-| Small prime | 10.1245 | 2.1543 | 4.70x |
-| Small composite | 1.0240 | 1.2515 | 0.82x |
-| Medium prime | 21.3773 | 17.4576 | 1.22x |
-| Medium composite | 4.5736 | 13.7808 | 0.33x |
-| Large prime | 39.4721 | 19.6362 | 2.01x |
-| Large composite | 1.0605 | 0.8947 | 1.19x |
+| Small prime | 4.3961 | 0.9834 | 4.47x |
+| Small composite | 0.4432 | 0.3427 | 1.29x |
+| Medium prime | 7.5652 | 3.3606 | 2.25x |
+| Medium composite | 1.8450 | 3.6727 | 0.50x |
+| Large prime | 11.6509 | 3.8595 | 3.02x |
+| Large composite | 0.3881 | 0.3060 | 1.27x |
+
+The library is slower for the three prime cases and the small and large
+composite cases, but faster for the medium composite case.
 
 ### Probabilistic primality testing
 
-The library's `is_probable_prime` is configured with 40 rounds.
-
-| Input | Our implementation (µs) | SymPy (µs) | Relative execution time (ours / SymPy) |
+| Input | Library (µs) | SymPy (µs) | Library / SymPy |
 |---|---:|---:|---:|
-| 127-bit prime | 2874.7941 | 116.0814 | 24.77x |
-| Large composite | 102.0471 | 38.4050 | 2.66x |
+| 127-bit prime | 1292.9768 | 54.1857 | 23.86x |
+| Large composite | 43.2068 | 17.7214 | 2.44x |
 
-### Observations
+The probabilistic implementation is slower in both tested cases.
 
-- SymPy is faster in all three exact prime cases. The difference ranges from 1.22x to 4.70x.
-- The library's exact implementation is faster for the small and medium composite cases, but slightly slower for the large composite case.
-- The probabilistic implementation is substantially slower than SymPy in both tested cases, particularly for the 127-bit prime.
-- Composite inputs can often be rejected before all primality-testing work is necessary, whereas prime inputs require the test to complete.
-- The probabilistic benchmark uses 40 rounds, which contributes to its execution time. Results should therefore be interpreted in the context of this configuration.
-- These results describe the tested inputs and environment; they do not establish general performance across all integer sizes or input distributions.
+### Miller-Rabin and Solovay-Strassen
 
-Reproduction command: `python benchmarks/benchmark_primality.py`
+Both library tests use 40 rounds. Five repetitions are performed, and the
+median time per call is reported in microseconds.
 
-### Miller–Rabin and Solovay–Strassen comparison
-
-This benchmark compares the library's two probabilistic primality tests, Miller–Rabin (`is_probable_prime`) and Solovay–Strassen (`is_probable_prime_solovay_strassen`), against SymPy's exact `isprime` implementation.
-
-Both probabilistic algorithms use 40 rounds. Each measurement uses five repetitions, and the median execution time is reported in microseconds per call. Results are checked against SymPy before timing.
-
-| Input | Miller–Rabin (µs) | Solovay–Strassen (µs) | SymPy (µs) |
+| Input | Miller-Rabin (µs) | Solovay-Strassen (µs) | SymPy (µs) |
 |---|---:|---:|---:|
-| 127-bit prime | 2904.9544 | 4888.4185 | 128.1745 |
-| Large composite | 241.2826 | 182.3306 | 69.6840 |
+| 127-bit prime | 1382.8050 | 2232.2761 | 54.7340 |
+| Large composite | 44.0440 | 34.5366 | 17.7540 |
 
-### Observations
+Miller-Rabin is faster for the prime input; Solovay-Strassen is faster for
+the composite input. SymPy is faster in both cases. These two inputs do not
+establish a general ranking of the algorithms.
 
-- Miller–Rabin is faster than Solovay–Strassen for the tested 127-bit prime.
-- Solovay–Strassen is faster for the tested large composite.
-- SymPy is faster than both probabilistic implementations in both cases.
-- For the prime input, Miller–Rabin is approximately 22.67 times slower than SymPy, while Solovay–Strassen is approximately 38.14 times slower.
-- The relative performance depends on the input and the number of rounds. These two cases are not sufficient to establish a general ranking of the algorithms.
-
-Reproduction command: `python benchmarks/benchmark_solovay_strassen.py`
+Reproduction:
+- `python benchmarks/benchmark_primality.py`
+- `python benchmarks/benchmark_solovay_strassen.py`
 
 ## Carmichael number detection
 
-### Methodology
+The library's `is_carmichael_number` is compared with a SymPy-based
+implementation of Korselt's criterion using `factorint`. Eight inputs
+are tested. Both implementations are checked before timing. Seven
+repetitions of one call are performed, and the minimum time is reported.
 
-The benchmark compares the library's `is_carmichael_number` implementation
-against a SymPy-based reference implementation of Korselt's criterion.
-
-The reference uses SymPy's `factorint` to obtain the prime factorisation.
-It then checks that the integer is square-free, has at least two distinct
-prime factors, and satisfies Korselt's divisibility condition.
-
-Eight inputs are tested: five Carmichael numbers and three non-Carmichael
-numbers, including the composite number 1000036000099.
-
-Both implementations are checked for equal results before timing. Each
-measurement consists of seven repetitions of one call, and the best execution
-time is reported in milliseconds.
-
-### Results
-
-| Input | Carmichael number | Our implementation (ms) | SymPy reference (ms) | Speedup (reference / ours) |
+| Input | Carmichael? | Library (ms) | SymPy reference (ms) | Speedup |
 |---:|:---:|---:|---:|---:|
-| 561 | Yes | 0.0022 | 0.0029 | 1.2991x |
-| 1,105 | Yes | 0.0022 | 0.0029 | 1.3232x |
-| 41,041 | Yes | 0.0024 | 0.0030 | 1.2274x |
-| 825,265 | Yes | 0.0027 | 0.0035 | 1.2904x |
-| 321,197,185 | Yes | 0.0034 | 0.0042 | 1.2389x |
-| 341 | No | 0.0019 | 0.0026 | 1.3392x |
-| 5,610 | No | 0.0022 | 0.0031 | 1.4017x |
-| 1,000,036,000,099 | No | 0.0305 | 0.0699 | 2.2920x |
+| 561 | Yes | 0.0021 | 0.0030 | 1.4155x |
+| 1,105 | Yes | 0.0022 | 0.0029 | 1.3260x |
+| 41,041 | Yes | 0.0024 | 0.0031 | 1.3052x |
+| 825,265 | Yes | 0.0027 | 0.0035 | 1.3041x |
+| 321,197,185 | Yes | 0.0034 | 0.0045 | 1.3252x |
+| 341 | No | 0.0020 | 0.0027 | 1.3792x |
+| 5,610 | No | 0.0022 | 0.0032 | 1.4508x |
+| 1,000,036,000,099 | No | 0.0303 | 0.0723 | 2.3853x |
 
-### Observations
+The library is faster in all eight tested cases. This is a small, selected
+input set and does not establish a general advantage.
 
-- Both implementations agree on all eight tested inputs.
-- The library implementation is faster in all eight cases.
-- The measured speedup ranges from approximately 1.23x to 2.29x.
-- The largest measured advantage occurs for 1000036000099, where the library
-  implementation is approximately 2.29 times faster.
-- These results apply only to the tested inputs and environment. They do not
-  establish a general performance advantage over arbitrary integers.
-
-Reproduction command: `python benchmarks/benchmark_carmichael_number.py`
+Reproduction: `python benchmarks/benchmark_carmichael_number.py`
 
 ## Carmichael's lambda function
 
-### Methodology
+The library's `carmichael_lambda` is compared with SymPy's `reduced_totient`.
+Seven repetitions are performed. The library uses three calls per repetition;
+SymPy uses one, with its cache cleared before each repetition. The minimum
+time is reported. This difference in call counts should be considered when
+interpreting close results.
 
-The benchmark compares the library's `carmichael_lambda` implementation against SymPy's `reduced_totient`.
-
-Four inputs are tested: 999, 999983, 1000036000099 and 1000000007.
-
-The library implementation is measured using seven repetitions of three calls each. The best average execution time is reported. SymPy is measured using seven repetitions of one call each, with its internal cache cleared before every repetition. The best execution time is reported.
-
-Results are checked for equality before timing.
-
-The measurement procedures are not identical: the library uses three calls per repetition, whereas SymPy uses one. Both report the best observed time rather than the median. This should be considered when interpreting small differences.
-
-### Results
-
-| Input | Our implementation (ms) | SymPy (ms) | Speedup (SymPy / ours) |
+| Input | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|
-| 999 | 0.0077 | 0.0858 | 11.19x |
-| 999983 | 0.0576 | 0.0924 | 1.60x |
-| 1000036000099 | 99.1542 | 0.2435 | 0.00x |
-| 1000000007 | 1.7151 | 0.0926 | 0.05x |
+| 999 | 0.0024 | 0.0376 | 15.65x |
+| 999983 | 0.0081 | 0.0436 | 5.39x |
+| 1000036000099 | 0.0312 | 0.1096 | 3.51x |
+| 1000000007 | 0.0110 | 0.0404 | 3.67x |
 
-### Observations
+The library is faster for all four selected inputs. The results should be
+read together with the asymmetric call counts and cache handling.
 
-- The library implementation is faster for the two smaller inputs.
-- SymPy is substantially faster for the two larger inputs.
-- For 1000036000099, the library takes approximately 407 times as long as SymPy.
-- The large performance difference suggests that integer factorisation is a significant cost for the library implementation on some inputs.
-- The benchmark alone does not identify the precise bottleneck. Profiling would be needed before choosing an optimisation.
-- The speedup column is rounded to two decimal places; the 0.00x result does not mean that execution time is zero.
-
-These results are specific to the tested inputs and environment.
-
-Reproduction command: `python benchmarks/benchmark_carmichael.py`
+Reproduction: `python benchmarks/benchmark_carmichael.py`
 
 ## Divisor-counting function
 
-### Methodology
+The library's `tau` is compared with SymPy's `divisor_count`. Five
+repetitions are performed, and the median time per call is reported.
+SymPy's prime sieve is reset before each measurement.
 
-The benchmark compares the library's `tau` function against SymPy's `divisor_count`.
-
-Four inputs are tested: 999, 999983, 1000036000099 and 1000000007.
-
-Each implementation is measured five times, and the median execution time is reported in milliseconds. SymPy's prime sieve is reset before each measurement to avoid reusing its cached prime data.
-
-The benchmark does not explicitly verify that both implementations return the same result.
-
-### Results
-
-| Input | Our implementation (ms) | SymPy (ms) | Speedup (SymPy / ours) |
+| Input | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|
-| 999 | 0.0040 | 0.0152 | 3.84x |
-| 999983 | 0.0548 | 0.1243 | 2.27x |
-| 1000036000099 | 118.9897 | 0.1948 | 0.00x |
-| 1000000007 | 2.0577 | 0.1472 | 0.07x |
+| 999 | 0.0019 | 0.0034 | 1.76x |
+| 999983 | 0.0078 | 0.0332 | 4.24x |
+| 1000036000099 | 0.0333 | 0.0728 | 2.18x |
+| 1000000007 | 0.0107 | 0.0669 | 6.24x |
 
-### Observations
+The library is faster in all four tested cases. The results apply to the
+selected inputs and measurement procedure.
 
-- The library implementation is faster for the two smaller inputs.
-- SymPy is substantially faster for the two larger inputs.
-- For 1000036000099, the library takes approximately 611 times as long as SymPy.
-- For 1000000007, SymPy is approximately 14 times faster.
-- The results suggest that factorisation is a significant performance bottleneck for the library implementation on some large inputs.
-- The benchmark does not isolate the factorisation cost, so profiling is needed to confirm the bottleneck.
-- The speedup values are rounded to two decimal places. A displayed value of 0.00x does not mean zero execution time.
-
-These results are specific to the tested inputs and environment.
-
-Reproduction command: `python benchmarks/benchmark_divisor_count.py`
+Reproduction: `python benchmarks/benchmark_divisor_count.py`
 
 ## Sum-of-divisors function
 
-### Methodology
+The library's `sigma` is compared with SymPy's `divisor_sigma`. Five
+repetitions are performed, and the median time per call is reported.
+SymPy's cache is cleared before each measurement. Results are checked
+before timing.
 
-The benchmark compares the library's `sigma` function against SymPy's `divisor_sigma`.
-
-Four inputs are tested: 999, 999983, 1000036000099 and 1000000007. The third input is the product of two large primes.
-
-Each implementation is measured five times, with one call per repetition. The median execution time is reported in milliseconds. SymPy's internal cache is cleared before each measurement.
-
-Results are checked for equality before timing.
-
-### Results
-
-| Input | Our implementation (ms) | SymPy (ms) | Speedup (SymPy / ours) |
+| Input | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|
-| 999 | 0.0046 | 0.1525 | 33.16x |
-| 999983 | 0.0556 | 0.4194 | 7.54x |
-| 1000036000099 | 129.8404 | 0.4504 | 0.00x |
-| 1000000007 | 1.6908 | 0.1493 | 0.09x |
+| 999 | 0.0024 | 0.0575 | 24.09x |
+| 999983 | 0.0084 | 0.0695 | 8.30x |
+| 1000036000099 | 0.0411 | 0.1578 | 3.84x |
+| 1000000007 | 0.0112 | 0.0659 | 5.89x |
 
-### Observations
+The library is faster in all four tested cases.
 
-- The library implementation is substantially faster for the two smaller inputs.
-- SymPy is approximately 288 times faster for 1000036000099.
-- SymPy is approximately 11.32 times faster for 1000000007.
-- The results suggest that factorisation is a significant performance cost for large inputs.
-- The benchmark does not isolate factorisation from the remaining computation, so profiling would be needed to confirm its precise contribution.
-- Speedup values are rounded to two decimal places. A displayed value of 0.00x does not mean zero execution time.
-
-These results are specific to the tested inputs and environment.
-
-Reproduction command: `python benchmarks/benchmark_divisor_sum.py`
+Reproduction: `python benchmarks/benchmark_divisor_sum.py`
 
 ## Prime factorisation
 
-### Methodology
+The library's `prime_factorisation` is compared with SymPy's `factorint`.
+The benchmark measures the best of five repetitions, with one call per
+repetition. Exact factorisations are compared before timing.
 
-The benchmark compares the library's `prime_factorisation` function against SymPy's `factorint`.
-
-Nine unique inputs are tested, including prime numbers, smaller composite numbers, products of large primes and larger semiprimes.
-
-Each implementation is measured five times, with one call per repetition. The best observed execution time is reported in milliseconds.
-
-Results are checked for equality before timing.
-
-### Results
-
-| Input | Our implementation (ms) | SymPy (ms) | Speedup (SymPy / ours) |
+| Input | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|
-| 999999937 | 0.026 | 0.129 | 4.88x |
-| 1000036000099 | 0.067 | 0.157 | 2.35x |
-| 1000000007 | 0.022 | 0.132 | 5.98x |
-| 9999991 | 0.019 | 0.129 | 6.80x |
-| 1000002936999811 | 1.303 | 0.153 | 0.12x |
-| 10007000070049 | 0.229 | 0.154 | 0.67x |
-| 10000300700021 | 0.661 | 0.158 | 0.24x |
-| 100000980001501 | 0.072 | 0.153 | 2.12x |
-| 1050809297549059047257 | 0.241 | 0.166 | 0.69x |
+| 999999937 | 0.012 | 0.061 | 4.941x |
+| 1000036000099 | 0.031 | 0.072 | 2.315x |
+| 1000000007 | 0.011 | 0.059 | 5.643x |
+| 9999991 | 0.009 | 0.060 | 6.761x |
+| 1000002936999811 | 0.601 | 0.073 | 0.122x |
+| 10007000070049 | 0.078 | 0.072 | 0.925x |
+| 10000300700021 | 0.311 | 0.073 | 0.237x |
+| 100000980001501 | 0.034 | 0.069 | 2.043x |
+| 1050809297549059047257 | 0.107 | 0.073 | 0.685x |
 
-### Observations
+The library is faster in five cases and slower in four. Its performance
+depends strongly on the input factor structure. In particular, the results
+do not support a general claim that the library outperforms SymPy.
 
-- Our implementation is faster than SymPy in five of the nine tested cases and slower in the remaining four.
-- It performs particularly well on the tested prime inputs and on semiprimes whose prime factors are close together.
-- The bounded Fermat factorisation attempt improves cases where the two factors are close. It is not effective for every semiprime.
-- Pollard-Brent is used when the Fermat attempt does not find a factor.
-- The benchmark uses the best observed time rather than the median. Results should therefore be interpreted with this measurement choice in mind.
-- Speedup values are rounded to two decimal places. A displayed value of 0.00x would not mean zero execution time.
-
-These results are specific to the tested inputs and environment. They should not be treated as universal performance guarantees.
-
-Reproduction command: `python benchmarks/benchmark_factorisation.py`
-
-## Least common multiple (LCM)
-
-### Methodology
-
-The benchmark compares the library's `lcm` function against Python's built-in `math.lcm`.
-
-Four input sizes are tested, ranging from small integers to integers with up to 1000 decimal digits.
-
-Each measurement uses five repetitions, and the median execution time is reported in microseconds per call. The benchmark performs 10000 calls per repetition for the Small case and 1000 calls for the remaining cases.
-
-Results are checked for equality against `math.lcm` before timing.
-
-### Results
-
-| Input size | Our implementation (µs) | `math.lcm` (µs) | Relative speed (`math.lcm` / ours) |
-|---|---:|---:|---:|
-| Small | 1.2148 | 0.2384 | 0.20x |
-| Medium | 2.3334 | 0.6248 | 0.27x |
-| Large | 3.1140 | 2.1625 | 0.69x |
-| Very large | 26.6885 | 25.1619 | 0.94x |
-
-### Observations
-
-- Python's built-in `math.lcm` is faster in all four tested cases.
-- Its largest relative advantage occurs for small inputs, where it is approximately 5.10 times faster.
-- The relative advantage decreases as the input integers grow.
-- For very large inputs, execution times are similar, with `math.lcm` approximately 1.06 times faster.
-- These results are specific to the tested inputs and environment.
-
-Reproduction command: `python benchmarks/benchmark_lcm.py`
+Reproduction: `python benchmarks/benchmark_factorisation.py`
 
 ## Modular exponentiation
 
-### Methodology
+The library's `modular_pow` is compared with Python's three-argument `pow`.
+Five repetitions are performed, and the median time per call is reported.
+The number of calls per repetition varies with input size.
 
-The benchmark compares the library's `modular_pow` implementation with Python's built-in three-argument `pow`.
-
-Each case is measured over five repetitions. The median execution time is reported in microseconds per call. The number of calls per repetition varies with input size:
-
-- Small: 10,000 calls.
-- Medium: 2,000 calls.
-- Large: 500 calls.
-- Very large: 50 calls.
-
-The benchmark verifies that both implementations return identical results before measuring execution time.
-
-### Results
-
-| Input | Our algorithm (µs) | Python `pow` (µs) | Relative slowdown |
+| Input size | Library (µs) | Python `pow` (µs) | Library / `pow` |
 |---|---:|---:|---:|
-| Small | 1.7729 | 0.3618 | 4.90x |
-| Medium | 53.6633 | 37.4918 | 1.43x |
-| Large | 916.5236 | 711.3751 | 1.29x |
-| Very large | 65,234.8360 | 51,096.5013 | 1.28x |
+| Small | 0.8387 | 0.1912 | 4.39x |
+| Medium | 26.3003 | 17.3755 | 1.51x |
+| Large | 429.3702 | 333.4424 | 1.29x |
+| Very large | 31230.1350 | 24454.9002 | 1.28x |
 
-### Analysis
+Python's built-in operation is faster in every tested case. The relative
+difference decreases for larger inputs.
 
-Python's built-in `pow` is faster in every tested case. The largest relative difference occurs with small inputs, where the library implementation is 4.90 times slower.
-
-The relative difference decreases as the input sizes grow, reaching approximately 1.28x for very large integers. This indicates that the library implementation remains reasonably competitive for large inputs, although the built-in implementation retains an advantage.
-
-The built-in function benefits from highly optimised low-level implementation. Results are specific to the tested Python version and environment.
-
-Reproduction command: `python benchmarks/benchmark_modular_exponentiation.py`
+Reproduction: `python benchmarks/benchmark_modular_exponentiation.py`
 
 ## Modular inverse
 
-### Methodology
+The library's `mod_inverse` is compared with `pow(a, -1, modulus)`.
+The inputs are coprime, so all inverses exist. Five repetitions are
+performed, and the median time per call is reported.
 
-The benchmark compares the library's `mod_inverse` implementation with Python's built-in modular inverse operation, `pow(a, -1, modulus)`.
-
-All test cases use coprime values, ensuring that the modular inverse exists. Both implementations are checked for identical results before timing.
-
-Each case is measured over five repetitions. The median execution time is reported in microseconds per call. The number of calls per repetition is:
-
-- Small: 10,000 calls.
-- Medium, large and very large: 1,000 calls each.
-
-### Results
-
-| Input | Our algorithm (µs) | Python `pow` (µs) | Relative slowdown |
+| Input size | Library (µs) | Python `pow` (µs) | Library / `pow` |
 |---|---:|---:|---:|
-| Small | 1.7696 | 0.4160 | 4.25x |
-| Medium | 4.4450 | 1.3543 | 3.28x |
-| Large | 6.0181 | 2.1689 | 2.77x |
-| Very large | 28.3030 | 12.9931 | 2.18x |
+| Small | 0.8464 | 0.1932 | 4.38x |
+| Medium | 1.9579 | 0.6023 | 3.25x |
+| Large | 2.5112 | 0.9613 | 2.61x |
+| Very large | 12.9855 | 6.1188 | 2.12x |
 
-### Analysis
+Python's built-in modular inverse is faster in all tested cases.
 
-Python's built-in modular inverse operation is faster in all tested cases. The relative difference decreases as the input sizes grow, from 4.25x for small inputs to 2.18x for very large inputs.
-
-The library implementation therefore scales reasonably well, although the built-in implementation retains a clear performance advantage.
-
-The results are specific to the tested Python version and environment.
-
-Reproduction command: `python benchmarks/benchmark_modular_inverse.py`
+Reproduction: `python benchmarks/benchmark_modular_inverse.py`
 
 ## Sieve of Eratosthenes
 
-### Methodology
+The library's sieve is compared with SymPy's `primerange`. The minimum
+of five repetitions is reported, with one call per repetition. SymPy's
+iterator is materialised as a list, so result construction is included.
 
-The benchmark compares the library's `sieve_of_eratosthenes` implementation with SymPy's `primerange`.
-
-The tested upper limits are 1,000, 10,000, 100,000 and 1,000,000. The library's sieve includes the upper limit, whereas SymPy's `primerange` excludes it. All tested limits are composite, so this difference does not affect the resulting prime lists.
-
-Before timing, the resulting prime lists are compared for exact equality.
-
-Each implementation is measured over five repetitions. The minimum execution time is reported in milliseconds. SymPy's prime iterator is converted to a list, so the cost of materialising the complete result is included.
-
-### Results
-
-| Limit | Our sieve (ms) | SymPy (ms) | Speedup | Number of primes |
+| Limit | Library (ms) | SymPy (ms) | Speedup | Number of primes |
 |---:|---:|---:|---:|---:|
-| 1,000 | 0.100 | 0.339 | 3.39x | 168 |
-| 10,000 | 1.791 | 5.526 | 3.09x | 1,229 |
-| 100,000 | 11.781 | 76.158 | 6.46x | 9,592 |
-| 1,000,000 | 161.699 | 1,266.452 | 7.83x | 78,498 |
+| 1,000 | 0.045 | 0.156 | 3.43x | 168 |
+| 10,000 | 0.502 | 2.103 | 4.19x | 1,229 |
+| 100,000 | 5.809 | 35.168 | 6.05x | 9,592 |
+| 1,000,000 | 85.823 | 537.588 | 6.26x | 78,498 |
 
-### Analysis
+The prime lists are checked for exact equality. The library is faster in
+all four cases. The library includes the upper limit while SymPy's
+`primerange` excludes it; all tested limits are composite, so this does
+not change the results.
 
-The library's sieve is faster in all tested cases. Its relative advantage increases with the input limit, reaching 7.83x at one million.
+Reproduction: `python benchmarks/benchmark_sieve.py`
 
-Both implementations produce exactly the same prime lists, including 78,498 primes up to one million.
+## Euler's totient function
 
-The benchmark reports the minimum of five measurements rather than the median. This reduces the influence of occasional delays but may favour unusually fast runs. Results are specific to the tested environment and should not be compared directly with benchmarks using different timing procedures.
+The library's `euler_totient` is compared with SymPy's `totient`.
+Five repetitions are performed, and the median time per call is reported.
+SymPy's cache is cleared before each measurement.
 
-Reproduction command: `python benchmarks/benchmark_sieve.py`
+| Input | Library (ms) | SymPy (ms) | Speedup |
+|---:|---:|---:|---:|
+| 999 | 0.003 | 0.061 | 19.343x |
+| 999983 | 0.008 | 0.108 | 13.091x |
+| 1000036000099 | 0.031 | 0.143 | 4.557x |
+| 1000000007 | 0.011 | 0.066 | 6.043x |
+| 1000002936999811 | 0.597 | 0.134 | 0.224x |
 
-## Euler's Totient Function
+The library is faster in four cases but slower for the largest tested
+semiprime. Complete function timings include factorisation costs.
 
-The benchmark compares the library's `euler_totient` implementation with SymPy's `totient`.
+Reproduction: `python benchmarks/benchmark_totient.py`
 
-### Methodology
+## Möbius function
 
-- Five input values are tested, ranging from small integers to large primes and semiprimes.
-- Each implementation is measured five times per input.
-- The median execution time is reported in milliseconds.
-- SymPy's cache is cleared before each measurement.
-- Results are checked for equality before timing.
+The library's `mobius` is compared with SymPy's `mobius`. Five
+repetitions are performed, and the median time per call is reported.
+SymPy's cache is cleared before each measurement.
 
-### Results
+| Input | Library (ms) | SymPy (ms) | Speedup |
+|---:|---:|---:|---:|
+| 999 | 0.0023 | 0.1334 | 57.60x |
+| 999983 | 0.0085 | 0.0650 | 7.62x |
+| 1000036000099 | 0.0338 | 0.1655 | 4.89x |
+| 1000000007 | 0.0113 | 0.1221 | 10.76x |
 
-| Input | Our implementation (ms) | SymPy (ms) | SymPy / ours |
-|---|---:|---:|---:|
-| 999 | 0.005 | 0.254 | 50.331x |
-| 999,983 | 0.056 | 0.344 | 6.095x |
-| 1,000,036,000,099 | 101.642 | 0.340 | 0.003x |
-| 1,000,000,007 | 2.327 | 0.518 | 0.223x |
-| 1,000,002,936,999,811 | 121.865 | 0.322 | 0.003x |
+The library is faster in all four tested cases. These are complete
+function timings and do not isolate factorisation from the Möbius
+calculation.
 
-### Observations
-
-- Our implementation is substantially faster for the two smaller inputs.
-- SymPy is approximately 4.5 times faster for the large prime.
-- For the two large semiprimes, SymPy is approximately 299 and 378 times faster, respectively.
-- The results suggest that factorisation is a major performance bottleneck for our implementation on large composite inputs.
-- These measurements compare complete function calls; they do not isolate the cost of factorisation from the totient calculation itself.
-
-Results are environment-dependent and should be treated as indicative rather than universal.
-
-Reproduction command: `python benchmarks/benchmark_totient.py`
-
-## Möbius Function
-
-The benchmark compares the library's `mobius` implementation with SymPy's `mobius`.
-
-### Methodology
-
-- Four input values are tested, including small integers, a large prime and a large semiprime.
-- Each implementation is measured five times per input.
-- The median execution time is reported in milliseconds.
-- SymPy's cache is cleared before each measurement.
-- Results are checked for equality before timing.
-
-### Results
-
-| Input | Our implementation (ms) | SymPy (ms) | SymPy / ours |
-|---|---:|---:|---:|
-| 999 | 0.0058 | 0.4561 | 78.80x |
-| 999,983 | 0.0890 | 0.6446 | 7.24x |
-| 1,000,036,000,099 | 118.4188 | 0.3815 | 0.0032x |
-| 1,000,000,007 | 1.8724 | 0.1510 | 0.08x |
-
-### Observations
-
-- Our implementation is substantially faster for the two smaller inputs.
-- SymPy is approximately 12.4 times faster for the large prime.
-- For the large semiprime, SymPy is approximately 310 times faster.
-- The results suggest that factorisation is a major performance bottleneck for our implementation on large composite inputs.
-- These measurements compare complete function calls; they do not isolate the cost of factorisation from the Möbius calculation itself.
-
-Results are environment-dependent and should be treated as indicative rather than universal.
-
-Reproduction command: `python benchmarks/benchmark_mobius.py`
-
+Reproduction: `python benchmarks/benchmark_mobius.py`
 
 ## Bounded Fermat factorisation
 
-### Methodology
+This experiment compares bounded Fermat searches with Pollard-Brent.
+The best of seven repetitions is reported, with one call per repetition.
+The Fermat search uses limits of 10, 100, 1,000 and 10,000 iterations.
 
-The bounded Fermat factorisation experiment compares a limited Fermat
-factor search with the production Pollard-Brent implementation.
+| Input | Bits | Limit | Fermat (ms) | Result | Pollard-Brent (ms) |
+|---:|---:|---:|---:|:---:|---:|
+| 1000036000099 | 40 | 10 | 0.0005 | Found | 0.2117 |
+| 1000036000099 | 40 | 100 | 0.0005 | Found | 0.2117 |
+| 1000036000099 | 40 | 1000 | 0.0005 | Found | 0.2117 |
+| 1000036000099 | 40 | 10000 | 0.0005 | Found | 0.2117 |
+| 100000980001501 | 47 | 10 | 0.0005 | Found | 0.8430 |
+| 100000980001501 | 47 | 100 | 0.0005 | Found | 0.8430 |
+| 100000980001501 | 47 | 1000 | 0.0005 | Found | 0.8430 |
+| 100000980001501 | 47 | 10000 | 0.0005 | Found | 0.8430 |
+| 10000300700021 | 44 | 10 | 0.0015 | Not found | 0.2694 |
+| 10000300700021 | 44 | 100 | 0.0118 | Not found | 0.2694 |
+| 10000300700021 | 44 | 1000 | 0.1540 | Not found | 0.2694 |
+| 10000300700021 | 44 | 10000 | 1.6015 | Not found | 0.2694 |
+| 1050809297549059047257 | 70 | 10 | 0.0008 | Found | 18.1491 |
+| 1050809297549059047257 | 70 | 100 | 0.0008 | Found | 18.1491 |
+| 1050809297549059047257 | 70 | 1000 | 0.0008 | Found | 18.1491 |
+| 1050809297549059047257 | 70 | 10000 | 0.0008 | Found | 18.1491 |
 
-Four composite inputs are tested, ranging from 40 to 70 bits. Fermat's
-method is limited to 10, 100, 1,000 and 10,000 iterations. Each reported
-Fermat time is the measured time for the bounded search. Pollard-Brent
-is measured separately on the same input.
+Fermat succeeds quickly for three selected inputs, which have factors close
+enough for the search. It does not find a factor for the 44-bit input.
+Very short timings are close to the practical resolution of the measurement.
 
-A result is accepted only when the returned factors are verified.
-
-### Results
-
-Execution time in milliseconds:
-
-| Input | Bits | Fermat limit | Fermat | Result | Pollard-Brent |
-|---:|---:|---:|:---:|---:|---:|
-| 1,000,036,000,099 | 40 | 10 | 0.0005 | Found | 0.2138 |
-| 1,000,036,000,099 | 40 | 100 | 0.0005 | Found | 0.2138 |
-| 1,000,036,000,099 | 40 | 1,000 | 0.0005 | Found | 0.2138 |
-| 1,000,036,000,099 | 40 | 10,000 | 0.0005 | Found | 0.2138 |
-| 100,000,980,001,501 | 47 | 10 | 0.0005 | Found | 0.8428 |
-| 100,000,980,001,501 | 47 | 100 | 0.0005 | Found | 0.8428 |
-| 100,000,980,001,501 | 47 | 1,000 | 0.0005 | Found | 0.8428 |
-| 100,000,980,001,501 | 47 | 10,000 | 0.0005 | Found | 0.8428 |
-| 10,000,300,700,021 | 44 | 10 | 0.0015 | Not found | 0.2656 |
-| 10,000,300,700,021 | 44 | 100 | 0.0115 | Not found | 0.2656 |
-| 10,000,300,700,021 | 44 | 1,000 | 0.1530 | Not found | 0.2656 |
-| 10,000,300,700,021 | 44 | 10,000 | 1.5910 | Not found | 0.2656 |
-| 1,050,809,297,549,059,047,257 | 70 | 10 | 0.0008 | Found | 17.9374 |
-| 1,050,809,297,549,059,047,257 | 70 | 100 | 0.0008 | Found | 17.9374 |
-| 1,050,809,297,549,059,047,257 | 70 | 1,000 | 0.0008 | Found | 17.9374 |
-| 1,050,809,297,549,059,047,257 | 70 | 10,000 | 0.0008 | Found | 17.9374 |
-
-### Observations
-
-- Fermat's method finds factors quickly for three of the selected inputs,
-  indicating that those inputs have factors sufficiently close together
-  for the bounded search.
-- For the 44-bit input, Fermat does not find a factor within 10,000
-  iterations. Its execution time increases with the iteration limit.
-- The very short successful Fermat timings are close to the practical
-  resolution of these measurements. The displayed values should not be
-  interpreted as precise speed ratios.
-- The experiment illustrates why bounded Fermat search can be a useful
-  preliminary strategy, but cannot replace a more general factorisation
-  algorithm.
-
-Reproduction command: `python benchmarks/benchmark_fermat_factorisation.py`
+Reproduction: `python benchmarks/benchmark_fermat_factorisation.py`
 
 ## Pollard-Brent block-size comparison
 
-### Methodology
+The experiment compares block sizes 32, 64, 128, 256 and 512. The best
+of five repetitions is reported, with one call per repetition.
 
-This experiment compares Pollard-Brent using block sizes 32, 64, 128,
-256 and 512. Two composite inputs are tested. Returned factors are
-verified before the timing results are reported.
-
-### Results
-
-Execution time in milliseconds:
-
-| Input | Block size 32 | 64 | 128 | 256 | 512 |
+| Input | 32 (ms) | 64 (ms) | 128 (ms) | 256 (ms) | 512 (ms) |
 |---:|---:|---:|---:|---:|---:|
-| 1,000,036,000,099 | 0.2058 | 0.2176 | 0.2142 | 0.2529 | 0.2531 |
-| 1,000,002,936,999,811 | 0.5327 | 0.5268 | 0.5292 | 0.5271 | 0.5298 |
+| 1000036000099 | 0.2034 | 0.2128 | 0.2142 | 0.2535 | 0.2536 |
+| 1000002936999811 | 0.5360 | 0.5315 | 0.5280 | 0.5274 | 0.5285 |
 
-### Observations
+The fastest block size differs between the two inputs. The results do not
+establish one universally optimal setting.
 
-- Block size 32 is fastest for the first input.
-- Block size 64 is fastest for the second input, although the differences
-  between the tested block sizes are small.
-- These results do not establish one universally optimal block size.
-  Performance depends on the input and the execution environment.
-
-Reproduction command: `python benchmarks/benchmark_pollard_brent.py`
+Reproduction: `python benchmarks/benchmark_pollard_brent.py`
 
 ## Pollard p-1 factorisation
 
-### Methodology
+Pollard p-1 is compared with Pollard-Brent on four composite inputs.
+The best of seven repetitions is reported. Several starting bases are
+tested, and the fastest successful base is reported for each bound.
+This is an optimistic measurement rather than an expected runtime when
+a suitable base is not known in advance.
 
-This experiment compares Pollard's p-1 method with Pollard-Brent on four
-composite inputs.
-
-The p-1 method uses a combined exponent constructed from prime powers up
-to a configurable bound. Bounds of 100, 1,000, 10,000 and 100,000 are
-tested. Several starting bases are tried; the reported p-1 time is the
-fastest successful base for each input and bound.
-
-This is an exploratory comparison. In particular, selecting the fastest
-successful base is an optimistic measurement and does not represent the
-expected time when the suitable base is not known in advance.
-
-### Results
-
-Execution time in milliseconds:
-
-| Input | Bound | Pollard p-1 | Result | Pollard-Brent |
+| Input | Bound | Pollard p-1 (ms) | Result | Pollard-Brent (ms) |
 |---:|---:|---:|:---:|---:|
-| 1,000,036,000,099 | 100 | — | Not found | 0.2117 |
-| 1,000,036,000,099 | 1,000 | 0.1689 | Found | 0.2117 |
-| 1,000,036,000,099 | 10,000 | 1.7257 | Found | 0.2117 |
-| 1,000,036,000,099 | 100,000 | 17.8752 | Found | 0.2117 |
-| 100,000,980,001,501 | 100 | — | Not found | 0.8411 |
-| 100,000,980,001,501 | 1,000 | — | Not found | 0.8411 |
-| 100,000,980,001,501 | 10,000 | 1.8916 | Found | 0.8411 |
-| 100,000,980,001,501 | 100,000 | — | Not found | 0.8411 |
-| 10,000,300,700,021 | 100 | — | Not found | 0.2641 |
-| 10,000,300,700,021 | 1,000 | — | Not found | 0.2641 |
-| 10,000,300,700,021 | 10,000 | 1.7800 | Found | 0.2641 |
-| 10,000,300,700,021 | 100,000 | 17.9573 | Found | 0.2641 |
-| 1,050,809,297,549,059,047,257 | 100 | — | Not found | 17.3505 |
-| 1,050,809,297,549,059,047,257 | 1,000 | — | Not found | 17.3505 |
-| 1,050,809,297,549,059,047,257 | 10,000 | — | Not found | 17.3505 |
-| 1,050,809,297,549,059,047,257 | 100,000 | — | Not found | 17.3505 |
+| 1000036000099 | 100 | — | Not found | 0.2118 |
+| 1000036000099 | 1000 | 0.1694 | Found | 0.2118 |
+| 1000036000099 | 10000 | 1.7223 | Found | 0.2118 |
+| 1000036000099 | 100000 | 18.0002 | Found | 0.2118 |
+| 100000980001501 | 100 | — | Not found | 0.8477 |
+| 100000980001501 | 1000 | — | Not found | 0.8477 |
+| 100000980001501 | 10000 | 1.8950 | Found | 0.8477 |
+| 100000980001501 | 100000 | — | Not found | 0.8477 |
+| 10000300700021 | 100 | — | Not found | 0.2704 |
+| 10000300700021 | 1000 | — | Not found | 0.2704 |
+| 10000300700021 | 10000 | 1.7902 | Found | 0.2704 |
+| 10000300700021 | 100000 | 18.6152 | Found | 0.2704 |
+| 1050809297549059047257 | 100 | — | Not found | 18.1491 |
+| 1050809297549059047257 | 1000 | — | Not found | 18.1491 |
+| 1050809297549059047257 | 10000 | — | Not found | 18.1491 |
+| 1050809297549059047257 | 100000 | — | Not found | 18.1491 |
 
-### Observations
+The effectiveness of p-1 depends on the factor structure, especially the
+smoothness of a prime factor minus one. Increasing the bound does not
+guarantee success.
 
-- Pollard p-1 finds factors for some input and bound combinations, but
-  increasing the bound does not guarantee success.
-- For the first input, bound 1,000 gives a successful result faster than
-  the measured Pollard-Brent run.
-- For the other successful cases, the reported p-1 times are slower than
-  Pollard-Brent.
-- The 70-bit input is not factored by p-1 in the tested configurations.
-- The method's effectiveness depends strongly on the factor structure,
-  particularly the smoothness of a prime factor minus one.
-- Because the fastest successful starting base is reported, these
-  measurements should not be interpreted as expected real-world timings.
-
-Reproduction command: `python benchmarks/benchmark_pollard_p_minus_1.py`
+Reproduction: `python benchmarks/benchmark_pollard_p_minus_1.py`
 
 ## Pollard-Brent seed sensitivity
 
-### Methodology
+Nine seeds are tested on three composite inputs. The best of five
+repetitions is reported for each seed. The step budget is 2,000,000,
+which is higher than the production implementation's 250,000-step limit
+per attempt.
 
-This experiment measures how the initial random seed affects a single
-Pollard-Brent factor-search attempt.
-
-Nine seeds are tested: 0, 1, 2, 3, 4, 42, 12345, 2026 and 65537. Three
-composite inputs are used. Each attempt has a step budget of 2,000,000,
-which is higher than the production implementation's limit of 250,000
-steps per attempt.
-
-All successful results are checked to ensure that the returned factors
-are valid.
-
-### Results
-
-Execution time in milliseconds:
-
-| Seed | 40-bit input | 47-bit input | 70-bit input |
+| Seed | 40-bit (ms) | 47-bit (ms) | 70-bit (ms) |
 |---:|---:|---:|---:|
-| 0 | 0.7572 | 0.7914 | 75.4991 |
-| 1 | 0.2138 | 0.8344 | 55.4011 |
-| 2 | 0.7135 | 3.0396 | 40.7677 |
-| 3 | 0.2160 | 0.8871 | 58.4552 |
-| 4 | 0.4723 | 0.4645 | 55.0893 |
-| 42 | 0.4261 | 0.1452 | 55.6875 |
-| 12345 | 0.8390 | 1.0141 | 121.8681 |
-| 2026 | 0.2100 | 0.8308 | 18.3005 |
-| 65537 | 0.4705 | 0.2344 | 34.8992 |
+| 0 | 0.7617 | 0.8001 | 77.5585 |
+| 1 | 0.2177 | 0.8350 | 55.7088 |
+| 2 | 0.7225 | 3.1046 | 40.7887 |
+| 3 | 0.2149 | 0.9088 | 59.7644 |
+| 4 | 0.4687 | 0.4636 | 52.4295 |
+| 42 | 0.4288 | 0.1451 | 53.0830 |
+| 12345 | 0.8472 | 1.0167 | 116.0973 |
+| 2026 | 0.2109 | 0.8343 | 17.3293 |
+| 65537 | 0.4711 | 0.2360 | 33.2909 |
 
-All 27 attempts succeeded.
+All tested attempts succeeded. Runtime varies substantially by seed,
+especially for the 70-bit input. No seed is consistently best.
 
-### Observations
-
-- All tested seeds found a factor for all three inputs.
-- Execution time varies considerably between seeds, especially for the
-  70-bit input.
-- Seed 2026 was fastest for the 70-bit input, while seed 42 was fastest
-  for the 47-bit input.
-- The experiment uses a larger step budget than the production
-  implementation. Its timings therefore should not be treated as direct
-  measurements of production behaviour.
-- A small set of seeds and inputs cannot establish the expected
-  performance of randomised factor search.
-
-Reproduction command: `python benchmarks/benchmark_pollard_seeds.py`
+Reproduction: `python benchmarks/benchmark_pollard_seeds.py`
 
 ## Deterministic and seeded-random Pollard-Brent strategies
 
-### Methodology
+The deterministic strategy is compared with a seeded-random search.
+The primality check is measured separately. For each of five seeds, the
+best of five repetitions is retained; the minimum, median and maximum
+of those five values are reported.
 
-This experiment compares the deterministic Pollard-Brent search strategy
-used by the library with a locally implemented seeded-random search
-strategy.
-
-The primality check is measured separately. Three composite inputs are
-tested. The seeded-random strategy uses five seed values. For each seed,
-the best of five timing repetitions is retained; the minimum, median and
-maximum of those five best times are reported.
-
-The comparison concerns factor search only. It does not measure complete
-factorisation, including all preprocessing and recursive factorisation
-steps.
-
-### Results
-
-Execution time in milliseconds:
-
-| Input | Primality check | Deterministic search | Random minimum | Random median | Random maximum |
+| Input | Primality (ms) | Deterministic (ms) | Random min (ms) | Random median (ms) | Random max (ms) |
 |---:|---:|---:|---:|---:|---:|
-| 1,000,036,000,099 | 0.0058 | 0.2171 | 0.2167 | 0.4667 | 0.7610 |
-| 100,000,980,001,501 | 0.0072 | 0.8387 | 0.4662 | 0.8363 | 3.0135 |
-| 1,050,809,297,549,059,047,257 | 0.0340 | 21.5145 | 41.4371 | 60.0058 | 83.7146 |
+| 1000036000099 | 0.0058 | 0.2144 | 0.2161 | 0.4693 | 0.7681 |
+| 100000980001501 | 0.0071 | 0.8387 | 0.4663 | 0.8345 | 3.0021 |
+| 1050809297549059047257 | 0.0340 | 17.3118 | 38.9313 | 52.3612 | 72.2387 |
 
-### Observations
+The deterministic strategy is competitive with the random median for the
+first two inputs and faster than all five random seeds for the 70-bit input.
+The experiment measures factor search, not complete factorisation.
 
-- The deterministic strategy is close to the median seeded-random result
-  for the first two inputs.
-- For the 47-bit input, the fastest seeded-random result is faster than
-  the deterministic result, but the random median is very similar.
-- For the 70-bit input, the deterministic search is faster than all five
-  seeded-random results in this experiment.
-- The results illustrate input-dependent variation rather than a general
-  advantage for either strategy.
-- The reported random minimum, median and maximum are calculated from
-  five best-of-five measurements. They are not estimates of the expected
-  runtime over all possible seeds.
-- The separately measured primality check is not included in the
-  factor-search times.
-
-Reproduction command: `python benchmarks/benchmark_pollard_strategies.py`
+Reproduction: `python benchmarks/benchmark_pollard_strategies.py`
 
 ## Prime-adic, factorial and binomial valuations
 
-### Methodology
+The valuation benchmark calibrates the number of calls to approximately
+0.1 seconds per repetition, capped at 100,000 calls. The minimum of seven
+repetitions is reported in microseconds per call.
 
-This experiment measures the execution time of the three valuation
-functions:
+### Prime-adic valuation
 
-- `p_adic_valuation(n, p)`
-- `factorial_valuation(n, p)`
-- `binomial_valuation(n, k, p)`
-
-For each input, the benchmark first calibrates the number of calls
-to approximately 0.1 seconds per repetition. It then reports the
-best average execution time over seven repetitions in microseconds
-per call. The number of calls is capped at 100,000 per repetition.
-
-The inputs increase in size to illustrate how the implementations scale.
-The factorial and binomial valuation functions use Legendre's formula
-and do not construct factorials or binomial coefficients.
-
-The benchmark reports the computed result alongside each measurement.
-Correctness is independently covered by the unit tests, which compare
-the functions against direct calculations for manageable input sizes.
-
-### Results
-
-Execution time in microseconds per call:
-
-**Prime-adic valuation**
-
-| Input exponent | Prime | Time (us) | Result |
+| Prime exponent in input | Prime | Time (µs) | Result |
 |---:|---:|---:|---:|
-| 100 | 2 | 16.6006 | 100 |
-| 1,000 | 3 | 1,030.2896 | 1,000 |
-| 5,000 | 5 | 32,556.7675 | 5,000 |
-| 10,000 | 2 | 30,265.3057 | 10,000 |
+| $$2^{100}$$ | 2 | 7.2939 | 100 |
+| $$3^{1000}$$ | 3 | 431.0667 | 1000 |
+| $$5^{5000}$$ | 5 | 13904.3371 | 5000 |
+| $$2^{10000}$$ | 2 | 12427.3469 | 10000 |
 
-**Factorial valuation**
+The large variation reflects the size and arithmetic cost of the input
+integers, not simply the valuation result.
 
-| n | Prime | Time (us) | Result |
+### Factorial valuation
+
+| n | Prime | Time (µs) | Result |
 |---:|---:|---:|---:|
-| 1,000 | 2 | 1.8343 | 994 |
-| 100,000 | 2 | 2.4818 | 99,994 |
-| 10,000,000 | 2 | 2.9756 | 9,999,992 |
-| 1,000,000,000 | 2 | 3.4504 | 999,999,987 |
+| 1000 | 2 | 0.7702 | 994 |
+| 100000 | 2 | 1.0440 | 99994 |
+| 10000000 | 2 | 1.3293 | 9999992 |
+| 1000000000 | 2 | 1.5679 | 999999987 |
 
-**Binomial valuation**
+### Binomial valuation
 
-| n | k | Prime | Time (us) | Result |
+| n | k | Prime | Time (µs) | Result |
 |---:|---:|---:|---:|---:|
-| 1,000 | 500 | 2 | 5.7055 | 6 |
-| 100,000 | 50,000 | 2 | 7.3877 | 6 |
-| 10,000,000 | 5,000,000 | 2 | 9.1834 | 8 |
-| 1,000,000,000 | 500,000,000 | 2 | 10.3489 | 13 |
+| 1000 | 500 | 2 | 2.3578 | 6 |
+| 100000 | 50000 | 2 | 3.2019 | 6 |
+| 10000000 | 5000000 | 2 | 4.0130 | 8 |
+| 1000000000 | 500000000 | 2 | 4.7098 | 13 |
 
-### Observations
+The factorial and binomial valuation functions use Legendre's formula and
+avoid constructing factorials or binomial coefficients. Their measured
+times remain low for the tested arguments.
 
-- `p_adic_valuation` uses repeated division. Its running time
-  therefore depends on the exponent of the prime in the input and
-  on the cost of arithmetic on increasingly large integers.
-- `factorial_valuation` uses Legendre's formula, repeatedly dividing
-  the argument by the prime. Its running time grows logarithmically
-  with n in terms of the number of divisions.
-- `binomial_valuation` applies Legendre's formula to n, k and n-k.
-  It avoids constructing the potentially enormous binomial coefficient.
-- The factorial valuation remains below 3.5 microseconds per call
-  for the tested inputs, including n = 1,000,000,000.
-- The binomial valuation remains below 13 microseconds per call
-  for the tested inputs, including n = 1,000,000,000.
-- These measurements demonstrate the practical benefit of using
-  valuation formulae rather than explicitly constructing factorials
-  and binomial coefficients.
-- Timings depend on the machine, Python implementation and system load.
-  They should be interpreted as measurements of this implementation,
-  not universal performance guarantees.
-
-Reproduction command: `python benchmarks/benchmark_valuation.py`
+Reproduction: `python benchmarks/benchmark_valuation.py`
 
 ## Cyclotomic polynomials and fields
 
-Cached cyclotomic polynomial lookup and exact arithmetic in cyclotomic
-fields were benchmarked against SymPy 1.14.0.
+The cyclotomic benchmark compares cached polynomial lookup, field addition,
+multiplication, polynomial reduction and multiplicative inversion with
+SymPy 1.14.0. Five repetitions are performed and the median time per call
+is reported. Garbage collection is run before measurements.
 
-### Methodology
+The library caches cyclotomic polynomials. Lookup timings therefore measure
+cache hits, not cold construction. The number of calls per repetition is
+1,000 for lookup, 20 for field arithmetic and reduction, and 5 for inversion.
+The timed workflows differ between implementations:
 
-The tested indices are 5, 10, 20, 30, 60, 100 and 120. Their corresponding
-cyclotomic polynomial degrees are 4, 4, 8, 8, 16, 40 and 32.
+- For polynomial lookup, the library measures cache hits, while SymPy
+  constructs the polynomial during the timed call. These are not
+  equivalent construction-versus-lookup measurements.
+- For field arithmetic, the library reuses its cached cyclotomic
+  modulus, while the SymPy reference constructs the modulus inside
+  the timed operation.
+- For polynomial reduction, the SymPy modulus is constructed before
+  timing and reused.
+- For inversion, the input polynomials and moduli are prepared before
+  timing. Conversion of the SymPy result to coefficient tuples is
+  included in its timed operation.
 
-Five repetitions are performed, and the median execution time per call is
-reported in milliseconds. Garbage collection is run before each measurement
-series.
+The results are practical API-level comparisons, not isolated
+measurements of equivalent arithmetic algorithms.
 
-The library caches constructed cyclotomic polynomials. Consequently, repeated
-calls primarily measure cache-hit performance after initial construction.
-These figures are cached lookup times, not cold construction times. The
-SymPy reference constructs its polynomial during each timed call.
+### Cached polynomial lookup
 
-The library returns coefficient tuples directly. The SymPy reference
-converts polynomial coefficients to ascending-order tuples inside the timed
-function, so that conversion is included in its measurements.
-
-The field-arithmetic benchmark measures addition and multiplication in
-the quotient field defined by the cyclotomic polynomial. The reduction
-benchmark reduces input polynomials whose degrees are four times the
-degree of the corresponding cyclotomic polynomial.
-
-For field arithmetic, the SymPy reference constructs the modulus inside
-the timed function, while the library reuses its cached modulus. For
-polynomial reduction, the SymPy modulus is constructed once before timing
-and reused; the library retrieves its cached cyclotomic polynomial.
-SymPy results are converted to rational coefficient tuples as part of
-the timed operation.
-
-All benchmark cases verify exact equality of the results before timing.
-Polynomial lookup and reduction use 1,000 and 20 calls per repetition,
-respectively. Field arithmetic uses 20 calls per repetition, while
-multiplicative inversion uses five calls per repetition.
-
-### Cyclotomic polynomial lookup (cached)
-
-Execution time in milliseconds per call:
-
-| Index | Degree | Our implementation | SymPy | Speedup (SymPy / ours) |
+| n | Degree | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|---:|
-| 5 | 4 | 0.000155 | 0.018382 | 118.87x |
-| 10 | 4 | 0.000162 | 0.024465 | 150.91x |
-| 20 | 8 | 0.000160 | 0.028966 | 180.76x |
-| 30 | 8 | 0.000161 | 0.037702 | 233.97x |
-| 60 | 16 | 0.000161 | 0.046276 | 287.35x |
-| 100 | 40 | 0.000156 | 0.052428 | 336.88x |
-| 120 | 32 | 0.000159 | 0.065075 | 409.42x |
+| 5 | 4 | 0.000158 | 0.019207 | 121.606x |
+| 10 | 4 | 0.000156 | 0.026231 | 168.395x |
+| 20 | 8 | 0.000161 | 0.030102 | 186.577x |
+| 30 | 8 | 0.000165 | 0.039796 | 240.936x |
+| 60 | 16 | 0.000165 | 0.051375 | 312.267x |
+| 100 | 40 | 0.000162 | 0.051309 | 317.098x |
+| 120 | 32 | 0.000165 | 0.064045 | 388.831x |
 
-### Cyclotomic field arithmetic
+These are cached lookup measurements and should not be interpreted as
+polynomial-construction timings.
 
-Execution time in milliseconds per call:
+### Field arithmetic
 
-| Index | Operation | Our implementation | SymPy | Speedup (SymPy / ours) |
+| n | Operation | Library (ms) | SymPy (ms) | Speedup |
 |---:|---|---:|---:|---:|
-| 5 | Addition | 0.006447 | 0.126228 | 19.58x |
-| 5 | Multiplication | 0.044594 | 0.168466 | 3.78x |
-| 10 | Addition | 0.006451 | 0.141837 | 21.99x |
-| 10 | Multiplication | 0.044321 | 0.187696 | 4.24x |
-| 20 | Addition | 0.011456 | 0.151642 | 13.24x |
-| 20 | Multiplication | 0.165826 | 0.299012 | 1.80x |
-| 30 | Addition | 0.011455 | 0.182489 | 15.93x |
-| 30 | Multiplication | 0.166093 | 0.326686 | 1.97x |
-| 60 | Addition | 0.020973 | 0.198387 | 9.46x |
-| 60 | Multiplication | 0.643142 | 0.735204 | 1.14x |
-| 100 | Addition | 0.050642 | 0.208338 | 4.11x |
-| 100 | Multiplication | 3.974246 | 3.243269 | 0.82x |
-| 120 | Addition | 0.040608 | 0.233593 | 5.75x |
-| 120 | Multiplication | 2.587833 | 2.268293 | 0.88x |
+| 5 | Addition | 0.006637 | 0.154198 | 23.233x |
+| 5 | Multiplication | 0.045096 | 0.192660 | 4.272x |
+| 10 | Addition | 0.006516 | 0.154496 | 23.709x |
+| 10 | Multiplication | 0.047667 | 0.197926 | 4.152x |
+| 20 | Addition | 0.011740 | 0.168025 | 14.312x |
+| 20 | Multiplication | 0.183978 | 0.330824 | 1.798x |
+| 30 | Addition | 0.012870 | 0.193292 | 15.019x |
+| 30 | Multiplication | 0.184269 | 0.363258 | 1.971x |
+| 60 | Addition | 0.022898 | 0.213035 | 9.304x |
+| 60 | Multiplication | 0.689391 | 0.791149 | 1.148x |
+| 100 | Addition | 0.052125 | 0.234426 | 4.497x |
+| 100 | Multiplication | 4.328709 | 3.593185 | 0.830x |
+| 120 | Addition | 0.042156 | 0.248935 | 5.905x |
+| 120 | Multiplication | 2.778285 | 2.426050 | 0.873x |
 
-### Cyclotomic polynomial reduction
+Addition is faster in every case. Multiplication is faster through index
+60, while SymPy is faster at indices 100 and 120.
 
-Execution time in milliseconds per call:
+### Polynomial reduction
 
-| Index | Input degree | Our implementation | SymPy | Speedup (SymPy / ours) |
+| n | Input degree | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|---:|
-| 5 | 16 | 0.104616 | 0.138600 | 1.33x |
-| 10 | 16 | 0.105905 | 0.145452 | 1.37x |
-| 20 | 32 | 0.351157 | 0.408932 | 1.16x |
-| 30 | 32 | 0.352153 | 0.412503 | 1.17x |
-| 60 | 64 | 1.289019 | 1.343789 | 1.04x |
-| 100 | 160 | 7.299858 | 7.011061 | 0.96x |
-| 120 | 128 | 4.729205 | 4.602801 | 0.97x |
+| 5 | 16 | 0.117713 | 0.152438 | 1.295x |
+| 10 | 16 | 0.117309 | 0.158645 | 1.352x |
+| 20 | 32 | 0.383770 | 0.440592 | 1.148x |
+| 30 | 32 | 0.386288 | 0.449349 | 1.163x |
+| 60 | 64 | 1.395596 | 1.424206 | 1.021x |
+| 100 | 160 | 8.048975 | 7.468976 | 0.928x |
+| 120 | 128 | 5.244502 | 4.906959 | 0.936x |
 
-### Cyclotomic field multiplicative inversion
-
-The multiplicative-inversion benchmark compares
-`cyclotomic_field_inverse(n, alpha)` with SymPy's polynomial `invert`
-operation modulo the corresponding cyclotomic polynomial.
-
-For each index, the input polynomial and modulus are constructed before
-timing. Both implementations are checked for exact agreement, and the
-resulting product is verified to be congruent to one modulo the modulus.
-The SymPy result is converted to a tuple of `Fraction` coefficients as
-part of its timed operation. Each measurement uses five repetitions of
-five calls, with the median reported.
-
-| Index n | Field degree | Library (ms) | SymPy (ms) | SymPy / library |
-|---:|---:|---:|---:|---:|
-| 5 | 4 | 0.112026 | 0.120836 | 1.08x |
-| 10 | 4 | 0.157424 | 0.144369 | 0.92x |
-| 20 | 8 | 0.450772 | 0.360269 | 0.80x |
-| 30 | 8 | 0.527678 | 0.402058 | 0.76x |
-| 60 | 16 | 3.007827 | 2.012579 | 0.67x |
-| 100 | 40 | 9.929411 | 5.846143 | 0.59x |
-| 120 | 32 | 37.158822 | 20.594325 | 0.55x |
-
-SymPy is faster for every tested degree above four. At index 100, the
-library takes approximately 1.70 times as long; at index 120, approximately
-1.80 times as long. This is a potential optimisation opportunity, not a
-correctness issue.
-
-### Observations
-
-- Cached polynomial lookup is very fast, but these measurements do not
-  quantify the cost of constructing a previously unseen polynomial.
-- Field addition is faster than the SymPy reference for all tested indices.
-- Field multiplication is faster for indices 5 through 60; SymPy is faster
-  for indices 100 and 120.
-- Polynomial reduction is faster for indices 5 through 60; SymPy is slightly
-  faster for indices 100 and 120.
-- Multiplicative inversion is close to SymPy for degree-four fields, while
-  SymPy is faster for all tested degrees above four.
-- In the field-arithmetic benchmark, the library reuses cached cyclotomic
-  moduli, whereas the SymPy reference constructs the modulus inside each
-  timed operation. In the reduction benchmark, both implementations reuse
-  a precomputed modulus. These timings reflect the respective workflows
-  and are not an isolated comparison of arithmetic algorithms.
-- These results apply only to the tested indices, operations and environment.
-  They do not establish a general performance ranking.
-
-Reproduce the measurements with
-`python benchmarks/benchmark_cyclotomic.py`.
-
-## Quadratic fields
-
-This benchmark compares exact arithmetic in quadratic fields against SymPy. It covers addition, multiplication and multiplicative inversion in
-
-$$
-\mathbb{Q}(\sqrt{d}) \cong \mathbb{Q}[x]/(x^2-d).
-$$
-
-The tested radicands are $$d \in \{2,5,-1,-3,6,13\}$$. All coefficients are rational numbers represented by `Fraction`.
-
-For each operation, exact results are checked against SymPy before timing. The benchmark reports the median of five repetitions, with 1,000 calls per repetition. Garbage collection is explicitly run before each measurement series. The comparison measures complete API workflows: the SymPy timings include polynomial reduction and conversion back to coefficient pairs, whereas the library uses direct coordinate formulae. The results should therefore be interpreted as practical API-level comparisons rather than isolated algorithm timings.
-
-### Addition and multiplication
-
-| d | Operation | Library (ms) | SymPy (ms) | Speed-up |
-|---:|---|---:|---:|---:|
-| 2 | Addition | 0.002315 | 0.014035 | 6.06x |
-| 2 | Multiplication | 0.005438 | 0.030281 | 5.57x |
-| 5 | Addition | 0.002340 | 0.013998 | 5.98x |
-| 5 | Multiplication | 0.005348 | 0.030592 | 5.72x |
-| -1 | Addition | 0.002267 | 0.013350 | 5.89x |
-| -1 | Multiplication | 0.005143 | 0.028367 | 5.52x |
-| -3 | Addition | 0.002185 | 0.013149 | 6.02x |
-| -3 | Multiplication | 0.005124 | 0.028689 | 5.60x |
-| 6 | Addition | 0.002280 | 0.013661 | 5.99x |
-| 6 | Multiplication | 0.005234 | 0.029041 | 5.55x |
-| 13 | Addition | 0.002247 | 0.013535 | 6.03x |
-| 13 | Multiplication | 0.005238 | 0.028993 | 5.53x |
+The library is slightly faster through index 60; SymPy is faster at indices
+100 and 120.
 
 ### Multiplicative inversion
 
-| d | Library (ms) | SymPy (ms) | Speed-up |
+| n | Degree | Library (ms) | SymPy (ms) | Speedup |
+|---:|---:|---:|---:|---:|
+| 5 | 4 | 0.118685 | 0.123654 | 1.042x |
+| 10 | 4 | 0.154948 | 0.150189 | 0.969x |
+| 20 | 8 | 0.466611 | 0.370824 | 0.795x |
+| 30 | 8 | 0.542473 | 0.419218 | 0.773x |
+| 60 | 16 | 3.021690 | 2.029689 | 0.672x |
+| 100 | 40 | 9.955452 | 5.862641 | 0.589x |
+| 120 | 32 | 35.115551 | 20.596880 | 0.587x |
+
+Inversion is close to SymPy at degree four, but SymPy is faster in all
+higher-degree cases. The results identify possible optimisation areas,
+not correctness problems.
+
+Reproduction: `python benchmarks/benchmark_cyclotomic.py`
+
+## Quadratic fields
+
+Exact arithmetic in quadratic fields is compared with SymPy. The tested
+radicands are 2, 5, -1, -3, 6 and 13. Five repetitions are performed,
+with 1,000 calls per measurement and garbage collection before timing.
+The median time per call is reported. Exact results are checked against
+SymPy before timing. SymPy timings include its polynomial reduction and
+conversion back to coefficient pairs, while the library uses direct
+coordinate formulae.
+
+### Addition and multiplication
+
+| d | Operation | Library (ms) | SymPy (ms) | Speedup |
+|---:|---|---:|---:|---:|
+| 2 | Addition | 0.002357 | 0.014737 | 6.253x |
+| 2 | Multiplication | 0.005636 | 0.030881 | 5.480x |
+| 5 | Addition | 0.002410 | 0.014738 | 6.116x |
+| 5 | Multiplication | 0.005782 | 0.030688 | 5.308x |
+| -1 | Addition | 0.002274 | 0.014570 | 6.406x |
+| -1 | Multiplication | 0.005926 | 0.031186 | 5.263x |
+| -3 | Addition | 0.002360 | 0.015136 | 6.415x |
+| -3 | Multiplication | 0.005653 | 0.030239 | 5.350x |
+| 6 | Addition | 0.002462 | 0.016608 | 6.745x |
+| 6 | Multiplication | 0.005718 | 0.031031 | 5.427x |
+| 13 | Addition | 0.002443 | 0.014521 | 5.944x |
+| 13 | Multiplication | 0.005901 | 0.032585 | 5.522x |
+
+### Multiplicative inversion
+
+| d | Library (ms) | SymPy (ms) | Speedup |
 |---:|---:|---:|---:|
-| 2 | 0.006545 | 0.075246 | 11.50x |
-| 5 | 0.006578 | 0.077247 | 11.74x |
-| -1 | 0.006325 | 0.075244 | 11.90x |
-| -3 | 0.006452 | 0.075491 | 11.70x |
-| 6 | 0.006570 | 0.077163 | 11.74x |
-| 13 | 0.006608 | 0.076947 | 11.65x |
+| 2 | 0.007469 | 0.082698 | 11.072x |
+| 5 | 0.007253 | 0.084064 | 11.591x |
+| -1 | 0.006989 | 0.081661 | 11.685x |
+| -3 | 0.007011 | 0.082175 | 11.720x |
+| 6 | 0.007356 | 0.083067 | 11.293x |
+| 13 | 0.007141 | 0.082623 | 11.571x |
 
-### Observations
+The library is faster in all tested operations and radicands. These
+measurements compare complete API workflows and do not establish general
+performance superiority over SymPy.
 
-In these measurements, the library is faster than SymPy for every tested operation and radicand. Addition is approximately 5.9–6.1 times faster, multiplication 5.5–5.7 times faster, and inversion 11.5–11.9 times faster.
+Reproduction: `python benchmarks/benchmark_quadratic_field.py`
 
-The results reflect the compact coordinate representation and direct arithmetic formulae used by the library. They do not establish general performance superiority over SymPy: the comparison is limited to these inputs, operations and benchmark environment.
+## Minimal polynomials in quadratic and cyclotomic fields
 
-Reproduce the benchmark with `python benchmarks/benchmark_quadratic_field.py`.
+This benchmark compares the library's exact minimal-polynomial functions
+with SymPy 1.14.0. It contains six quadratic and seven cyclotomic cases.
+Five repetitions of three calls are measured; the median time per call
+is reported in milliseconds. Element construction and conversion of
+SymPy results into coefficient tuples are excluded from timing.
+
+The ambient field degree and the degree of the element's minimal polynomial
+are reported separately. The following results are retained from the
+previous recorded benchmark run; this benchmark was not part of the latest
+27-script execution batch.
+
+### Quadratic fields
+
+| Element | Field degree | Element degree | Library (ms) | SymPy (ms) | Speedup |
+|---|---:|---:|---:|---:|---:|
+| $$\sqrt2$$ | 2 | 2 | 0.0033 | 0.7172 | 219.008x |
+| $$1+2\sqrt3$$ | 2 | 2 | 0.0032 | 0.9581 | 298.430x |
+| $$(1+\sqrt5)/2$$ | 2 | 2 | 0.0084 | 1.7267 | 204.912x |
+| $$3+2\sqrt7$$ | 2 | 2 | 0.0033 | 1.4536 | 437.267x |
+| $$3$$ in $$\mathbb{Q}(\sqrt7)$$ | 2 | 1 | 0.0015 | 0.1566 | 103.486x |
+| $$2+(3/2)i$$ | 2 | 2 | 0.0063 | 4.1617 | 665.698x |
+
+### Cyclotomic fields
+
+| Element | Field degree | Element degree | Library (ms) | SymPy (ms) | Speedup |
+|---|---:|---:|---:|---:|---:|
+| $$\zeta_5$$ | 4 | 4 | 0.5401 | 2.5770 | 4.771x |
+| $$\zeta_5+\zeta_5^{-1}$$ | 4 | 2 | 0.5486 | 14.5494 | 26.520x |
+| $$\zeta_8$$ | 4 | 4 | 0.5229 | 0.1914 | 0.366x |
+| $$\zeta_8+\zeta_8^{-1}$$ | 4 | 2 | 0.5491 | 6.6643 | 12.136x |
+| $$\zeta_{12}+\zeta_{12}^{-1}$$ | 4 | 2 | 0.6945 | 8.5797 | 12.354x |
+| $$\zeta_{15}$$ | 8 | 8 | 6.2437 | 6.5839 | 1.054x |
+| $$\zeta_{20}+\zeta_{20}^{-1}$$ | 8 | 4 | 6.7797 | 106.6693 | 15.734x |
+
+The library is faster in all six recorded quadratic cases. In the
+cyclotomic cases it is faster in six of seven; SymPy is faster for
+$$\zeta_8$$, and the timings are close for $$\zeta_{15}$$. These results
+compare the library's specialised algorithms with SymPy's general
+minimal-polynomial machinery and should not be interpreted as a general
+algorithmic ranking.
+
+Reproduction: `python benchmarks/benchmark_minimal_polynomial.py`
+
+## Overall observations
+
+The latest measurements show strong results for several specialised
+operations, including Jacobi and Legendre symbols, quadratic-field
+arithmetic, cached cyclotomic polynomial lookup and the sieve.
+
+Other comparisons are mixed. Python's built-in functions outperform the
+library's GCD, LCM, modular exponentiation and modular inverse operations
+in the tested cases. SymPy is faster for several higher-degree cyclotomic
+operations, for the tested probabilistic primality cases, and for some
+factorisation inputs. Multiplicative-order performance is broadly
+comparable to SymPy, while primitive-root enumeration is slower.
+
+These observations are limited to the specific inputs, software versions,
+measurement procedures and execution environment documented above.
+They are useful for identifying optimisation opportunities, but they do
+not establish universal performance guarantees.
