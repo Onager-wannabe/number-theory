@@ -310,11 +310,16 @@ and existing documentation.
 - Exact representation and arithmetic in cyclotomic fields.
 - Galois conjugates, field trace and field norm.
 
-The conjugate, trace and norm additions are part of the current
-working milestone and should be treated as complete after their
-changes have been reviewed and committed.
+### 5.4 Minimal polynomials in represented number fields
 
-### 5.4 Documentation and benchmarks
+- Exact minimal polynomials over $$\mathbb{Q}$$ for represented
+  quadratic-field elements.
+- Exact minimal polynomials over $$\mathbb{Q}$$ for represented
+  cyclotomic-field elements.
+- Tests, practical examples, benchmark comparisons and mathematical
+  documentation.
+
+### 5.5 Documentation and benchmarks
 
 The repository contains mathematical documentation for the principal
 implemented topics, together with a mathematical foundations document
@@ -324,8 +329,8 @@ and a separate benchmark document.
 
 Quadratic and cyclotomic fields now share a comparable foundation
 for exact field-element representation and arithmetic, conjugates,
-trace and norm. They are not yet equally developed in all aspects
-of algebraic number theory.
+trace, norm and minimal polynomials of represented elements. They
+are not yet equally developed in all aspects of algebraic number theory.
 
 Quadratic fields currently have additional functionality concerning
 discriminants, integral bases, quadratic integers and prime splitting.
@@ -337,8 +342,8 @@ multiplication, as well as conjugates, trace and norm.
 
 The following are not yet general features of the library:
 
-- General minimal-polynomial computation for arbitrary algebraic
-  elements.
+- Minimal-polynomial computation for arbitrary algebraic elements
+  outside the implemented quadratic and cyclotomic representations.
 - Field inverses in general number fields beyond the implemented
   cyclotomic case, and field composita.
 - General rings of integers and ideal arithmetic.
@@ -390,22 +395,48 @@ Completion criteria:
 This milestone does not introduce a general abstract algebra framework.
 Further development should be agreed after the review.
 
-### 7.2 Develop algebraic number functionality
+### 7.2 Completed: Minimal polynomials in represented fields
 
-- Minimal polynomials of represented algebraic elements.
+This milestone implements exact minimal-polynomial computation over
+$$\mathbb{Q}$$ for elements represented in the existing quadratic
+and cyclotomic fields.
+
+The quadratic implementation uses the trace-and-norm formula.
+The cyclotomic implementation forms the product over distinct
+Galois conjugates, using exact rational arithmetic.
+
+The work includes public API exports, mathematical tests, standalone
+examples, a SymPy comparison benchmark and updates to the mathematical
+and API documentation.
+
+The implementation is deliberately limited to these field
+representations. It does not introduce a general algebraic-number
+system or a universal minimal-polynomial algorithm.
+
+Completion criteria:
+
+- Implement and export both minimal-polynomial functions.
+- Test rational elements and elements of full and proper subfield degree.
+- Provide working examples for both field types.
+- Benchmark against SymPy and document methodology and limitations.
+- Update the mathematical documentation, README and project plan.
+- Run the full test suite and quality checks.
+
+### 7.3 Develop algebraic number functionality
+
 - Resultants and discriminants.
 - Algebraic integers and rings of integers.
 - More systematic treatment of embeddings and field extensions.
 - Ideals, ideal factorisation and class groups.
 - Galois theory where supported by concrete examples.
 
-### 7.3 Extend Diophantine methods
+### 7.4 Extend Diophantine methods
 
 - Further classes of Diophantine equations.
 - Connections between equations and arithmetic in number fields.
 - Selected examples leading towards elliptic curves.
 
-### 7.4 Develop analytic number theory
+### 7.5 Develop analytic number theory
 
 - Dirichlet convolution.
 - Summatory arithmetic functions.
@@ -413,7 +444,7 @@ Further development should be agreed after the review.
 - Zeta and L-functions.
 - Prime-counting functions and the prime number theorem.
 
-### 7.5 Specialised topics
+### 7.6 Specialised topics
 
 Potential later topics include additive number theory, partitions,
 Ramanujan sums, sieve theory, modular forms and elliptic curves.

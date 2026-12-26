@@ -312,3 +312,35 @@ def cyclotomic_field_norm(
         raise ArithmeticError("The field norm is not rational.")
 
     return product[0]
+
+
+def cyclotomic_field_minimal_polynomial(
+    n: int,
+    alpha: tuple[int | Fraction, ...],
+) -> tuple[Fraction, ...]:
+    """Return the minimal polynomial over Q in ascending coefficient order."""
+    conjugates = tuple(dict.fromkeys(cyclotomic_field_conjugates(n, alpha)))
+    zero = (Fraction(0),)
+    polynomial = [(Fraction(1),)]
+
+    for root in conjugates:
+        product = [zero for _ in range(len(polynomial) + 1)]
+
+        for degree, coefficient in enumerate(polynomial):
+            product[degree + 1] = cyclotomic_field_add(
+                n, product[degree + 1], coefficient
+            )
+
+            scaled_root = cyclotomic_field_multiply(n, coefficient, root)
+            negative = tuple(-value for value in scaled_root)
+            product[degree] = cyclotomic_field_add(n, product[degree], negative)
+
+        polynomial = product
+
+    rational_coefficients = []
+    for coefficient in polynomial:
+        if any(value != 0 for value in coefficient[1:]):
+            raise ArithmeticError("A minimal polynomial coefficient is not rational.")
+        rational_coefficients.append(coefficient[0])
+
+    return tuple(rational_coefficients)

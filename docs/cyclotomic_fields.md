@@ -403,3 +403,85 @@ All calculations use exact rational arithmetic. The index and
 coefficient validation rules are the same as for the other
 cyclotomic field operations. The case $$n=1$$ is supported and
 corresponds to the trivial extension $$\mathbb{Q}/\mathbb{Q}$$.
+
+### 7.6 Minimal polynomials
+
+Let
+
+$$
+K_n=\mathbb{Q}(\zeta_n)
+$$
+
+and let $$\alpha\in K_n$$. The Galois group is identified with
+the invertible residue classes modulo $$n$$. Its automorphisms
+act by
+
+$$
+\sigma_a(\zeta_n)=\zeta_n^a,
+\qquad \gcd(a,n)=1.
+$$
+
+The minimal polynomial of $$\alpha$$ over $$\mathbb{Q}$$ is
+the product over its distinct Galois conjugates:
+
+$$
+m_\alpha(x)
+=
+\prod_{\beta\in\operatorname{Orb}(\alpha)}
+(x-\beta),
+$$
+
+where
+
+$$
+\operatorname{Orb}(\alpha)
+=
+\{\sigma_a(\alpha):a\in(\mathbb{Z}/n\mathbb{Z})^\times\}
+$$
+
+is a set, so repeated conjugate values occur only once.
+
+This distinction matters because different automorphisms can fix
+the same element. The number of distinct conjugates is the degree
+of the minimal polynomial and can be strictly smaller than
+the degree $$\varphi(n)$$ of the ambient cyclotomic field.
+
+For example, in $$\mathbb{Q}(\zeta_5)$$,
+
+$$
+\alpha=\zeta_5+\zeta_5^{-1}
+$$
+
+has only two distinct conjugates. Its minimal polynomial is
+
+$$
+x^2+x-1,
+$$
+
+although the ambient field has degree four.
+
+Other examples include
+
+$$
+\begin{aligned}
+m_{\zeta_8}(x)&=x^4+1,\\
+m_{\zeta_8+\zeta_8^{-1}}(x)&=x^2-2,\\
+m_{\zeta_{12}+\zeta_{12}^{-1}}(x)&=x^2-3.
+\end{aligned}
+$$
+
+### Python API
+
+`cyclotomic_field_minimal_polynomial(n, alpha)` returns the
+coefficients of the monic minimal polynomial over
+$$\mathbb{Q}$$ in ascending order, as a tuple of
+`fractions.Fraction` values.
+
+The implementation obtains the Galois conjugates, removes
+duplicate field-element representations, and forms the product
+of the corresponding linear factors using exact field arithmetic.
+It verifies that the resulting coefficients are rational.
+
+All calculations are exact. The function uses the same index
+and coefficient validation rules as the other cyclotomic-field
+operations. The case $$n=1$$ is supported.

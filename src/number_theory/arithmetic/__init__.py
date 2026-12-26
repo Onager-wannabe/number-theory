@@ -10,6 +10,7 @@ from number_theory.arithmetic.cyclotomic_field import (
     cyclotomic_field_conjugates,
     cyclotomic_field_degree,
     cyclotomic_field_inverse,
+    cyclotomic_field_minimal_polynomial,
     cyclotomic_field_multiply,
     cyclotomic_field_norm,
     cyclotomic_field_reduce,
@@ -41,6 +42,7 @@ from number_theory.arithmetic.pell import (
     pell_fundamental_solution,
     pell_solutions,
 )
+from number_theory.arithmetic.polynomial import format_polynomial
 from number_theory.arithmetic.primality import (
     is_prime,
     is_probable_prime,
@@ -53,6 +55,7 @@ from number_theory.arithmetic.quadratic_field import (
     quadratic_field_discriminant,
     quadratic_field_integral_basis,
     quadratic_field_inverse,
+    quadratic_field_minimal_polynomial,
     quadratic_field_multiply,
     quadratic_field_norm,
     quadratic_field_prime_splitting,
@@ -77,6 +80,7 @@ __all__ = [
     "cyclotomic_polynomial",
     "cyclotomic_field_reduce",
     "cyclotomic_field_multiply",
+    "cyclotomic_field_minimal_polynomial",
     "cyclotomic_field_degree",
     "cyclotomic_field_inverse",
     "cyclotomic_field_add",
@@ -84,6 +88,7 @@ __all__ = [
     "cyclotomic_field_norm",
     "cyclotomic_field_trace",
     "euler_totient",
+    "format_polynomial",
     "factorial_valuation",
     "extended_gcd",
     "gcd_euclidean",
@@ -114,6 +119,7 @@ __all__ = [
     "quadratic_field_multiply",
     "quadratic_field_discriminant",
     "quadratic_field_integral_basis",
+    "quadratic_field_minimal_polynomial",
     "quadratic_field_norm",
     "quadratic_field_prime_splitting",
     "quadratic_field_trace",

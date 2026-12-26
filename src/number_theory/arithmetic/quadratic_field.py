@@ -73,6 +73,22 @@ def quadratic_field_norm(
     return a * a - d * b * b
 
 
+def quadratic_field_minimal_polynomial(
+    d: int,
+    element: tuple[int | Fraction, int | Fraction],
+) -> tuple[Fraction, ...]:
+    """Return the minimal polynomial over Q in ascending coefficient order."""
+    _validate_radicand(d)
+    a, b = _validate_element(element)
+
+    if b == 0:
+        return (Fraction(-a), Fraction(1))
+
+    trace = quadratic_field_trace(d, element)
+    norm = quadratic_field_norm(d, element)
+    return (Fraction(norm), Fraction(-trace), Fraction(1))
+
+
 def _validate_integral_element(element: tuple[int, int]) -> tuple[int, int]:
     if not isinstance(element, tuple) or len(element) != 2:
         raise TypeError("element must be a pair (x, y).")

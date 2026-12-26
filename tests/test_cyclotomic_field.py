@@ -9,6 +9,7 @@ from number_theory import (
     cyclotomic_field_conjugates,
     cyclotomic_field_degree,
     cyclotomic_field_inverse,
+    cyclotomic_field_minimal_polynomial,
     cyclotomic_field_multiply,
     cyclotomic_field_norm,
     cyclotomic_field_reduce,
@@ -311,3 +312,58 @@ def test_cyclotomic_field_inverse_rejects_invalid_coefficients(
 ) -> None:
     with pytest.raises(TypeError):
         cyclotomic_field_inverse(5, alpha)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("n", "alpha", "expected"),
+    [
+        (1, (3, 2), (Fraction(-5), Fraction(1))),
+        (3, (0, 1), (Fraction(1), Fraction(1), Fraction(1))),
+        (5, (0, 1), (Fraction(1),) * 5),
+        (5, (-1, 0, -1, -1), (Fraction(-1), Fraction(1), Fraction(1))),
+        (8, (0, 1), (Fraction(1), Fraction(0), Fraction(0), Fraction(0), Fraction(1))),
+        (8, (0, 1, 0, -1), (Fraction(-2), Fraction(0), Fraction(1))),
+        (12, (0, 2, 0, -1), (Fraction(-3), Fraction(0), Fraction(1))),
+        (
+            15,
+            (0, 1),
+            (
+                Fraction(1),
+                Fraction(-1),
+                Fraction(0),
+                Fraction(1),
+                Fraction(-1),
+                Fraction(1),
+                Fraction(0),
+                Fraction(-1),
+                Fraction(1),
+            ),
+        ),
+    ],
+)
+def test_cyclotomic_field_minimal_polynomial(n, alpha, expected):
+    assert cyclotomic_field_minimal_polynomial(n, alpha) == expected
+
+
+@pytest.mark.parametrize(
+    ("n", "alpha", "expected"),
+    [
+        (1, (Fraction(7, 3),), (Fraction(-7, 3), Fraction(1))),
+        (5, (2,), (Fraction(-2), Fraction(1))),
+        (8, (Fraction(0),), (Fraction(0), Fraction(1))),
+    ],
+)
+def test_cyclotomic_field_minimal_polynomial_of_rational_elements(n, alpha, expected):
+    assert cyclotomic_field_minimal_polynomial(n, alpha) == expected
+
+
+@pytest.mark.parametrize("n", [0, -1])
+def test_cyclotomic_field_minimal_polynomial_rejects_invalid_index(n):
+    with pytest.raises(ValueError):
+        cyclotomic_field_minimal_polynomial(n, (0, 1))
+
+
+@pytest.mark.parametrize("alpha", [(1.5,), (True,), [1, 2]])
+def test_cyclotomic_field_minimal_polynomial_rejects_invalid_coefficients(alpha):
+    with pytest.raises(TypeError):
+        cyclotomic_field_minimal_polynomial(5, alpha)

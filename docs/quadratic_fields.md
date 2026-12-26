@@ -543,3 +543,96 @@ The function is exported from both `number_theory` and
 The implementation uses the discriminant and the Jacobi symbol for odd
 primes, and the discriminant modulo 8 for the prime 2. Its mathematical
 basis is the splitting criterion for quadratic extensions.
+
+## 11. Minimal polynomials
+
+Let
+
+$$
+K=\mathbb{Q}(\sqrt d)
+$$
+
+and let
+
+$$
+\alpha=a+b\sqrt d,\qquad a,b\in\mathbb{Q}.
+$$
+
+The minimal polynomial of an algebraic element over
+$$\mathbb{Q}$$ is the unique monic irreducible polynomial
+in $$\mathbb{Q}[x]$$ having that element as a root.
+
+If $$b=0$$, the element is rational and its minimal polynomial is
+
+$$
+m_\alpha(x)=x-a.
+$$
+
+If $$b\ne0$$, the two Galois conjugates are
+
+$$
+\alpha=a+b\sqrt d,
+\qquad
+\overline{\alpha}=a-b\sqrt d.
+$$
+
+Their product gives
+
+$$
+\begin{aligned}
+m_\alpha(x)
+&=(x-\alpha)(x-\overline{\alpha})\\
+&=x^2-\operatorname{Tr}(\alpha)x+N(\alpha).
+\end{aligned}
+$$
+
+Consequently,
+
+$$
+m_\alpha(x)
+=x^2-2ax+(a^2-db^2).
+$$
+
+The degree of the minimal polynomial is therefore either one or two.
+In particular, it can be smaller than the degree of the ambient field.
+
+### Examples
+
+For $$\alpha=3+2\sqrt7$$, the minimal polynomial is
+
+$$
+x^2-6x-19.
+$$
+
+For the rational element $$\alpha=3$$ in the same field, it is
+
+$$
+x-3.
+$$
+
+For $$\alpha=(1+\sqrt5)/2$$, it is
+
+$$
+x^2-x-1.
+$$
+
+### Python API
+
+`quadratic_field_minimal_polynomial(d, element)` returns the
+coefficients of the monic minimal polynomial in ascending order,
+as a tuple of `fractions.Fraction` values.
+
+For example, the polynomial
+
+$$
+x^2-6x-19
+$$
+
+is returned as
+
+`(Fraction(-19), Fraction(-6), Fraction(1))`.
+
+The function uses exact rational arithmetic. It validates the
+radicand and element coefficients according to the same rules as
+the other quadratic-field operations. Floating-point coefficients
+and Boolean values are rejected.

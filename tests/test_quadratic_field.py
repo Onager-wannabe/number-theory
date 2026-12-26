@@ -399,3 +399,48 @@ def test_new_quadratic_field_operations_validate_inputs(function_name):
             operation(2, [1, 2])
         else:
             operation(2, [1, 2], (3, 4))
+
+
+@pytest.mark.parametrize(
+    ("d", "element", "expected"),
+    [
+        (2, (0, 1), (Fraction(-2), Fraction(0), Fraction(1))),
+        (3, (1, 2), (Fraction(-11), Fraction(-2), Fraction(1))),
+        (
+            5,
+            (Fraction(1, 2), Fraction(1, 2)),
+            (Fraction(-1), Fraction(-1), Fraction(1)),
+        ),
+        (7, (3, 0), (Fraction(-3), Fraction(1))),
+        (-1, (0, 1), (Fraction(1), Fraction(0), Fraction(1))),
+        (-1, (2, Fraction(3, 2)), (Fraction(25, 4), Fraction(-4), Fraction(1))),
+    ],
+)
+def test_quadratic_field_minimal_polynomial(d, element, expected):
+    from number_theory import quadratic_field_minimal_polynomial
+
+    assert quadratic_field_minimal_polynomial(d, element) == expected
+
+
+@pytest.mark.parametrize("element", [(0, 0), (Fraction(7, 3), 0)])
+def test_quadratic_field_minimal_polynomial_of_rational_elements(element):
+    from number_theory import quadratic_field_minimal_polynomial
+
+    a = Fraction(element[0])
+    assert quadratic_field_minimal_polynomial(2, element) == (
+        -a,
+        Fraction(1),
+    )
+
+
+def test_quadratic_field_minimal_polynomial_rejects_invalid_input():
+    from number_theory import quadratic_field_minimal_polynomial
+
+    with pytest.raises(ValueError):
+        quadratic_field_minimal_polynomial(4, (1, 1))
+
+    with pytest.raises(TypeError):
+        quadratic_field_minimal_polynomial(2, (1, True))
+
+    with pytest.raises(TypeError):
+        quadratic_field_minimal_polynomial(2, (1.5, 1))

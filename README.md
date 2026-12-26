@@ -42,12 +42,18 @@ algorithmic behaviour.
 - Arithmetic in cyclotomic fields represented using rational coefficients.
 - Polynomial reduction modulo cyclotomic polynomials.
 - Galois conjugates, field traces and field norms.
+- Exact minimal polynomials for represented elements in quadratic and
+  cyclotomic fields.
 - Multiplicative inverses in cyclotomic fields using the polynomial
   extended Euclidean algorithm.
 
 The cyclotomic implementation represents elements of
 $$\mathbb{Q}(\zeta_n)$$ as rational polynomials modulo the
 cyclotomic polynomial $$\Phi_n$$.
+
+The minimal-polynomial functions return exact monic polynomials over
+$$\mathbb{Q}$$ as ascending tuples of rational coefficients. Their
+scope is limited to elements in the implemented field representations.
 
 ## Installation
 
@@ -72,6 +78,8 @@ API and selected mathematical algorithms. Examples include:
 - `factorisation_example.py`
 - `fermat_factorisation_example.py`
 - `cyclotomic_field_example.py`
+- `quadratic_minimal_polynomial_example.py`
+- `cyclotomic_minimal_polynomial_example.py`
 
 Run an example from the repository root with
 `python examples/fermat_factorisation_example.py`.
