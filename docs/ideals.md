@@ -213,7 +213,178 @@ $$
 
 This identity provides an independent test for principal ideals.
 
-## 7. Worked example
+## 7. Fractional ideals and inverse ideals
+
+A fractional ideal is represented as an integral ideal divided by a positive integer. If $$A$$ is an integral ideal and $$m$$ is a positive integer, the corresponding fractional ideal is
+
+$$
+J=\frac{A}{m}.
+$$
+
+Its norm is
+
+$$
+N(J)=\frac{N(A)}{m^2}.
+$$
+
+The representation is normalised by cancelling common factors shared by the numerator's HNF parameters and the denominator.
+
+Membership is exact. For an element with rational coordinates, multiplication by the denominator must produce integral coordinates belonging to the numerator ideal. Floating-point coordinates are rejected.
+
+For a non-zero integral ideal $$I$$, the inverse is given by
+
+$$
+I^{-1}=\frac{\overline I}{N(I)}.
+$$
+
+Here $$\overline I$$ is the conjugate ideal. The defining identity is
+
+$$
+II^{-1}=\mathcal O_K.
+$$
+
+The implementation constructs the conjugate lattice and divides it by the integral ideal norm. Fractional products multiply the integral numerators and denominators, then normalise the result.
+
+## 8. Prime ideals and rational-prime splitting
+
+Let $p$ be a rational prime. The factorisation of the principal ideal $(p)$ is determined by the splitting of $p$ in the quadratic field.
+
+The minimal polynomial of the integral-basis generator is
+
+$$
+f(X)=X^2-uX-t,
+$$
+
+where $\omega^2=t+u\omega$. Its discriminant is the field discriminant $D=u^2+4t$.
+
+For odd $p$, the splitting type is determined by the Legendre symbol $(D/p)$:
+
+- If $(D/p)=-1$, then $p$ is inert and $(p)$ itself is a prime ideal of norm $p^2$.
+- If $(D/p)=1$, then $p$ splits into two distinct prime ideals, each of norm $p$.
+- If $p$ divides $D$, then $p$ is ramified and there is one prime ideal of norm $p$, occurring with exponent two.
+
+The prime ideals above $p$ are obtained from the roots of $f(X)$ modulo $p$. For a root $r$, the corresponding ideal is
+
+$$
+\mathfrak p_r=(p,\omega-r).
+$$
+
+In the HNF representation used by this library, this ideal has parameters $(p,(-r)\bmod p,1)$.
+
+For odd split or ramified primes, the roots are computed using a modular square root of the discriminant. The implementation uses the Tonelli–Shanks algorithm when required. The case $p=2$ is handled by direct evaluation of the minimal polynomial modulo $2$.
+
+The public function `quadratic_prime_ideal_factorisation(d, p)` returns a tuple of `(ideal, exponent)` pairs. Thus the inert case returns `((P, 1),)`, the split case returns two prime ideals with exponent one, and the ramified case returns one prime ideal with exponent two. In every case, the product of the returned ideals, counted with their exponents, is the principal ideal $(p)$.
+
+The implementation is tested on representative real and imaginary quadratic rings. In addition, an independent systematic check verifies 3,025 combinations of square-free radicands $d$ with $-100\leq d\leq100$ and rational primes $p<100$. For each combination, the splitting type, exponents, and reconstructed ideal product are checked.
+
+## 9. Prime-ideal factorisation of integral ideals
+
+The prime ideals above rational primes provide the building blocks for factoring arbitrary non-zero integral ideals in the supported quadratic rings.
+
+The rings considered here are full rings of integers of quadratic number fields. They are Dedekind domains, so every non-zero integral ideal has a unique factorisation into non-zero prime ideals:
+
+$$
+I=\prod_{\mathfrak p}\mathfrak p^{e_{\mathfrak p}},
+$$
+
+where the exponents are non-negative integers and only finitely many are non-zero. This theorem concerns ideals, not elements: unique factorisation of elements need not hold.
+
+The public function `quadratic_ideal_prime_factorisation(ideal)` computes this factorisation and returns a tuple of `(prime_ideal, exponent)` pairs.
+
+### Determining the prime ideals
+
+The absolute ideal norm is multiplicative. Consequently, if a prime ideal $\mathfrak p$ occurs in the factorisation of $I$, the rational prime below $\mathfrak p$ divides $N(I)$. The algorithm therefore starts by factoring the positive integer $N(I)$.
+
+For each rational prime $p$ dividing $N(I)$, it obtains the prime ideals above $p$ using `quadratic_prime_ideal_factorisation(d, p)`. These are precisely the possible prime-ideal factors lying above the rational prime $p$.
+
+### Determining the exponents
+
+For a prime ideal $\mathfrak p$, its exponent in the factorisation of $I$ is the largest integer $e\geq0$ such that
+
+$$
+I\subseteq\mathfrak p^e.
+$$
+
+This follows from unique prime-ideal factorisation: the inclusion holds exactly when the exponent of $\mathfrak p$ in $I$ is at least $e$.
+
+The implementation constructs successive powers by exact ideal multiplication and tests inclusion using the two HNF lattice generators of $I$. Since
+
+$$
+N(\mathfrak p^e)=N(\mathfrak p)^e,
+$$
+
+the norm gives a finite upper bound: a power whose norm exceeds $N(I)$ cannot contain $I$. Only positive exponents are included in the returned tuple.
+
+The algorithm handles inert, split, and ramified rational primes uniformly. In the inert case the prime ideal above $p$ has norm $p^2$; in the split and ramified cases the prime ideals have norm $p$. Their different splitting exponents are already accounted for by the prime ideals returned by `quadratic_prime_ideal_factorisation`.
+
+### Reconstruction and the unit ideal
+
+After determining all non-zero exponents, the implementation multiplies the corresponding prime ideals, with each factor repeated according to its exponent. It compares the resulting canonical HNF representation with the input ideal. A mismatch raises `ArithmeticError`, rather than returning an unverified factorisation.
+
+The unit ideal has norm one and no prime factors. Its prime-ideal factorisation is therefore the empty tuple, `()`.
+
+The result is deterministic: rational primes are processed in increasing order, and prime ideals above each rational prime retain the order returned by the rational-prime factorisation routine.
+
+The implementation applies to the full quadratic rings of integers represented by this library. It does not claim to factor ideals in arbitrary non-maximal quadratic orders.
+
+## 10. Implemented public API
+
+The public interface provides the following immutable representations and operations.
+
+Integral ideals:
+
+- `QuadraticIdeal(d, a, b, c)`: construct a canonical non-zero integral ideal.
+- `quadratic_ideal_contains(ideal, element)`: test integral ideal membership.
+- `quadratic_ideal_norm(ideal)`: return the absolute ideal norm.
+- `quadratic_principal_ideal(d, element)`: construct a principal ideal generated by a non-zero algebraic integer.
+- `quadratic_ideal_sum(first, second)`: construct the sum of two integral ideals in the same quadratic field.
+- `quadratic_ideal_product(first, second)`: construct the product of two integral ideals in the same quadratic field.
+- `quadratic_ideal_prime_factorisation(ideal)`: factor a non-zero integral ideal into prime ideals, returning `(prime_ideal, exponent)` pairs.
+
+Fractional ideals:
+
+- `FractionalQuadraticIdeal(numerator, denominator)`: construct a fractional ideal from an integral ideal and a positive integer denominator.
+- `quadratic_fractional_ideal_contains(ideal, element)`: test membership using exact integral or rational coordinates.
+- `quadratic_ideal_inverse(ideal)`: construct the inverse of a non-zero integral ideal.
+- `quadratic_fractional_ideal_product(first, second)`: multiply two fractional ideals in the same quadratic field.
+
+The representation is immutable. Operations on ideals from different quadratic fields raise `ValueError`. Invalid ideal arguments raise `TypeError`; a zero principal-ideal generator raises `ValueError`. Denominators must be positive integers, and booleans are rejected.
+
+## 11. Mathematical invariants and tests
+
+The test suite verifies:
+
+- Canonical HNF parameter constraints and rejection of invalid radicands.
+- Closure under multiplication by ω.
+- Membership of ideal generators and arbitrary integer combinations.
+- Rejection of elements outside the lattice and invalid coordinate types.
+- Agreement between the integral ideal norm and the HNF determinant.
+- The principal-ideal norm identity.
+- Correct construction of principal ideals.
+- Canonical HNF results for ideal sums and products.
+- Commutativity of ideal addition and multiplication.
+- Associativity of ideal multiplication.
+- Multiplicativity of the integral ideal norm under ideal products.
+- Membership of expected generators in sums and products.
+- Normalisation of fractional ideal numerator and denominator.
+- Exact rational-coordinate membership in fractional ideals.
+- Fractional norm scaling by the square of the denominator.
+- The inverse identity $$II^{-1}=\mathcal O_K$$ for principal and non-principal ideals.
+- Fractional ideal product normalisation and identity behaviour.
+- Prime-ideal factorisation for inert, split, and ramified rational primes.
+- Verification that the returned prime ideals multiply, with their stated exponents, to the principal ideal $(p)$.
+- Unique prime-ideal factorisation of the unit ideal, non-principal ideals, rational prime ideals, and mixed products.
+- Correct exponent determination by ideal inclusion and exact reconstruction of the original HNF ideal.
+- Rejection of invalid input to the integral ideal factorisation function.
+- Correct prime-ideal norms and exponents in representative real and imaginary quadratic rings.
+- Public exports from both `number_theory` and `number_theory.arithmetic`.
+
+Independent integer-coordinate calculations verify lattice membership and ideal closure. Principal-ideal norms are compared with the absolute field norm of the generator. Fractional ideal identities are tested using exact integer and rational arithmetic.
+
+## 12. Worked examples and benchmarks
+
+### Worked example
+
 
 Consider the quadratic field
 
@@ -271,127 +442,14 @@ $$
 
 This example also illustrates how the HNF representation gives a direct membership test and norm calculation.
 
-## 8. Fractional ideals and inverse ideals
-
-A fractional ideal is represented as an integral ideal divided by a positive integer. If $$A$$ is an integral ideal and $$m$$ is a positive integer, the corresponding fractional ideal is
-
-$$
-J=\frac{A}{m}.
-$$
-
-Its norm is
-
-$$
-N(J)=\frac{N(A)}{m^2}.
-$$
-
-The representation is normalised by cancelling common factors shared by the numerator's HNF parameters and the denominator.
-
-Membership is exact. For an element with rational coordinates, multiplication by the denominator must produce integral coordinates belonging to the numerator ideal. Floating-point coordinates are rejected.
-
-For a non-zero integral ideal $$I$$, the inverse is given by
-
-$$
-I^{-1}=\frac{\overline I}{N(I)}.
-$$
-
-Here $$\overline I$$ is the conjugate ideal. The defining identity is
-
-$$
-II^{-1}=\mathcal O_K.
-$$
-
-The implementation constructs the conjugate lattice and divides it by the integral ideal norm. Fractional products multiply the integral numerators and denominators, then normalise the result.
-
-## 9. Prime ideals and rational-prime splitting
-
-Let $p$ be a rational prime. The factorisation of the principal ideal $(p)$ is determined by the splitting of $p$ in the quadratic field.
-
-The minimal polynomial of the integral-basis generator is
-
-$$
-f(X)=X^2-uX-t,
-$$
-
-where $\omega^2=t+u\omega$. Its discriminant is the field discriminant $D=u^2+4t$.
-
-For odd $p$, the splitting type is determined by the Legendre symbol $(D/p)$:
-
-- If $(D/p)=-1$, then $p$ is inert and $(p)$ itself is a prime ideal of norm $p^2$.
-- If $(D/p)=1$, then $p$ splits into two distinct prime ideals, each of norm $p$.
-- If $p$ divides $D$, then $p$ is ramified and there is one prime ideal of norm $p$, occurring with exponent two.
-
-The prime ideals above $p$ are obtained from the roots of $f(X)$ modulo $p$. For a root $r$, the corresponding ideal is
-
-$$
-\mathfrak p_r=(p,\omega-r).
-$$
-
-In the HNF representation used by this library, this ideal has parameters $(p,(-r)\bmod p,1)$.
-
-For odd split or ramified primes, the roots are computed using a modular square root of the discriminant. The implementation uses the Tonelli–Shanks algorithm when required. The case $p=2$ is handled by direct evaluation of the minimal polynomial modulo $2$.
-
-The public function `quadratic_prime_ideal_factorisation(d, p)` returns a tuple of `(ideal, exponent)` pairs. Thus the inert case returns `((P, 1),)`, the split case returns two prime ideals with exponent one, and the ramified case returns one prime ideal with exponent two. In every case, the product of the returned ideals, counted with their exponents, is the principal ideal $(p)$.
-
-The implementation is tested on representative real and imaginary quadratic rings. In addition, an independent systematic check verifies 3,025 combinations of square-free radicands $d$ with $-100\leq d\leq100$ and rational primes $p<100$. For each combination, the splitting type, exponents, and reconstructed ideal product are checked.
-
-## 10. Implemented public API
-
-The public interface provides the following immutable representations and operations.
-
-Integral ideals:
-
-- `QuadraticIdeal(d, a, b, c)`: construct a canonical non-zero integral ideal.
-- `quadratic_ideal_contains(ideal, element)`: test integral ideal membership.
-- `quadratic_ideal_norm(ideal)`: return the absolute ideal norm.
-- `quadratic_principal_ideal(d, element)`: construct a principal ideal generated by a non-zero algebraic integer.
-- `quadratic_ideal_sum(first, second)`: construct the sum of two integral ideals in the same quadratic field.
-- `quadratic_ideal_product(first, second)`: construct the product of two integral ideals in the same quadratic field.
-
-Fractional ideals:
-
-- `FractionalQuadraticIdeal(numerator, denominator)`: construct a fractional ideal from an integral ideal and a positive integer denominator.
-- `quadratic_fractional_ideal_contains(ideal, element)`: test membership using exact integral or rational coordinates.
-- `quadratic_ideal_inverse(ideal)`: construct the inverse of a non-zero integral ideal.
-- `quadratic_fractional_ideal_product(first, second)`: multiply two fractional ideals in the same quadratic field.
-
-The representation is immutable. Operations on ideals from different quadratic fields raise `ValueError`. Invalid ideal arguments raise `TypeError`; a zero principal-ideal generator raises `ValueError`. Denominators must be positive integers, and booleans are rejected.
-
-## 11. Mathematical invariants and tests
-
-The test suite verifies:
-
-- Canonical HNF parameter constraints and rejection of invalid radicands.
-- Closure under multiplication by ω.
-- Membership of ideal generators and arbitrary integer combinations.
-- Rejection of elements outside the lattice and invalid coordinate types.
-- Agreement between the integral ideal norm and the HNF determinant.
-- The principal-ideal norm identity.
-- Correct construction of principal ideals.
-- Canonical HNF results for ideal sums and products.
-- Commutativity of ideal addition and multiplication.
-- Associativity of ideal multiplication.
-- Multiplicativity of the integral ideal norm under ideal products.
-- Membership of expected generators in sums and products.
-- Normalisation of fractional ideal numerator and denominator.
-- Exact rational-coordinate membership in fractional ideals.
-- Fractional norm scaling by the square of the denominator.
-- The inverse identity $$II^{-1}=\mathcal O_K$$ for principal and non-principal ideals.
-- Fractional ideal product normalisation and identity behaviour.
-- Prime-ideal factorisation for inert, split, and ramified rational primes.
-- Verification that the returned prime ideals multiply, with their stated exponents, to the principal ideal $(p)$.
-- Correct prime-ideal norms and exponents in representative real and imaginary quadratic rings.
-- Public exports from both `number_theory` and `number_theory.arithmetic`.
-
-Independent integer-coordinate calculations verify lattice membership and ideal closure. Principal-ideal norms are compared with the absolute field norm of the generator. Fractional ideal identities are tested using exact integer and rational arithmetic.
-
-## 12. Worked examples and benchmarks
 
 The executable example `examples/ideals_example.py` demonstrates integral and fractional ideal arithmetic in $$\mathbb Q(\sqrt5)$$, including the inverse of a non-principal ideal and the identity $$II^{-1}=\mathcal O_K$$.
 
 Run it with `.venv/bin/python examples/ideals_example.py`.
 
 For $$I=(11,\omega-4)$$, the HNF parameters are $$(11,7,1)$$ and the norm is $$11$$. Its inverse is the conjugate ideal divided by $$11$$. The fractional product of the ideal and its inverse is the unit ideal.
+
+### Benchmarks
 
 The benchmark `benchmarks/benchmark_ideals.py` measures integral ideal construction, membership, norm, principal-ideal construction, sums and products, together with fractional ideal construction, membership, norm, inverse construction and fractional multiplication. It verifies expected mathematical identities before timing and reports the median of five repetitions of 1,000 calls, with garbage collection before each measurement.
 
@@ -403,8 +461,8 @@ The benchmark output records the Python version and reports times in microsecond
 
 The following topics remain outside the current scope:
 
-- General unique factorisation of arbitrary non-zero ideals into prime ideals.
-- General prime-ideal factorisation algorithms.
+- Prime-ideal factorisation in number fields of degree greater than two.
+- Ideal factorisation in arbitrary non-maximal orders.
 - Ideal class groups and class-number computations.
 
 In rings of integers, unique factorisation of non-zero ideals in the Dedekind-domain setting does not imply unique factorisation of elements. The latter can fail, and its relationship with ideal classes is a separate topic for a later milestone.

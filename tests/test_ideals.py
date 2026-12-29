@@ -502,3 +502,103 @@ def test_tonelli_shanks_roots_are_correct(d, p):
     discriminant = d if d % 4 == 1 else 4 * d
     root = _modular_square_root(discriminant, p)
     assert root * root % p == discriminant % p
+
+
+def test_quadratic_ideal_prime_factorisation_of_unit_ideal():
+    from number_theory.arithmetic.ideals import (
+        quadratic_ideal_prime_factorisation,
+    )
+
+    unit_ideal = QuadraticIdeal(5, 1, 0, 1)
+    assert quadratic_ideal_prime_factorisation(unit_ideal) == ()
+
+
+def test_quadratic_ideal_prime_factorisation_of_nonprincipal_ideal():
+    from number_theory.arithmetic.ideals import (
+        quadratic_ideal_prime_factorisation,
+    )
+
+    ideal = QuadraticIdeal(5, 11, 7, 1)
+    assert quadratic_ideal_prime_factorisation(ideal) == ((ideal, 1),)
+
+
+@pytest.mark.parametrize(
+    ("d", "p"),
+    [
+        (5, 2),
+        (5, 11),
+        (5, 5),
+        (2, 2),
+        (2, 7),
+        (-1, 5),
+        (-3, 3),
+        (-7, 2),
+    ],
+)
+def test_quadratic_ideal_prime_factorisation_of_rational_prime_ideal(d, p):
+    from number_theory.arithmetic.ideals import (
+        quadratic_ideal_prime_factorisation,
+    )
+
+    rational_ideal = QuadraticIdeal(d, p, 0, p)
+    factors = quadratic_ideal_prime_factorisation(rational_ideal)
+
+    reconstructed = QuadraticIdeal(d, 1, 0, 1)
+    for prime_ideal, exponent in factors:
+        assert exponent > 0
+        for _ in range(exponent):
+            reconstructed = quadratic_ideal_product(reconstructed, prime_ideal)
+
+    assert reconstructed == rational_ideal
+
+
+def test_quadratic_ideal_prime_factorisation_of_mixed_product():
+    from number_theory.arithmetic.ideals import (
+        quadratic_ideal_prime_factorisation,
+        quadratic_prime_ideal_factorisation,
+    )
+
+    unit_ideal = QuadraticIdeal(5, 1, 0, 1)
+    split_prime = quadratic_prime_ideal_factorisation(5, 11)[0][0]
+    ramified_prime = quadratic_prime_ideal_factorisation(5, 5)[0][0]
+    inert_prime = quadratic_prime_ideal_factorisation(5, 2)[0][0]
+
+    ideal = unit_ideal
+    for prime_ideal, exponent in (
+        (split_prime, 2),
+        (ramified_prime, 1),
+        (inert_prime, 1),
+    ):
+        for _ in range(exponent):
+            ideal = quadratic_ideal_product(ideal, prime_ideal)
+
+    factors = quadratic_ideal_prime_factorisation(ideal)
+    reconstructed = unit_ideal
+    for prime_ideal, exponent in factors:
+        for _ in range(exponent):
+            reconstructed = quadratic_ideal_product(reconstructed, prime_ideal)
+
+    assert reconstructed == ideal
+    assert dict((prime_ideal, exponent) for prime_ideal, exponent in factors) == {
+        split_prime: 2,
+        ramified_prime: 1,
+        inert_prime: 1,
+    }
+
+
+def test_quadratic_ideal_prime_factorisation_rejects_invalid_argument():
+    from number_theory.arithmetic.ideals import (
+        quadratic_ideal_prime_factorisation,
+    )
+
+    with pytest.raises(TypeError):
+        quadratic_ideal_prime_factorisation(object())
+
+
+def test_quadratic_ideal_prime_factorisation_public_exports():
+    import number_theory
+    from number_theory import arithmetic
+
+    function = number_theory.quadratic_ideal_prime_factorisation
+    assert callable(function)
+    assert function is arithmetic.quadratic_ideal_prime_factorisation

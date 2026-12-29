@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from math import gcd
 
+from number_theory.arithmetic.factorisation import prime_factorisation
 from number_theory.arithmetic.quadratic_field import (
     _validate_integral_element,
     _validate_radicand,
@@ -394,3 +395,52 @@ def quadratic_prime_ideal_factorisation(
         return tuple((ideal, 1) for ideal in prime_ideals)
 
     raise ArithmeticError("Unexpected quadratic prime-splitting type.")
+
+
+def quadratic_ideal_prime_factorisation(
+    ideal: QuadraticIdeal,
+) -> tuple[tuple[QuadraticIdeal, int], ...]:
+    """Factor a non-zero integral ideal into prime ideals.
+
+    The factorisation is unique because the supported rings are full
+    rings of integers of quadratic number fields.
+    """
+    if not isinstance(ideal, QuadraticIdeal):
+        raise TypeError("ideal must be a QuadraticIdeal.")
+
+    unit_ideal = QuadraticIdeal(ideal.d, 1, 0, 1)
+    factors: list[tuple[QuadraticIdeal, int]] = []
+
+    for rational_prime in sorted(prime_factorisation(ideal.norm)):
+        prime_ideals = quadratic_prime_ideal_factorisation(ideal.d, rational_prime)
+
+        for prime_ideal, _ in prime_ideals:
+            prime_power = unit_ideal
+            exponent = 0
+
+            while prime_power.norm * prime_ideal.norm <= ideal.norm:
+                next_power = quadratic_ideal_product(prime_power, prime_ideal)
+
+                if not (
+                    next_power.contains((ideal.a, 0))
+                    and next_power.contains((ideal.b, ideal.c))
+                ):
+                    break
+
+                prime_power = next_power
+                exponent += 1
+
+            if exponent:
+                factors.append((prime_ideal, exponent))
+
+    reconstructed = unit_ideal
+    for prime_ideal, exponent in factors:
+        for _ in range(exponent):
+            reconstructed = quadratic_ideal_product(reconstructed, prime_ideal)
+
+    if reconstructed != ideal:
+        raise ArithmeticError(
+            "Prime ideal factorisation failed to reconstruct the original ideal."
+        )
+
+    return tuple(factors)
