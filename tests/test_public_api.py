@@ -10,6 +10,7 @@ from number_theory import (
     is_probable_prime,
     is_probable_prime_solovay_strassen,
     modular_pow,
+    polynomial_discriminant,
     solve_linear_diophantine,
 )
 from number_theory.arithmetic import (
@@ -38,6 +39,9 @@ from number_theory.arithmetic import (
     modular_pow as arithmetic_modular_pow,
 )
 from number_theory.arithmetic import (
+    polynomial_discriminant as arithmetic_polynomial_discriminant,
+)
+from number_theory.arithmetic import (
     solve_linear_diophantine as arithmetic_solve_linear_diophantine,
 )
 
@@ -47,6 +51,7 @@ def test_top_level_exports():
     assert gcd_recursive(252, 105) == 21
     assert extended_gcd(252, 105) == (21, -2, 5)
     assert modular_pow(2, 10, 1000) == 24
+    assert polynomial_discriminant((-1, 0, 1)) == 4
     assert solve_linear_diophantine(15, 25, 5) == (2, -1)
     assert is_prime(97) is True
     assert is_prime(100) is False
@@ -61,6 +66,7 @@ def test_arithmetic_exports():
     assert arithmetic_gcd_recursive(252, 105) == 21
     assert arithmetic_extended_gcd(252, 105) == (21, -2, 5)
     assert arithmetic_modular_pow(2, 10, 1000) == 24
+    assert arithmetic_polynomial_discriminant((-1, 0, 1)) == 4
     assert arithmetic_solve_linear_diophantine(15, 25, 5) == (2, -1)
     assert arithmetic_is_prime(97) is True
     assert arithmetic_is_prime(100) is False
@@ -84,11 +90,14 @@ def test_top_level_all():
         "cyclotomic_field_norm",
         "cyclotomic_field_trace",
         "cyclotomic_field_degree",
+        "cyclotomic_field_is_integer",
         "cyclotomic_field_multiply",
         "cyclotomic_field_minimal_polynomial",
         "cyclotomic_field_reduce",
         "euler_totient",
         "format_polynomial",
+        "polynomial_discriminant",
+        "polynomial_resultant",
         "factorial_valuation",
         "extended_gcd",
         "gcd_euclidean",
@@ -116,7 +125,21 @@ def test_top_level_all():
         "continued_fraction_sqrt",
         "pell_fundamental_solution",
         "pell_solutions",
+        "FractionalQuadraticIdeal",
+        "QuadraticIdeal",
+        "quadratic_fractional_ideal_contains",
+        "quadratic_fractional_ideal_product",
+        "quadratic_ideal_inverse",
+        "quadratic_ideal_contains",
+        "quadratic_ideal_norm",
+        "quadratic_principal_ideal",
+        "quadratic_prime_ideal_factorisation",
+        "quadratic_ideal_sum",
+        "quadratic_ideal_product",
         "quadratic_field_discriminant",
+        "quadratic_field_is_integer",
+        "quadratic_field_to_integer_basis",
+        "quadratic_integer_to_field_basis",
         "quadratic_field_integral_basis",
         "quadratic_field_add",
         "quadratic_field_conjugate",
@@ -148,11 +171,14 @@ def test_arithmetic_all():
         "cyclotomic_field_norm",
         "cyclotomic_field_trace",
         "cyclotomic_field_degree",
+        "cyclotomic_field_is_integer",
         "cyclotomic_field_multiply",
         "cyclotomic_field_minimal_polynomial",
         "cyclotomic_field_reduce",
         "euler_totient",
         "format_polynomial",
+        "polynomial_discriminant",
+        "polynomial_resultant",
         "factorial_valuation",
         "extended_gcd",
         "gcd_euclidean",
@@ -180,7 +206,21 @@ def test_arithmetic_all():
         "continued_fraction_sqrt",
         "pell_fundamental_solution",
         "pell_solutions",
+        "FractionalQuadraticIdeal",
+        "QuadraticIdeal",
+        "quadratic_fractional_ideal_contains",
+        "quadratic_fractional_ideal_product",
+        "quadratic_ideal_inverse",
+        "quadratic_ideal_contains",
+        "quadratic_ideal_norm",
+        "quadratic_principal_ideal",
+        "quadratic_prime_ideal_factorisation",
+        "quadratic_ideal_sum",
+        "quadratic_ideal_product",
         "quadratic_field_discriminant",
+        "quadratic_field_is_integer",
+        "quadratic_field_to_integer_basis",
+        "quadratic_integer_to_field_basis",
         "quadratic_field_integral_basis",
         "quadratic_field_add",
         "quadratic_field_conjugate",
@@ -405,3 +445,54 @@ def test_quadratic_field_arithmetic_public_api() -> None:
     assert quadratic_field_add(2, (1, 2), (3, 4)) == (4, 6)
     assert quadratic_field_multiply(2, (1, 2), (3, 4)) == (19, 10)
     assert quadratic_field_inverse(2, (3, 2)) == (Fraction(3), Fraction(-2))
+
+
+def test_quadratic_ideal_public_api() -> None:
+    from number_theory import (
+        QuadraticIdeal,
+        quadratic_ideal_contains,
+        quadratic_ideal_norm,
+    )
+    from number_theory.arithmetic import (
+        QuadraticIdeal as ArithmeticQuadraticIdeal,
+    )
+    from number_theory.arithmetic import (
+        quadratic_ideal_contains as arithmetic_contains,
+    )
+    from number_theory.arithmetic import (
+        quadratic_ideal_norm as arithmetic_norm,
+    )
+
+    assert QuadraticIdeal is ArithmeticQuadraticIdeal
+    assert quadratic_ideal_contains is arithmetic_contains
+    assert quadratic_ideal_norm is arithmetic_norm
+
+    ideal = QuadraticIdeal(5, 11, 7, 1)
+    assert quadratic_ideal_contains(ideal, (-4, 1))
+    assert not quadratic_ideal_contains(ideal, (1, 0))
+    assert quadratic_ideal_norm(ideal) == 11
+
+
+def test_polynomial_resultant_public_api():
+    from number_theory import polynomial_resultant as top_level
+    from number_theory.arithmetic import polynomial_resultant as arithmetic
+
+    assert top_level is arithmetic
+    assert top_level((1, 1), (2, 1)) == Fraction(1)
+    assert "polynomial_resultant" in __import__("number_theory").__all__
+    assert (
+        "polynomial_resultant"
+        in __import__("number_theory.arithmetic", fromlist=["__all__"]).__all__
+    )
+
+
+def test_fractional_ideal_public_api_exports():
+    import number_theory
+
+    for name in (
+        "FractionalQuadraticIdeal",
+        "quadratic_ideal_inverse",
+        "quadratic_fractional_ideal_contains",
+    ):
+        assert hasattr(number_theory, name)
+        assert name in number_theory.__all__

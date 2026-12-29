@@ -568,3 +568,93 @@ The function uses exact rational arithmetic. It validates the
 radicand and element coefficients according to the same rules as
 the other quadratic-field operations. Floating-point coefficients
 and Boolean values are rejected.
+
+
+## 12. Algebraic integers and integral-basis coordinates
+
+The ring of integers of a quadratic field is a free abelian group of
+rank two. Its integral basis depends on the square-free radicand
+$$d$$.
+
+For square-free $$d \\ne 1$$, the field is
+$$
+K=\\mathbb{Q}(\\sqrt d).
+$$
+
+An integral basis is
+$$
+\\left\\{1,\\frac{1+\\sqrt d}{2}\\right\\}
+$$
+when
+$$
+d\\equiv 1\\pmod 4,
+$$
+and
+$$
+\\{1,\\sqrt d\\}
+$$
+otherwise.
+
+Write an element in the power basis as
+$$
+\\alpha=a+b\\sqrt d,
+$$
+where $$a,b\\in\\mathbb{Q}$$.
+
+If $$d\\equiv1\\pmod4$$, the element is an algebraic integer
+if and only if
+$$
+a-b\\in\\mathbb{Z}
+\\qquad\\text{and}\\qquad
+2b\\in\\mathbb{Z}.
+$$
+
+In this case its coordinates in the integral basis are
+$$
+(a-b,2b).
+$$
+
+For the other square-free radicands, integrality is equivalent to
+$$
+a,b\\in\\mathbb{Z},
+$$
+and the integral-basis coordinates are simply
+$$
+(a,b).
+$$
+
+The inverse coordinate conversion is also available. When
+$$d\\equiv1\\pmod4$$, coordinates $$(x,y)$$ represent
+$$
+x+y\\frac{1+\\sqrt d}{2}
+=
+\\left(x+\\frac y2\\right)+\\frac y2\\sqrt d.
+$$
+For the other radicands, coordinates $$(x,y)$$ represent
+$$
+x+y\\sqrt d.
+$$
+
+### Python API
+
+- `quadratic_field_is_integer(d, element)` tests whether an element
+  represented in the power basis is an algebraic integer.
+- `quadratic_field_to_integer_basis(d, element)` converts an integral
+  element to its integral-basis coordinates. It rejects elements
+  that are not algebraic integers.
+- `quadratic_integer_to_field_basis(d, coordinates)` converts integral
+  basis coordinates back to the power-basis representation.
+
+All operations use exact rational arithmetic.
+
+### Example
+
+In $$\\mathbb{Q}(\\sqrt5)$$, the element
+$$
+\\omega=\\frac{1+\\sqrt5}{2}
+$$
+is an algebraic integer. Its power-basis coordinates are
+$$(1/2,1/2)$$, while its integral-basis coordinates are
+$$(0,1)$$.
+
+By contrast, $$\\sqrt5/2$$ is not an algebraic integer.

@@ -9,6 +9,7 @@ from number_theory import (
     cyclotomic_field_conjugates,
     cyclotomic_field_degree,
     cyclotomic_field_inverse,
+    cyclotomic_field_is_integer,
     cyclotomic_field_minimal_polynomial,
     cyclotomic_field_multiply,
     cyclotomic_field_norm,
@@ -367,3 +368,39 @@ def test_cyclotomic_field_minimal_polynomial_rejects_invalid_index(n):
 def test_cyclotomic_field_minimal_polynomial_rejects_invalid_coefficients(alpha):
     with pytest.raises(TypeError):
         cyclotomic_field_minimal_polynomial(5, alpha)
+
+
+@pytest.mark.parametrize(
+    ("n", "alpha", "expected"),
+    [
+        (5, (1, 2, 3, 4), True),
+        (5, (Fraction(1, 2), 2), False),
+        (5, (1, 1, 1, 1, 1), True),
+        (
+            5,
+            (
+                Fraction(1, 5),
+                Fraction(1, 5),
+                Fraction(1, 5),
+                Fraction(1, 5),
+                Fraction(1, 5),
+            ),
+            True,
+        ),
+        (8, (0, 1), True),
+        (8, (Fraction(1, 2), Fraction(1, 2)), False),
+        (1, (Fraction(3, 2),), False),
+        (5, (), True),
+    ],
+)
+def test_cyclotomic_field_is_integer(n, alpha, expected):
+    assert cyclotomic_field_is_integer(n, alpha) is expected
+
+
+def test_cyclotomic_field_is_integer_rejects_invalid_inputs():
+    with pytest.raises(ValueError):
+        cyclotomic_field_is_integer(0, (1,))
+    with pytest.raises(TypeError):
+        cyclotomic_field_is_integer(5, (1.0,))
+    with pytest.raises(TypeError):
+        cyclotomic_field_is_integer(5, (True,))

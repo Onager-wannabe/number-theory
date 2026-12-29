@@ -783,6 +783,163 @@ algorithmic ranking.
 
 Reproduction: `python benchmarks/benchmark_minimal_polynomial.py`
 
+## Polynomial resultants
+
+The exact resultant benchmark compares the public subresultant
+implementation with the independent Sylvester-matrix determinant
+implementation and SymPy 1.14.0. Fourteen cases cover degrees from
+one to eight, including reversed degree order, rational coefficients
+and polynomials with a common root.
+
+Five repetitions of 500 calls are measured, and the median time per
+call is reported in milliseconds. Polynomial construction and
+conversion of SymPy results to Fraction are excluded from timing.
+All three implementations are checked for exact agreement before
+measurements are taken.
+
+| Case | Degrees | Determinant (ms) | Subresultant (ms) | SymPy (ms) | Determinant / subresultant |
+|---|---:|---:|---:|---:|---:|
+| Linear / linear | 1 / 1 | 0.0156 | 0.0220 | 0.0509 | 0.707x |
+| Quadratic / linear | 2 / 1 | 0.0234 | 0.0234 | 0.0472 | 1.001x |
+| Quadratic / quadratic | 2 / 2 | 0.0288 | 0.0237 | 0.0576 | 1.213x |
+| Quadratic / cubic | 2 / 3 | 0.0292 | 0.0220 | 0.0437 | 1.330x |
+| Cubic / quadratic | 3 / 2 | 0.0342 | 0.0246 | 0.0568 | 1.392x |
+| Cubic / cubic | 3 / 3 | 0.0613 | 0.0276 | 0.0661 | 2.224x |
+| Cubic / quartic | 3 / 4 | 0.0589 | 0.0292 | 0.0672 | 2.017x |
+| Quartic / cubic | 4 / 3 | 0.0858 | 0.0320 | 0.0864 | 2.679x |
+| Quartic / quartic | 4 / 4 | 0.1087 | 0.0361 | 0.1038 | 3.009x |
+| Degree 5 / degree 5 | 5 / 5 | 0.2076 | 0.0420 | 0.1313 | 4.940x |
+| Degree 6 / degree 5 | 6 / 5 | 0.2335 | 0.0460 | 0.1428 | 5.072x |
+| Degree 8 / degree 7 | 8 / 7 | 0.4405 | 0.0572 | 0.1835 | 7.697x |
+| Rational coefficients | 2 / 2 | 0.0316 | 0.0259 | 0.0611 | 1.218x |
+| Common root | 2 / 1 | 0.0159 | 0.0150 | 0.0309 | 1.057x |
+
+The subresultant implementation is numerically faster than the
+determinant implementation in thirteen of the fourteen cases. The
+determinant method is faster for linear / linear; quadratic /
+linear is effectively tied at the displayed precision. The final
+column reports determinant time divided by subresultant time:
+values above one favour subresultants, while values below one
+favour the determinant method. The largest ratio is approximately
+7.7 for degrees 8 / 7 in this run.
+
+A separate strategy benchmark compared a hybrid that selects
+between determinant and subresultant methods. The hybrid did not
+outperform the subresultant implementation consistently and offered
+no compelling overall advantage. The public implementation
+therefore uses subresultants throughout, while the determinant
+implementation remains an independent correctness reference.
+
+These timings describe the tested inputs and environment. They do
+not establish universal performance guarantees.
+
+Reproduction:
+
+- `python benchmarks/benchmark_polynomial_resultant.py`
+- `python benchmarks/benchmark_polynomial_resultant_strategies.py`
+
+## Polynomial discriminants
+
+The polynomial discriminant benchmark compares the public exact
+implementation with SymPy 1.14.0. Ten cases cover degrees one to
+eight, rational coefficients and a polynomial with a repeated root.
+The zero and constant polynomials are tested separately and omitted
+from timing because they are handled directly as special cases.
+
+Five repetitions of 500 calls are measured, and the median time per
+call is reported in milliseconds. Polynomial construction and
+conversion of SymPy results to Fraction are excluded from timing.
+Both implementations are checked for exact agreement before
+measurements are taken.
+
+| Case | Degree | Library (ms) | SymPy (ms) | SymPy / library |
+|---|---:|---:|---:|---:|
+| Linear | 1 | 0.0109 | 0.0177 | 1.628x |
+| Quadratic | 2 | 0.0282 | 0.0239 | 0.848x |
+| Quadratic, negative | 2 | 0.0280 | 0.0233 | 0.833x |
+| Cubic | 3 | 0.0381 | 0.0529 | 1.387x |
+| Quartic | 4 | 0.0403 | 0.0337 | 0.836x |
+| Quintic | 5 | 0.0602 | 0.0989 | 1.642x |
+| Degree 6 | 6 | 0.0641 | 0.1078 | 1.682x |
+| Degree 8 | 8 | 0.0899 | 0.2248 | 2.502x |
+| Rational coefficients | 2 | 0.0316 | 0.0342 | 1.081x |
+| Repeated root | 3 | 0.0328 | 0.0252 | 0.767x |
+
+The library is faster in six of the ten cases. The final column
+reports SymPy time divided by library time: values above one favour
+the library, while values below one favour SymPy. The largest
+observed ratio is 2.502x for the degree-eight case.
+
+Run `python benchmarks/benchmark_polynomial_discriminant.py` to
+reproduce the measurements.
+
+
+## Algebraic integers in quadratic and cyclotomic fields
+
+The benchmark compares the library's specialised algebraic-integer
+membership tests with a SymPy reference based on constructing the
+minimal polynomial over the rationals. A number is an algebraic
+integer precisely when its monic minimal polynomial has integer
+coefficients.
+
+The measurements use Python 3.14.10 and SymPy 1.14.0. Each reported
+value is the median of five repetitions. Each repetition measures
+1,000 library calls and 20 SymPy calls, with garbage collection
+performed before timing. Times are milliseconds per call.
+
+### Quadratic fields
+
+| Field | Element | Minimal polynomial | Integer? | Library (ms) | SymPy (ms) | Ratio |
+|---|---|---|---:|---:|---:|---:|
+| $$\mathbb Q(\sqrt2)$$ | $$\sqrt2$$ | $$x^2-2$$ | Yes | 0.002025 | 0.872495 | 430.86x |
+| $$\mathbb Q(\sqrt2)$$ | $$\sqrt2/2$$ | $$2x^2-1$$ | No | 0.002331 | 0.891618 | 382.43x |
+| $$\mathbb Q(\sqrt5)$$ | $$(1+\sqrt5)/2$$ | $$x^2-x-1$$ | Yes | 0.004607 | 1.191046 | 258.54x |
+| $$\mathbb Q(\sqrt5)$$ | $$\sqrt5/2$$ | $$4x^2-5$$ | No | 0.004327 | 0.896472 | 207.16x |
+
+### Cyclotomic fields
+
+| Field | Element | Minimal polynomial | Integer? | Library (ms) | SymPy (ms) | Ratio |
+|---|---|---|---:|---:|---:|---:|
+| $$\mathbb Q(\zeta_5)$$ | $$\zeta_5$$ | $$x^4+x^3+x^2+x+1$$ | Yes | 0.002557 | 2.823771 | 1104.29x |
+| $$\mathbb Q(\zeta_5)$$ | $$1/2$$ | $$2x-1$$ | No | 0.001564 | 0.294490 | 188.33x |
+| $$\mathbb Q(\zeta_8)$$ | $$\zeta_8$$ | $$x^4+1$$ | Yes | 0.002468 | 0.273130 | 110.65x |
+| $$\mathbb Q(\zeta_8)$$ | $$\zeta_8/2$$ | $$16x^4+1$$ | No | 0.002507 | 1.647324 | 657.19x |
+
+The library's field-specific tests are substantially faster in these
+cases. This is not a like-for-like algorithm comparison: the library
+checks integrality directly from the known integral basis, whereas
+the SymPy reference constructs a minimal polynomial. The ratios
+therefore describe these implementations and inputs, not a general
+performance advantage over SymPy.
+
+Reproduction: `python benchmarks/benchmark_algebraic_integers.py`
+
+## Integral and fractional ideals in quadratic integer rings
+
+The benchmark covers integral ideal construction, membership, norm, principal-ideal construction, sums and products. It also measures fractional ideal construction and normalisation, rational-coordinate membership, fractional norms, inverse-ideal construction and fractional ideal products.
+
+The test ideal is $$I=(11,\omega-4)$$ in $$\mathbb Q(\sqrt5)$$, with HNF parameters $$(a,b,c)=(11,7,1)$$. The benchmark verifies the inverse identity $$II^{-1}=\mathcal O_K$$ and other expected results before timing.
+
+Measurements use the median of five repetitions of 1,000 calls per operation, with garbage collection before each measurement. The measurements below were obtained with Python 3.14.10. Times are in microseconds per call.
+
+| Operation | Time (µs) |
+|---|---:|
+| Integral ideal construction | 4.8576 |
+| Integral ideal membership | 0.6173 |
+| Integral ideal norm | 0.0810 |
+| Principal ideal construction | 10.4229 |
+| Integral ideal sum | 8.7355 |
+| Integral ideal product | 15.9050 |
+| Fractional ideal construction | 0.5123 |
+| Fractional ideal membership | 4.1677 |
+| Fractional ideal norm | 0.4610 |
+| Inverse ideal | 7.7039 |
+| Fractional ideal product | 23.1020 |
+
+These measurements are environment-dependent and are not universal performance guarantees.
+
+Reproduce with `.venv/bin/python benchmarks/benchmark_ideals.py`.
+
 ## Overall observations
 
 The latest measurements show strong results for several specialised

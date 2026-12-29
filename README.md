@@ -42,6 +42,8 @@ algorithmic behaviour.
 - Arithmetic in cyclotomic fields represented using rational coefficients.
 - Polynomial reduction modulo cyclotomic polynomials.
 - Galois conjugates, field traces and field norms.
+- Exact polynomial resultants over the rationals using subresultants.
+- Exact polynomial discriminants over the rationals.
 - Exact minimal polynomials for represented elements in quadratic and
   cyclotomic fields.
 - Multiplicative inverses in cyclotomic fields using the polynomial
@@ -119,6 +121,7 @@ documentation. Main topics include:
 - [Mathematical foundations](docs/mathematical_foundations.md)
 - [Project plan and roadmap](docs/project_plan.md)
 - [Benchmark methodology and results](docs/benchmarks.md)
+- [Polynomial resultants and discriminants](docs/polynomial_invariants.md)
 - [Cyclotomic fields](docs/cyclotomic_fields.md)
 - [Diophantine equations](docs/diophantine.md)
 - [Pell equations](docs/pell.md)

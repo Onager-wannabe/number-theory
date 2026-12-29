@@ -346,7 +346,7 @@ The following are not yet general features of the library:
   outside the implemented quadratic and cyclotomic representations.
 - Field inverses in general number fields beyond the implemented
   cyclotomic case, and field composita.
-- General rings of integers and ideal arithmetic.
+- General rings of integers beyond the implemented quadratic fields, and ideal arithmetic beyond the implemented quadratic integral and fractional ideal operations.
 - General prime-ideal factorisation and class groups.
 - General Galois groups and their computation.
 
@@ -424,10 +424,11 @@ Completion criteria:
 
 ### 7.3 Develop algebraic number functionality
 
-- Resultants and discriminants.
-- Algebraic integers and rings of integers.
+- Exact polynomial resultants over the rationals (implemented; see `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
+- Polynomial discriminants (implemented; see `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
+- Further algebraic-integer theory beyond the implemented quadratic and cyclotomic fields, including general rings of integers and ideal arithmetic beyond the supported quadratic-ideal operations.
 - More systematic treatment of embeddings and field extensions.
-- Ideals, ideal factorisation and class groups.
+- Fractional ideals, inverse ideals, prime-ideal factorisation and class groups.
 - Galois theory where supported by concrete examples.
 
 ### 7.4 Extend Diophantine methods

@@ -6,6 +6,9 @@ from number_theory.arithmetic.quadratic_field import (
     is_squarefree,
     quadratic_field_discriminant,
     quadratic_field_integral_basis,
+    quadratic_field_is_integer,
+    quadratic_field_to_integer_basis,
+    quadratic_integer_to_field_basis,
 )
 
 
@@ -444,3 +447,53 @@ def test_quadratic_field_minimal_polynomial_rejects_invalid_input():
 
     with pytest.raises(TypeError):
         quadratic_field_minimal_polynomial(2, (1.5, 1))
+
+
+@pytest.mark.parametrize(
+    ("d", "element", "expected"),
+    [
+        (5, (Fraction(1, 2), Fraction(1, 2)), True),
+        (5, (Fraction(1, 3), Fraction(1, 3)), False),
+        (5, (Fraction(1, 2), Fraction(0)), False),
+        (2, (3, 2), True),
+        (2, (Fraction(1, 2), 2), False),
+        (-3, (Fraction(3, 2), Fraction(1, 2)), True),
+        (-3, (Fraction(1, 2), Fraction(0)), False),
+    ],
+)
+def test_quadratic_field_is_integer(d, element, expected):
+    assert quadratic_field_is_integer(d, element) is expected
+
+
+def test_quadratic_field_integral_basis_conversions():
+    assert quadratic_field_to_integer_basis(5, (Fraction(1, 2), Fraction(1, 2))) == (
+        0,
+        1,
+    )
+    assert quadratic_integer_to_field_basis(5, (2, 3)) == (
+        Fraction(7, 2),
+        Fraction(3, 2),
+    )
+    assert quadratic_field_to_integer_basis(2, (3, 2)) == (3, 2)
+    assert quadratic_integer_to_field_basis(-3, (2, -4)) == (
+        Fraction(0),
+        Fraction(-2),
+    )
+
+
+def test_quadratic_field_to_integer_basis_rejects_non_integers():
+    with pytest.raises(ValueError):
+        quadratic_field_to_integer_basis(5, (Fraction(1, 2), 0))
+    with pytest.raises(TypeError):
+        quadratic_field_to_integer_basis(5, (1.0, 0))
+    with pytest.raises(ValueError):
+        quadratic_field_to_integer_basis(4, (1, 0))
+
+
+def test_quadratic_field_integer_conversions_reject_invalid_coordinates():
+    with pytest.raises(TypeError):
+        quadratic_integer_to_field_basis(5, (1, True))
+    with pytest.raises(TypeError):
+        quadratic_field_is_integer(5, (1.0, 0))
+    with pytest.raises(ValueError):
+        quadratic_field_is_integer(4, (1, 0))

@@ -225,3 +225,50 @@ def quadratic_field_prime_splitting(d: int, p: int) -> str:
     if symbol == 0:
         return "ramified"
     return "split" if symbol == 1 else "inert"
+
+
+def quadratic_field_is_integer(
+    d: int, element: tuple[int | Fraction, int | Fraction]
+) -> bool:
+    """Return whether an exact quadratic-field element is an algebraic integer."""
+    _validate_radicand(d)
+    a, b = _validate_element(element)
+
+    if d % 4 == 1:
+        x, y = Fraction(a) - Fraction(b), 2 * Fraction(b)
+    else:
+        x, y = Fraction(a), Fraction(b)
+
+    return x.denominator == 1 and y.denominator == 1
+
+
+def quadratic_field_to_integer_basis(
+    d: int, element: tuple[int | Fraction, int | Fraction]
+) -> tuple[int, int]:
+    """Convert power-basis coordinates to integral-basis coordinates.
+
+    Raise ValueError if the field element is not an algebraic integer.
+    """
+    _validate_radicand(d)
+    a, b = _validate_element(element)
+
+    if d % 4 == 1:
+        x, y = Fraction(a) - Fraction(b), 2 * Fraction(b)
+    else:
+        x, y = Fraction(a), Fraction(b)
+
+    if x.denominator != 1 or y.denominator != 1:
+        raise ValueError("The field element is not an algebraic integer.")
+    return int(x), int(y)
+
+
+def quadratic_integer_to_field_basis(
+    d: int, element: tuple[int, int]
+) -> tuple[Fraction, Fraction]:
+    """Convert integral-basis coordinates to rational power-basis coordinates."""
+    _validate_radicand(d)
+    x, y = _validate_integral_element(element)
+
+    if d % 4 == 1:
+        return Fraction(x) + Fraction(y, 2), Fraction(y, 2)
+    return Fraction(x), Fraction(y)
