@@ -15,9 +15,10 @@ The current scope includes:
 - Sums and products of integral ideals in the same quadratic field.
 - Fractional ideals, inverse ideals, and fractional ideal multiplication.
 - Prime ideals above rational primes and the splitting of rational primes.
+- Form-class representatives and class-group computations for imaginary quadratic fields.
 - Worked examples, tests, and benchmarks.
 
-The zero ideal is excluded because it is not a full-rank lattice and has infinite additive index. General factorisation of arbitrary ideals and ideal class groups remain outside the current scope.
+The zero ideal is excluded because it is not a full-rank lattice and has infinite additive index. General factorisation of arbitrary ideals and general ideal-class algorithms beyond the implemented imaginary quadratic setting remain outside the current scope. See [Class Groups of Imaginary Quadratic Fields](class_groups.md).
 
 ## 2. Integral basis
 
@@ -463,6 +464,8 @@ The following topics remain outside the current scope:
 
 - Prime-ideal factorisation in number fields of degree greater than two.
 - Ideal factorisation in arbitrary non-maximal orders.
-- Ideal class groups and class-number computations.
+- General ideal-class algorithms beyond imaginary quadratic fields.
 
-In rings of integers, unique factorisation of non-zero ideals in the Dedekind-domain setting does not imply unique factorisation of elements. The latter can fail, and its relationship with ideal classes is a separate topic for a later milestone.
+Class groups for imaginary quadratic fields are treated through reduced positive-definite binary quadratic forms; see [Class Groups of Imaginary Quadratic Fields](class_groups.md).
+
+In rings of integers, unique factorisation of non-zero ideals in the Dedekind-domain setting does not imply unique factorisation of elements. The latter can fail, and its relationship with ideal classes is described in the class-group documentation.

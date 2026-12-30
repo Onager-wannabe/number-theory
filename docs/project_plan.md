@@ -225,9 +225,11 @@ Two related areas are deliberately kept as separate projects:
 - **Mathematical logic, proof theory and Lean:** formal verification
   and proof-assistant work belong in a separate project.
 
-A general-purpose abstract algebra layer for groups, rings, fields,
-modules and related structures is also deferred. It should only be
-introduced when concrete mathematical functionality justifies it.
+A limited structural algebra layer for the implemented rings and
+fields has now been introduced, justified by the existing quadratic
+and cyclotomic arithmetic. A general-purpose framework for modules
+and other algebraic structures remains deferred until concrete
+functionality justifies further abstractions.
 
 ## 4. Development principles
 
@@ -347,7 +349,7 @@ The following are not yet general features of the library:
 - Field inverses in general number fields beyond the implemented
   cyclotomic case, and field composita.
 - General rings of integers beyond the implemented quadratic fields, and ideal arithmetic beyond the implemented quadratic integral and fractional ideal operations.
-- General prime-ideal factorisation and class groups.
+- General prime-ideal factorisation and class groups beyond the implemented imaginary quadratic case.
 - General Galois groups and their computation.
 
 These distinctions should be preserved when describing project
@@ -422,22 +424,61 @@ Completion criteria:
 - Update the mathematical documentation, README and project plan.
 - Run the full test suite and quality checks.
 
-### 7.3 Develop algebraic number functionality
+### 7.3 Completed: Initial algebraic structure hierarchy
+
+This milestone introduces a small structural protocol hierarchy and
+immutable descriptors for the existing quadratic and cyclotomic
+arithmetic implementations.
+
+The protocols are:
+
+- `AdditiveMagma` and `AdditiveGroup`.
+- `Ring` and `CommutativeRing`.
+- `IntegralDomain` and `Field`.
+
+The concrete descriptors are `QuadraticField`,
+`QuadraticIntegerRing` and `CyclotomicField`. They adapt the existing
+procedural arithmetic functions without changing their public
+interfaces or tuple-based element representations.
+
+Runtime protocol checks establish structural compatibility by checking
+for the required members. They do not verify mathematical axioms.
+Separate tests exercise the ring and field laws for representative
+elements; these tests provide implementation checks, not formal proofs
+for all elements.
+
+Completion criteria:
+
+- Define the structural protocols for the implemented algebraic levels.
+- Provide immutable descriptors for the existing quadratic and
+  cyclotomic structures.
+- Preserve the existing arithmetic APIs and element representations.
+- Test structural compatibility and representative ring and field axioms.
+- Document the distinction between structural checks and mathematical
+  properties.
+- Run the full test suite, Ruff checks, formatting checks and
+  `git diff --check`.
+
+This milestone establishes a foundation for later abstractions. It
+does not introduce modules, homomorphisms or a general-purpose
+computer algebra framework.
+
+### 7.4 Develop algebraic number functionality
 
 - Exact polynomial resultants over the rationals (implemented; see `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
 - Polynomial discriminants (implemented; see `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
 - Further algebraic-integer theory beyond the implemented quadratic and cyclotomic fields, including general rings of integers and ideal arithmetic beyond the supported quadratic-ideal operations.
 - More systematic treatment of embeddings and field extensions.
-- Fractional ideals, inverse ideals, prime-ideal factorisation and class groups.
+- Fractional ideals, inverse ideals, prime-ideal factorisation and class groups, extending beyond the implemented imaginary quadratic case.
 - Galois theory where supported by concrete examples.
 
-### 7.4 Extend Diophantine methods
+### 7.5 Extend Diophantine methods
 
 - Further classes of Diophantine equations.
 - Connections between equations and arithmetic in number fields.
 - Selected examples leading towards elliptic curves.
 
-### 7.5 Develop analytic number theory
+### 7.6 Develop analytic number theory
 
 - Dirichlet convolution.
 - Summatory arithmetic functions.
@@ -445,7 +486,7 @@ Completion criteria:
 - Zeta and L-functions.
 - Prime-counting functions and the prime number theorem.
 
-### 7.6 Specialised topics
+### 7.7 Specialised topics
 
 Potential later topics include additive number theory, partitions,
 Ramanujan sums, sieve theory, modular forms and elliptic curves.

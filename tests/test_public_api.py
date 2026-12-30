@@ -148,6 +148,12 @@ def test_top_level_all():
         "quadratic_field_multiply",
         "quadratic_field_norm",
         "quadratic_field_minimal_polynomial",
+        "quadratic_field_class_group_invariants",
+        "quadratic_field_class_number",
+        "quadratic_form_compose",
+        "quadratic_form_to_ideal",
+        "quadratic_field_reduced_forms",
+        "reduced_positive_definite_binary_quadratic_forms",
         "quadratic_field_prime_splitting",
         "quadratic_field_trace",
         "quadratic_integer_add",
@@ -230,6 +236,12 @@ def test_arithmetic_all():
         "quadratic_field_multiply",
         "quadratic_field_norm",
         "quadratic_field_minimal_polynomial",
+        "quadratic_form_compose",
+        "quadratic_field_class_group_invariants",
+        "quadratic_field_class_number",
+        "quadratic_form_to_ideal",
+        "quadratic_field_reduced_forms",
+        "reduced_positive_definite_binary_quadratic_forms",
         "quadratic_field_prime_splitting",
         "quadratic_field_trace",
         "quadratic_integer_add",
@@ -498,3 +510,49 @@ def test_fractional_ideal_public_api_exports():
     ):
         assert hasattr(number_theory, name)
         assert name in number_theory.__all__
+
+
+def test_quadratic_forms_public_api():
+    from number_theory import (
+        quadratic_field_class_group_invariants,
+        quadratic_field_class_number,
+        quadratic_field_reduced_forms,
+        reduced_positive_definite_binary_quadratic_forms,
+    )
+    from number_theory.arithmetic import (
+        quadratic_field_class_group_invariants as arithmetic_class_group_invariants,
+    )
+    from number_theory.arithmetic import (
+        quadratic_field_class_number as arithmetic_class_number,
+    )
+    from number_theory.arithmetic import (
+        quadratic_field_reduced_forms as arithmetic_reduced_forms,
+    )
+    from number_theory.arithmetic import (
+        reduced_positive_definite_binary_quadratic_forms as arithmetic_forms,
+    )
+
+    assert quadratic_field_class_group_invariants is arithmetic_class_group_invariants
+    assert quadratic_field_class_group_invariants(-21) == (2, 2)
+    assert quadratic_field_class_group_invariants(-23) == (3,)
+    assert quadratic_field_class_number is arithmetic_class_number
+    assert quadratic_field_reduced_forms is arithmetic_reduced_forms
+    assert reduced_positive_definite_binary_quadratic_forms is arithmetic_forms
+    assert quadratic_field_class_number(-5) == 2
+    assert quadratic_field_reduced_forms(-5) == ((1, 0, 5), (2, 2, 3))
+    assert reduced_positive_definite_binary_quadratic_forms(-23) == (
+        (1, 1, 6),
+        (2, -1, 3),
+        (2, 1, 3),
+    )
+
+
+def test_quadratic_form_compose_public_api():
+    from number_theory import quadratic_form_compose
+    from number_theory.arithmetic import (
+        quadratic_form_compose as arithmetic_compose,
+    )
+
+    assert quadratic_form_compose is arithmetic_compose
+    assert quadratic_form_compose((2, -1, 3), (2, -1, 3)) == (2, 1, 3)
+    assert quadratic_form_compose((1, 1, 6), (2, -1, 3)) == (2, -1, 3)

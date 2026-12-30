@@ -88,6 +88,14 @@ from number_theory.arithmetic.quadratic_field import (
     quadratic_integer_to_field_basis,
     quadratic_integer_trace,
 )
+from number_theory.arithmetic.quadratic_forms import (
+    quadratic_field_class_group_invariants,
+    quadratic_field_class_number,
+    quadratic_field_reduced_forms,
+    quadratic_form_compose,
+    quadratic_form_to_ideal,
+    reduced_positive_definite_binary_quadratic_forms,
+)
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 from number_theory.arithmetic.totient import euler_totient
 from number_theory.arithmetic.valuation import p_adic_valuation
@@ -160,6 +168,12 @@ __all__ = [
     "quadratic_field_to_integer_basis",
     "quadratic_field_minimal_polynomial",
     "quadratic_field_norm",
+    "quadratic_form_compose",
+    "quadratic_form_to_ideal",
+    "quadratic_field_class_group_invariants",
+    "quadratic_field_class_number",
+    "quadratic_field_reduced_forms",
+    "reduced_positive_definite_binary_quadratic_forms",
     "quadratic_field_prime_splitting",
     "quadratic_field_trace",
     "quadratic_integer_add",

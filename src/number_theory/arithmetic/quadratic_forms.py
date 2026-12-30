@@ -1,0 +1,328 @@
+"""Reduced positive-definite binary quadratic forms."""
+
+from __future__ import annotations
+
+from math import gcd, isqrt
+
+from number_theory.arithmetic.ideals import QuadraticIdeal
+from number_theory.arithmetic.quadratic_field import (
+    quadratic_field_discriminant,
+)
+
+
+def reduced_positive_definite_binary_quadratic_forms(
+    discriminant: int,
+) -> tuple[tuple[int, int, int], ...]:
+    """Enumerate reduced primitive positive-definite forms of a negative discriminant.
+
+    A form (a, b, c) represents ax² + bxy + cy² and has
+    discriminant b² - 4ac.
+
+    The reduction convention is:
+        |b| <= a <= c,
+        b >= 0 if |b| = a or a = c.
+    """
+    if isinstance(discriminant, bool) or not isinstance(discriminant, int):
+        raise TypeError("discriminant must be an integer")
+    if discriminant >= 0:
+        raise ValueError("discriminant must be negative")
+    if discriminant % 4 not in (0, 1):
+        raise ValueError("discriminant must be congruent to 0 or 1 modulo 4")
+
+    forms = []
+    limit = isqrt(abs(discriminant) // 3)
+
+    for a in range(1, limit + 1):
+        for b in range(-a, a + 1):
+            if (b - discriminant) % 2:
+                continue
+
+            numerator = b * b - discriminant
+            denominator = 4 * a
+            if numerator % denominator:
+                continue
+
+            c = numerator // denominator
+            if a > c:
+                continue
+            if gcd(a, gcd(abs(b), c)) != 1:
+                continue
+            if (abs(b) == a or a == c) and b < 0:
+                continue
+
+            forms.append((a, b, c))
+
+    return tuple(forms)
+
+
+def quadratic_field_reduced_forms(
+    radicand: int,
+) -> tuple[tuple[int, int, int], ...]:
+    """Return the reduced forms associated with an imaginary quadratic field."""
+    discriminant = quadratic_field_discriminant(radicand)
+    if radicand >= 0:
+        raise ValueError("radicand must be negative")
+    return reduced_positive_definite_binary_quadratic_forms(discriminant)
+
+
+def quadratic_field_class_number(radicand: int) -> int:
+    """Return the class number of an imaginary quadratic field."""
+    return len(quadratic_field_reduced_forms(radicand))
+
+
+def quadratic_field_class_group_invariants(radicand: int) -> tuple[int, ...]:
+    """Return the invariant factors of an imaginary quadratic field's class group.
+
+    The returned factors satisfy d_1 | d_2 | ... | d_r. The trivial
+    class group is represented by the empty tuple.
+    """
+    forms = quadratic_field_reduced_forms(radicand)
+    class_number = len(forms)
+    identity = next(form for form in forms if form[0] == 1)
+
+    element_orders = []
+    for form in forms:
+        power = identity
+        for order in range(1, class_number + 1):
+            power = quadratic_form_compose(power, form)
+            if power == identity:
+                element_orders.append(order)
+                break
+        else:
+            raise ArithmeticError("element order exceeds the class number")
+
+    remaining = class_number
+    prime_powers = {}
+    prime = 2
+    while prime * prime <= remaining:
+        exponent = 0
+        while remaining % prime == 0:
+            remaining //= prime
+            exponent += 1
+        if exponent:
+            prime_powers[prime] = exponent
+        prime += 1 if prime == 2 else 2
+    if remaining > 1:
+        prime_powers[remaining] = 1
+
+    primary_invariants = {}
+    for prime, maximum_exponent in prime_powers.items():
+        logarithms = [0]
+        prime_power = 1
+
+        for _ in range(maximum_exponent):
+            prime_power *= prime
+            count = sum(1 for order in element_orders if prime_power % order == 0)
+            value = count
+            logarithm = 0
+            while value > 1 and value % prime == 0:
+                value //= prime
+                logarithm += 1
+            if value != 1:
+                raise ArithmeticError("primary subgroup size is not a prime power")
+            logarithms.append(logarithm)
+
+        ranks = [
+            logarithms[index] - logarithms[index - 1]
+            for index in range(1, len(logarithms))
+        ]
+        descending_exponents = [
+            sum(index < rank for rank in ranks)
+            for index in range(ranks[0] if ranks else 0)
+        ]
+        primary_invariants[prime] = tuple(reversed(descending_exponents))
+
+    rank = max(
+        (len(invariants) for invariants in primary_invariants.values()),
+        default=0,
+    )
+    result = [1] * rank
+    for prime, invariants in primary_invariants.items():
+        padded = (1,) * (rank - len(invariants)) + invariants
+        for index, exponent in enumerate(padded):
+            result[index] *= prime**exponent
+
+    return tuple(result)
+
+
+def quadratic_form_to_ideal(
+    radicand: int,
+    form: tuple[int, int, int],
+) -> QuadraticIdeal:
+    """Map a primitive positive-definite form to its corresponding integral ideal.
+
+    For a form (a, b, c) of the field discriminant D, the ideal is
+    generated by a and (b + sqrt(D))/2. Its norm is a.
+    """
+    discriminant = quadratic_field_discriminant(radicand)
+    if radicand >= 0:
+        raise ValueError("radicand must be negative")
+    if not isinstance(form, tuple) or len(form) != 3:
+        raise TypeError("form must be a tuple of three integers")
+
+    a, b, c = form
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in form):
+        raise TypeError("form coefficients must be integers")
+    if a <= 0 or c <= 0:
+        raise ValueError("form must be positive definite")
+    if b * b - 4 * a * c != discriminant:
+        raise ValueError("form discriminant does not match the quadratic field")
+    if gcd(a, gcd(abs(b), c)) != 1:
+        raise ValueError("form must be primitive")
+
+    omega_trace = 1 if discriminant % 2 else 0
+    if (b - omega_trace) % 2:
+        raise ValueError("form coefficient has incompatible parity")
+
+    offset = (b - omega_trace) // 2
+    return QuadraticIdeal(radicand, a, offset % a, 1)
+
+
+def quadratic_form_transform(
+    form: tuple[int, int, int],
+    matrix: tuple[tuple[int, int], tuple[int, int]],
+) -> tuple[int, int, int]:
+    """Apply a determinant-one integral change of variables to a form.
+
+    If the matrix is ((p, q), (r, s)), the transformed form is
+    f(px + qy, rx + sy).
+    """
+    if not isinstance(form, tuple) or len(form) != 3:
+        raise TypeError("form must be a tuple of three integers")
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in form):
+        raise TypeError("form coefficients must be integers")
+
+    if (
+        not isinstance(matrix, tuple)
+        or len(matrix) != 2
+        or any(not isinstance(row, tuple) or len(row) != 2 for row in matrix)
+    ):
+        raise TypeError("matrix must be a 2-by-2 tuple of tuples")
+    entries = matrix[0] + matrix[1]
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in entries):
+        raise TypeError("matrix entries must be integers")
+
+    p, q = matrix[0]
+    r, s = matrix[1]
+    if p * s - q * r != 1:
+        raise ValueError("matrix must have determinant one")
+
+    a, b, c = form
+    if a <= 0 or b * b - 4 * a * c >= 0:
+        raise ValueError("form must be positive definite")
+
+    return (
+        a * p * p + b * p * r + c * r * r,
+        2 * a * p * q + b * (p * s + q * r) + 2 * c * r * s,
+        a * q * q + b * q * s + c * s * s,
+    )
+
+
+def quadratic_form_reduce(
+    form: tuple[int, int, int],
+) -> tuple[int, int, int]:
+    """Return the unique reduced representative of a positive-definite form.
+
+    Reduction uses determinant-one changes of variables and the convention
+    |b| <= a <= c, with b >= 0 when |b| = a or a = c.
+    """
+    if not isinstance(form, tuple) or len(form) != 3:
+        raise TypeError("form must be a tuple of three integers")
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in form):
+        raise TypeError("form coefficients must be integers")
+
+    a, b, c = form
+    discriminant = b * b - 4 * a * c
+    if a <= 0 or c <= 0 or discriminant >= 0:
+        raise ValueError("form must be positive definite")
+    if gcd(a, gcd(abs(b), c)) != 1:
+        raise ValueError("form must be primitive")
+
+    while True:
+        shift = (a - b) // (2 * a)
+        if shift:
+            b, c = b + 2 * a * shift, a * shift * shift + b * shift + c
+
+        if a > c:
+            a, b, c = c, -b, a
+            continue
+
+        if a == c and b < 0:
+            a, b, c = c, -b, a
+
+        return a, b, c
+
+
+def _extended_gcd_pair(a: int, b: int) -> tuple[int, int, int]:
+    """Return g, x, y such that ax + by = g = gcd(a, b)."""
+    if b == 0:
+        return abs(a), (1 if a >= 0 else -1), 0
+    divisor, x1, y1 = _extended_gcd_pair(b, a % b)
+    return divisor, y1, x1 - (a // b) * y1
+
+
+def quadratic_form_compose(
+    first: tuple[int, int, int],
+    second: tuple[int, int, int],
+) -> tuple[int, int, int]:
+    """Compose two primitive positive-definite forms of equal discriminant.
+
+    Uses Dirichlet composition after a unimodular transformation makes
+    the leading coefficients coprime, then reduces the resulting form.
+    """
+    for form in (first, second):
+        if not isinstance(form, tuple) or len(form) != 3:
+            raise TypeError("forms must be tuples of three integers")
+        if any(isinstance(value, bool) or not isinstance(value, int) for value in form):
+            raise TypeError("form coefficients must be integers")
+        a, b, c = form
+        if a <= 0 or c <= 0 or b * b - 4 * a * c >= 0:
+            raise ValueError("forms must be positive definite")
+        if gcd(a, gcd(abs(b), c)) != 1:
+            raise ValueError("forms must be primitive")
+
+    a, b, c = first
+    A, B, C = second
+    discriminant = b * b - 4 * a * c
+    if B * B - 4 * A * C != discriminant:
+        raise ValueError("forms must have the same discriminant")
+
+    bound = 0
+    while True:
+        bound += 1
+        for p in range(-bound, bound + 1):
+            for r in range(-bound, bound + 1):
+                if max(abs(p), abs(r)) != bound or gcd(abs(p), abs(r)) != 1:
+                    continue
+
+                transformed_a = A * p * p + B * p * r + C * r * r
+                if gcd(a, transformed_a) != 1:
+                    continue
+
+                divisor, x, y = _extended_gcd_pair(p, r)
+                if divisor != 1:
+                    raise ArithmeticError("failed to construct a unimodular matrix")
+
+                q, s = -y, x
+                transformed = quadratic_form_transform(
+                    second,
+                    ((p, q), (r, s)),
+                )
+                break
+            else:
+                continue
+            break
+        else:
+            continue
+        break
+
+    transformed_a, transformed_b, _ = transformed
+    t = (((transformed_b - b) // 2) * pow(a, -1, transformed_a)) % transformed_a
+    middle = b + 2 * a * t
+
+    numerator = middle * middle - discriminant
+    denominator = 4 * a * transformed_a
+    if numerator % denominator:
+        raise ArithmeticError("composition produced a non-integral coefficient")
+
+    return quadratic_form_reduce((a * transformed_a, middle, numerator // denominator))
