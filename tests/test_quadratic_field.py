@@ -1,13 +1,16 @@
 from fractions import Fraction
+from math import isqrt
 
 import pytest
 
 from number_theory.arithmetic.quadratic_field import (
     is_squarefree,
     quadratic_field_discriminant,
+    quadratic_field_fundamental_unit,
     quadratic_field_integral_basis,
     quadratic_field_is_integer,
     quadratic_field_to_integer_basis,
+    quadratic_integer_norm,
     quadratic_integer_to_field_basis,
 )
 
@@ -497,3 +500,117 @@ def test_quadratic_field_integer_conversions_reject_invalid_coordinates():
         quadratic_field_is_integer(5, (1.0, 0))
     with pytest.raises(ValueError):
         quadratic_field_is_integer(4, (1, 0))
+
+
+@pytest.mark.parametrize(
+    ("d", "expected", "expected_norm"),
+    [
+        (2, (1, 1), -1),
+        (3, (2, 1), 1),
+        (5, (0, 1), -1),
+        (6, (5, 2), 1),
+        (7, (8, 3), 1),
+        (10, (3, 1), -1),
+        (13, (1, 1), -1),
+        (17, (3, 2), -1),
+        (19, (170, 39), 1),
+        (21, (2, 1), 1),
+        (29, (2, 1), -1),
+        (33, (19, 8), 1),
+        (37, (5, 2), -1),
+        (41, (27, 10), -1),
+    ],
+)
+def test_quadratic_field_fundamental_unit(d, expected, expected_norm):
+    unit = quadratic_field_fundamental_unit(d)
+    assert unit == expected
+    assert quadratic_integer_norm(d, unit) == expected_norm
+
+
+def _sign_of_quadratic_surd(r, s, d):
+    if s == 0:
+        return (r > 0) - (r < 0)
+    if r == 0:
+        return (s > 0) - (s < 0)
+    if (r > 0) == (s > 0):
+        return 1 if r > 0 else -1
+    comparison = r * r - d * s * s
+    if comparison == 0:
+        return 0
+    return (1 if r > 0 else -1) if comparison > 0 else (1 if s > 0 else -1)
+
+
+def _compare_integral_quadratic_elements(d, left, right):
+    x, y = left
+    a, b = right
+    if d % 4 == 1:
+        return _sign_of_quadratic_surd(2 * (x - a) + y - b, y - b, d)
+    return _sign_of_quadratic_surd(x - a, y - b, d)
+
+
+@pytest.mark.parametrize(
+    ("d", "expected"),
+    [
+        (2, (1, 1)),
+        (3, (2, 1)),
+        (5, (0, 1)),
+        (6, (5, 2)),
+        (7, (8, 3)),
+        (10, (3, 1)),
+        (11, (10, 3)),
+        (13, (1, 1)),
+        (14, (15, 4)),
+        (15, (4, 1)),
+        (17, (3, 2)),
+        (19, (170, 39)),
+        (31, (1520, 273)),
+        (43, (3482, 531)),
+    ],
+)
+def test_quadratic_field_fundamental_unit_is_minimal(d, expected):
+    unit = quadratic_field_fundamental_unit(d)
+    assert unit == expected
+
+    _, b = unit
+    for y in range(1, b + 1):
+        if d % 4 == 1:
+            limit = isqrt(d * y * y + 4)
+            candidates = (
+                ((z - y) // 2, y) for z in range(-limit, limit + 1) if (z - y) % 2 == 0
+            )
+        else:
+            limit = isqrt(d * y * y + 1)
+            candidates = ((x, y) for x in range(-limit, limit + 1))
+
+        for candidate in candidates:
+            if quadratic_integer_norm(d, candidate) not in (-1, 1):
+                continue
+            if _compare_integral_quadratic_elements(d, candidate, (0, 0)) <= 0:
+                continue
+            if _compare_integral_quadratic_elements(d, candidate, (1, 0)) <= 0:
+                continue
+            assert _compare_integral_quadratic_elements(d, candidate, unit) >= 0, (
+                d,
+                unit,
+                candidate,
+            )
+
+
+@pytest.mark.parametrize("d", [-2, -3, -5])
+def test_quadratic_field_fundamental_unit_rejects_imaginary_fields(d):
+    with pytest.raises(ValueError):
+        quadratic_field_fundamental_unit(d)
+
+
+@pytest.mark.parametrize("d", [0, 1, 4, 8, 9, 12])
+def test_quadratic_field_fundamental_unit_rejects_invalid_radicands(d):
+    with pytest.raises(ValueError):
+        quadratic_field_fundamental_unit(d)
+
+
+@pytest.mark.parametrize("value", [True, False, 2.5, "5", None])
+def test_quadratic_field_fundamental_unit_rejects_non_integer_radicands(
+    value,
+):
+    with pytest.raises(TypeError):
+        quadratic_field_fundamental_unit(value)

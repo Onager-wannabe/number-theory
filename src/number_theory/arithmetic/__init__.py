@@ -72,6 +72,7 @@ from number_theory.arithmetic.quadratic_field import (
     quadratic_field_add,
     quadratic_field_conjugate,
     quadratic_field_discriminant,
+    quadratic_field_fundamental_unit,
     quadratic_field_integral_basis,
     quadratic_field_inverse,
     quadratic_field_is_integer,
@@ -95,6 +96,14 @@ from number_theory.arithmetic.quadratic_forms import (
     quadratic_form_compose,
     quadratic_form_to_ideal,
     reduced_positive_definite_binary_quadratic_forms,
+)
+from number_theory.arithmetic.real_quadratic_forms import (
+    indefinite_quadratic_form_successor,
+    real_quadratic_field_class_number,
+    real_quadratic_field_narrow_class_number,
+    real_quadratic_field_reduced_form_cycles,
+    real_quadratic_form_to_ideal,
+    reduced_indefinite_binary_quadratic_forms,
 )
 from number_theory.arithmetic.sieve import sieve_of_eratosthenes
 from number_theory.arithmetic.totient import euler_totient
@@ -163,6 +172,7 @@ __all__ = [
     "quadratic_field_inverse",
     "quadratic_field_multiply",
     "quadratic_field_discriminant",
+    "quadratic_field_fundamental_unit",
     "quadratic_field_integral_basis",
     "quadratic_field_is_integer",
     "quadratic_field_to_integer_basis",
@@ -174,6 +184,12 @@ __all__ = [
     "quadratic_field_class_number",
     "quadratic_field_reduced_forms",
     "reduced_positive_definite_binary_quadratic_forms",
+    "indefinite_quadratic_form_successor",
+    "reduced_indefinite_binary_quadratic_forms",
+    "real_quadratic_field_class_number",
+    "real_quadratic_field_narrow_class_number",
+    "real_quadratic_field_reduced_form_cycles",
+    "real_quadratic_form_to_ideal",
     "quadratic_field_prime_splitting",
     "quadratic_field_trace",
     "quadratic_integer_add",

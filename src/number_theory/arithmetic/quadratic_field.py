@@ -272,3 +272,53 @@ def quadratic_integer_to_field_basis(
     if d % 4 == 1:
         return Fraction(x) + Fraction(y, 2), Fraction(y, 2)
     return Fraction(x), Fraction(y)
+
+
+def quadratic_field_fundamental_unit(d: int) -> tuple[int, int]:
+    """Return the fundamental unit in the integral basis (1, omega).
+
+    The returned pair (a, b) represents a + b*omega, where
+    omega = (1 + sqrt(d))/2 if d == 1 (mod 4), and omega = sqrt(d)
+    otherwise.
+
+    The unit is positive and greater than one under the positive real
+    embedding. Its norm is either 1 or -1.
+    """
+    _validate_radicand(d)
+    if d < 0:
+        raise ValueError("d must be positive for a real quadratic field.")
+
+    a0 = isqrt(d)
+    m = 0
+    denominator = 1
+    coefficient = a0
+
+    p_previous_previous, p_previous = 0, 1
+    q_previous_previous, q_previous = 1, 0
+
+    while True:
+        for k in range(1, coefficient + 1):
+            p = p_previous_previous + k * p_previous
+            q = q_previous_previous + k * q_previous
+            norm = p * p - d * q * q
+
+            if d % 4 == 1:
+                if norm in (-1, 1):
+                    return p - q, 2 * q
+                if norm in (-4, 4) and (p - q) % 2 == 0:
+                    return (p - q) // 2, q
+            elif norm in (-1, 1):
+                return p, q
+
+        p_previous_previous, p_previous = (
+            p_previous,
+            p_previous_previous + coefficient * p_previous,
+        )
+        q_previous_previous, q_previous = (
+            q_previous,
+            q_previous_previous + coefficient * q_previous,
+        )
+
+        m = denominator * coefficient - m
+        denominator = (d - m * m) // denominator
+        coefficient = (a0 + m) // denominator

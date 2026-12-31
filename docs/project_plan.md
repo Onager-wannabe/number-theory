@@ -211,6 +211,11 @@ It should eventually complement the algebraic development.
   naturally lead to Dirichlet series and Euler products.
 - **Modular forms and elliptic curves:** these are important later
   connections between algebra, analysis and Diophantine equations.
+- **Quadratic forms and algebraic number theory:** binary quadratic
+  forms connect Diophantine representation problems with ideal
+  classes in quadratic fields. Definite and indefinite forms lead
+  to different reduction theories and, in the real quadratic case,
+  to narrow ideal class groups.
 
 ## 3. Scope and boundaries
 
@@ -486,10 +491,76 @@ computer algebra framework.
 - Zeta and L-functions.
 - Prime-counting functions and the prime number theorem.
 
-### 7.7 Specialised topics
+### 7.7 Systematic study of quadratic forms
 
-Potential later topics include additive number theory, partitions,
-Ramanujan sums, sieve theory, modular forms and elliptic curves.
+A systematic review of binary quadratic forms and their connections
+with algebraic number theory and Diophantine equations is a future
+study area. This is a planning item, not an active implementation
+milestone.
+
+Topics for theoretical and implementation review include:
+
+- Binary quadratic forms, discriminants, primitivity and equivalence.
+- Positive definite forms: reduction, proper equivalence, composition
+  and class groups.
+- Indefinite forms: reduction theory, reduction cycles and narrow
+  ideal class groups.
+- Continued fractions, Pell equations and fundamental units.
+- Correspondence between quadratic forms and integral or fractional
+  ideals, including orientation in real quadratic fields.
+- Gauss genus theory, genus characters and the structure of the
+  2-part of class groups.
+- Representation of integers and primes by quadratic forms.
+- Norm equations and related Diophantine applications.
+- Forms of non-fundamental discriminant and quadratic orders.
+
+The review should distinguish established mathematical results from
+implementation-specific conventions and limitations.
+
+The first task will be an inventory of existing functionality,
+mathematical coverage, tests, examples and documentation. Further
+implementation should be divided into independently justified
+milestones only after that review.
+
+No implementation work in this area is implied by its inclusion
+in the roadmap.
+
+### 7.8 Systematic review of elementary number theory
+
+A systematic inventory of elementary number theory is a future
+planning and review activity. Its purpose is to establish the
+actual mathematical and implementation coverage before selecting
+further development milestones.
+
+The review should cover:
+
+- Divisibility, gcd, lcm and Euclidean algorithms.
+- Congruences, modular arithmetic and the Chinese remainder theorem.
+- Prime numbers, sieves, primality testing and factorisation.
+- Arithmetic functions and their multiplicative properties.
+- Dirichlet convolution and related identities.
+- Multiplicative orders, primitive roots and cyclic groups modulo n.
+- Quadratic residues, reciprocity and higher residue questions.
+- Valuations and p-adic methods.
+- Continued fractions and Diophantine approximation.
+- Linear, quadratic and other Diophantine equations.
+- Elementary combinatorial and additive number theory.
+
+For each topic, the inventory should distinguish:
+
+- Fully implemented and documented functionality.
+- Implemented functionality requiring further mathematical review.
+- Partially implemented functionality.
+- Missing functionality with clear mathematical value.
+- Advanced topics that should remain outside the current scope.
+
+The inventory should examine public APIs, mathematical correctness,
+tests, examples, documentation and benchmarks.
+
+The outcome should be a prioritised list of possible future
+milestones, not an automatic commitment to implement every topic.
+
+No new implementation work is implied by this review.
 
 ## 8. How milestones are selected
 
@@ -523,3 +594,92 @@ Important current documents include:
 The remaining topic documents describe the corresponding modules
 and mathematical foundations. This project plan describes the
 overall direction rather than replacing those documents.
+
+## 10. Mathematical references
+
+The following references provide theoretical and computational
+foundations for the library. They support mathematical development,
+algorithm design, implementation reviews and practical exercises.
+
+The list is a working bibliography, not a prescribed reading order.
+References may be added as new topics are selected.
+
+### 10.1 Elementary number theory
+
+- Burton, D. M. *Elementary Number Theory*. 7th edition.
+  McGraw-Hill, 2011.
+- Rosen, K. H. *Elementary Number Theory*. 7th edition.
+  Pearson, 2023.
+- Hardy, G. H. and Wright, E. M. *An Introduction to the Theory
+  of Numbers*. 6th edition. Oxford University Press, 2008.
+
+These references cover divisibility, prime numbers, congruences,
+arithmetic functions, primitive roots, quadratic reciprocity,
+continued fractions and Diophantine equations.
+
+### 10.2 From elementary to modern number theory
+
+- Ireland, K. and Rosen, M. *A Classical Introduction to Modern
+  Number Theory*. 2nd edition. Graduate Texts in Mathematics 84.
+  Springer, 1990.
+
+This reference bridges elementary number theory and more advanced
+algebraic and analytic methods.
+
+### 10.3 Algebraic number theory
+
+- Stewart, I. and Tall, D. *Algebraic Number Theory and Fermat's Last
+  Theorem*. 5th edition. CRC Press, 2025.
+- Neukirch, J. *Algebraic Number Theory*. Springer, 1999.
+- Milne, J. S. *Algebraic Number Theory*. Online course notes,
+  version 3.08.
+  https://www.jmilne.org/math/CourseNotes/ANT.html
+
+These references support the study of algebraic number fields,
+rings of integers, ideals, units, extensions and class groups.
+
+### 10.4 Computational and algorithmic number theory
+
+- Cohen, H. *A Course in Computational Algebraic Number Theory*.
+  Graduate Texts in Mathematics 138. Springer, 1993.
+- Bach, E. and Shallit, J. *Algorithmic Number Theory, Volume 1:
+  Efficient Algorithms*. MIT Press, 1996.
+- Crandall, R. and Pomerance, C. *Prime Numbers: A Computational
+  Perspective*. 2nd edition. Springer, 2005.
+
+These references are particularly relevant to exact algorithms,
+integer and polynomial arithmetic, primality testing, factorisation,
+algorithm analysis and computational algebraic number theory.
+
+### 10.5 Quadratic forms and class groups
+
+- Buell, D. A. *Binary Quadratic Forms: Classical Theory and Modern
+  Computations*. Springer, 1989.
+- Cox, D. A. *Primes of the Form x² + ny²: Fermat, Class Field Theory,
+  and Complex Multiplication*. 2nd edition. Wiley, 2013.
+
+These references support binary quadratic forms, reduction,
+composition, class groups, genus theory and representation of primes.
+
+### 10.6 Analytic number theory
+
+- Apostol, T. M. *Introduction to Analytic Number Theory*.
+  Springer, 1976.
+
+This reference supports arithmetic functions, Dirichlet series,
+Euler products, prime distribution and zeta- and L-functions.
+
+### 10.7 Use of references
+
+Mathematical documentation and substantial implementation milestones
+should cite relevant references where appropriate.
+
+The project should distinguish between:
+
+- The mathematical theorem or algorithm described in a reference.
+- The conventions and representation choices adopted by this library.
+- The implementation and its independently tested properties.
+
+References should guide mathematical reasoning and algorithm design.
+They do not replace proofs, correctness arguments, tests or independent
+verification of the library's implementations.

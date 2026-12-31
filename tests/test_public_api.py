@@ -138,6 +138,7 @@ def test_top_level_all():
         "quadratic_ideal_sum",
         "quadratic_ideal_product",
         "quadratic_field_discriminant",
+        "quadratic_field_fundamental_unit",
         "quadratic_field_is_integer",
         "quadratic_field_to_integer_basis",
         "quadratic_integer_to_field_basis",
@@ -154,6 +155,12 @@ def test_top_level_all():
         "quadratic_form_to_ideal",
         "quadratic_field_reduced_forms",
         "reduced_positive_definite_binary_quadratic_forms",
+        "indefinite_quadratic_form_successor",
+        "reduced_indefinite_binary_quadratic_forms",
+        "real_quadratic_field_class_number",
+        "real_quadratic_field_narrow_class_number",
+        "real_quadratic_field_reduced_form_cycles",
+        "real_quadratic_form_to_ideal",
         "quadratic_field_prime_splitting",
         "quadratic_field_trace",
         "quadratic_integer_add",
@@ -226,6 +233,7 @@ def test_arithmetic_all():
         "quadratic_ideal_sum",
         "quadratic_ideal_product",
         "quadratic_field_discriminant",
+        "quadratic_field_fundamental_unit",
         "quadratic_field_is_integer",
         "quadratic_field_to_integer_basis",
         "quadratic_integer_to_field_basis",
@@ -242,6 +250,12 @@ def test_arithmetic_all():
         "quadratic_form_to_ideal",
         "quadratic_field_reduced_forms",
         "reduced_positive_definite_binary_quadratic_forms",
+        "indefinite_quadratic_form_successor",
+        "reduced_indefinite_binary_quadratic_forms",
+        "real_quadratic_field_class_number",
+        "real_quadratic_field_narrow_class_number",
+        "real_quadratic_field_reduced_form_cycles",
+        "real_quadratic_form_to_ideal",
         "quadratic_field_prime_splitting",
         "quadratic_field_trace",
         "quadratic_integer_add",
@@ -556,3 +570,75 @@ def test_quadratic_form_compose_public_api():
     assert quadratic_form_compose is arithmetic_compose
     assert quadratic_form_compose((2, -1, 3), (2, -1, 3)) == (2, 1, 3)
     assert quadratic_form_compose((1, 1, 6), (2, -1, 3)) == (2, -1, 3)
+
+
+def test_quadratic_field_fundamental_unit_public_api():
+    from number_theory import (
+        quadratic_field_fundamental_unit as top_level,
+    )
+    from number_theory.arithmetic import (
+        quadratic_field_fundamental_unit as arithmetic,
+    )
+
+    assert top_level is arithmetic
+    assert top_level(2) == (1, 1)
+    assert top_level(5) == (0, 1)
+    assert top_level(19) == (170, 39)
+
+
+def test_real_quadratic_class_group_public_api():
+    from number_theory import __all__ as top_level_all
+    from number_theory import indefinite_quadratic_form_successor as top_successor
+    from number_theory import real_quadratic_field_class_number as top_class_number
+    from number_theory import (
+        real_quadratic_field_narrow_class_number as top_narrow_class_number,
+    )
+    from number_theory import real_quadratic_field_reduced_form_cycles as top_cycles
+    from number_theory import real_quadratic_form_to_ideal as top_form_to_ideal
+    from number_theory import (
+        reduced_indefinite_binary_quadratic_forms as top_reduced_forms,
+    )
+    from number_theory.arithmetic import __all__ as arithmetic_all
+    from number_theory.arithmetic import (
+        indefinite_quadratic_form_successor as arithmetic_successor,
+    )
+    from number_theory.arithmetic import (
+        real_quadratic_field_class_number as arithmetic_class_number,
+    )
+    from number_theory.arithmetic import (
+        real_quadratic_field_narrow_class_number as arithmetic_narrow_class_number,
+    )
+    from number_theory.arithmetic import (
+        real_quadratic_field_reduced_form_cycles as arithmetic_cycles,
+    )
+    from number_theory.arithmetic import (
+        real_quadratic_form_to_ideal as arithmetic_form_to_ideal,
+    )
+    from number_theory.arithmetic import (
+        reduced_indefinite_binary_quadratic_forms as arithmetic_reduced_forms,
+    )
+
+    names = {
+        "indefinite_quadratic_form_successor",
+        "reduced_indefinite_binary_quadratic_forms",
+        "real_quadratic_field_class_number",
+        "real_quadratic_field_narrow_class_number",
+        "real_quadratic_field_reduced_form_cycles",
+        "real_quadratic_form_to_ideal",
+    }
+
+    assert names <= set(top_level_all)
+    assert names <= set(arithmetic_all)
+
+    assert top_successor is arithmetic_successor
+    assert top_reduced_forms is arithmetic_reduced_forms
+    assert top_class_number is arithmetic_class_number
+    assert top_narrow_class_number is arithmetic_narrow_class_number
+    assert top_cycles is arithmetic_cycles
+    assert top_form_to_ideal is arithmetic_form_to_ideal
+
+    assert top_reduced_forms(5) == ((-1, 1, 1), (1, 1, -1))
+    assert top_successor((1, 1, -1)) == (-1, 1, 1)
+    assert top_cycles(2) == (((-1, 2, 1), (1, 2, -1)),)
+    assert top_narrow_class_number(2) == 1
+    assert top_class_number(2) == 1
