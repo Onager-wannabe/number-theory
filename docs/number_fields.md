@@ -99,11 +99,11 @@ of the ring of integers.
 
 ## 4. Exact arithmetic
 
-Addition and subtraction are performed coefficient-wise, followed by
+Addition and subtraction operate coefficient-wise, followed by
 normalisation.
 
-Multiplication first forms the ordinary polynomial product and then
-reduces it modulo the defining polynomial. If
+Multiplication forms the polynomial product and reduces it modulo
+the defining polynomial. If
 
 $$
 f(x)=x^n+c_{n-1}x^{n-1}+\cdots+c_0,
@@ -115,14 +115,14 @@ $$
 \alpha^n=-c_{n-1}\alpha^{n-1}-\cdots-c_0
 $$
 
-reduces every product to the power basis.
+reduces every product to the rational power basis.
 
 Every non-zero element has a multiplicative inverse because the
 defining polynomial is irreducible. The inverse is computed using the
 extended Euclidean algorithm in $\mathbb Q[x]$.
 
-Integer powers are supported, including negative powers. A negative
-power uses multiplicative inversion. Division by zero and inversion
+Integer powers are supported, including negative powers. Negative
+powers use multiplicative inversion. Division by zero and inversion
 of zero raise `ValueError`.
 
 Rational numbers are accepted as scalars in arithmetic with field

@@ -2,7 +2,7 @@
 
 ## 1. Scope
 
-This document describes the class groups of imaginary quadratic fields as implemented in the library. It covers reduced positive-definite binary quadratic forms, Dirichlet composition, class numbers, invariant factors, and the connection with quadratic ideal classes.
+This document describes the class-group implementation for imaginary quadratic fields. It covers reduced positive-definite binary quadratic forms, Dirichlet composition, class numbers, invariant factors, and the connection with quadratic ideal classes. The library also computes ordinary and narrow class numbers for real quadratic fields, but does not yet determine their full class-group structure.
 
 Let
 
@@ -12,7 +12,7 @@ $$
 
 where $d$ is a negative square-free integer, and let $\mathcal O_K$ be its ring of integers. Its field discriminant is denoted by $D_K$.
 
-The implementation is restricted to imaginary quadratic fields. It does not yet provide a general class-group algorithm for arbitrary number fields, nor does it implement the full infrastructure of general ideal-class arithmetic.
+The binary-form class-group implementation described here is restricted to imaginary quadratic fields. The separate computation of ordinary and narrow class numbers for real quadratic fields does not provide their full class-group structure. The library also lacks a general class-group algorithm for arbitrary number fields and a general infrastructure for ideal-class arithmetic.
 
 ## 2. Ideal class group
 
@@ -184,7 +184,7 @@ Run the test suite with `.venv/bin/python -m pytest -q tests/test_quadratic_form
 
 The current implementation focuses on imaginary quadratic fields and exact binary quadratic form arithmetic. It does not yet provide:
 
-- Class groups of real quadratic fields.
+- The full group structure and invariant factors of real quadratic class groups.
 - General ideal-class algorithms for number fields of degree greater than two.
 - A general-purpose composition and reduction framework for arbitrary ideal representations.
 - Analytic class-number formulae or regulator computations.

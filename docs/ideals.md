@@ -15,10 +15,10 @@ The current scope includes:
 - Sums and products of integral ideals in the same quadratic field.
 - Fractional ideals, inverse ideals, and fractional ideal multiplication.
 - Prime ideals above rational primes and the splitting of rational primes.
-- Form-class representatives and class-group computations for imaginary quadratic fields.
+- Form-class representatives and class-group computations for imaginary quadratic fields; ordinary and narrow class-number computations for real quadratic fields.
 - Worked examples, tests, and benchmarks.
 
-The zero ideal is excluded because it is not a full-rank lattice and has infinite additive index. General factorisation of arbitrary ideals and general ideal-class algorithms beyond the implemented imaginary quadratic setting remain outside the current scope. See [Class Groups of Imaginary Quadratic Fields](class_groups.md).
+The zero ideal is excluded because it is not a full-rank lattice and has infinite additive index. General factorisation of arbitrary ideals and general ideal-class algorithms remain outside the current scope. The library computes ordinary and narrow class numbers for real quadratic fields, but does not yet determine their full class-group structure. See [Class Groups of Imaginary Quadratic Fields](class_groups.md).
 
 ## 2. Integral basis
 
@@ -464,7 +464,7 @@ The following topics remain outside the current scope:
 
 - Prime-ideal factorisation in number fields of degree greater than two.
 - Ideal factorisation in arbitrary non-maximal orders.
-- General ideal-class algorithms beyond imaginary quadratic fields.
+- General ideal-class algorithms beyond imaginary quadratic fields, including full class-group structure computations for real quadratic fields.
 
 Class groups for imaginary quadratic fields are treated through reduced positive-definite binary quadratic forms; see [Class Groups of Imaginary Quadratic Fields](class_groups.md).
 
