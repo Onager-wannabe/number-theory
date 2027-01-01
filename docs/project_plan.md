@@ -334,31 +334,47 @@ and a separate benchmark document.
 
 ## 6. Current mathematical and implementation position
 
-Quadratic and cyclotomic fields now share a comparable foundation
-for exact field-element representation and arithmetic, conjugates,
-trace, norm and minimal polynomials of represented elements. They
-are not yet equally developed in all aspects of algebraic number theory.
+The library has exact arithmetic implementations for quadratic and
+cyclotomic fields. Both support represented field elements, arithmetic,
+conjugates, trace, norm and minimal polynomials.
 
-Quadratic fields currently have additional functionality concerning
-discriminants, integral bases, quadratic integers and prime splitting.
+Quadratic fields have a substantially broader algebraic number theory
+implementation, including:
 
-Cyclotomic fields have an explicit description of their Galois
-automorphisms through invertible residue classes modulo the index.
-Their current arithmetic supports reduction, addition and
-multiplication, as well as conjugates, trace and norm.
+- Field discriminants, integral bases and quadratic integers.
+- Splitting of rational primes.
+- Integral and fractional quadratic ideals, including membership,
+  absolute norms, products and inverse ideals.
+- Unique prime-ideal factorisation in the supported quadratic settings.
+- Positive-definite and indefinite binary quadratic forms, including
+  reduction and composition.
+- Imaginary and real quadratic class-number computations, including
+  narrow class numbers in the real quadratic case.
+- Correspondences between quadratic forms and ideals, with the
+  relevant conventions for real quadratic fields.
+
+Cyclotomic fields support polynomial reduction, addition and
+multiplication, conjugates, trace, norm, multiplicative inverses and
+Galois automorphisms described by invertible residue classes modulo
+the cyclotomic index.
 
 The following are not yet general features of the library:
 
-- Minimal-polynomial computation for arbitrary algebraic elements
-  outside the implemented quadratic and cyclotomic representations.
-- Field inverses in general number fields beyond the implemented
-  cyclotomic case, and field composita.
-- General rings of integers beyond the implemented quadratic fields, and ideal arithmetic beyond the implemented quadratic integral and fractional ideal operations.
-- General prime-ideal factorisation and class groups beyond the implemented imaginary quadratic case.
+- A general number-field representation for arbitrary number fields
+  defined by irreducible polynomials.
+- General rings of integers and integral bases beyond the implemented
+  quadratic fields.
+- General ideal arithmetic, prime-ideal factorisation and class groups
+  beyond the implemented quadratic cases.
+- General algorithms for embeddings, field composita and extensions.
 - General Galois groups and their computation.
+- Local fields and p-adic arithmetic.
+- Adeles and ideles.
 
 These distinctions should be preserved when describing project
-capabilities.
+capabilities. Existing quadratic and cyclotomic functionality should
+not be presented as though it were already a general number-field
+framework.
 
 ## 7. Candidate future directions
 
@@ -468,14 +484,38 @@ This milestone establishes a foundation for later abstractions. It
 does not introduce modules, homomorphisms or a general-purpose
 computer algebra framework.
 
-### 7.4 Develop algebraic number functionality
+### 7.4 Generalise algebraic number theory beyond current fields
 
-- Exact polynomial resultants over the rationals (implemented; see `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
-- Polynomial discriminants (implemented; see `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
-- Further algebraic-integer theory beyond the implemented quadratic and cyclotomic fields, including general rings of integers and ideal arithmetic beyond the supported quadratic-ideal operations.
-- More systematic treatment of embeddings and field extensions.
-- Fractional ideals, inverse ideals, prime-ideal factorisation and class groups, extending beyond the implemented imaginary quadratic case.
-- Galois theory where supported by concrete examples.
+The existing quadratic and cyclotomic implementations provide a
+substantial base, but they do not constitute a general number-field
+system.
+
+Already implemented polynomial infrastructure includes:
+
+- Exact polynomial resultants over the rationals (see
+  `docs/polynomial_invariants.md` and `docs/benchmarks.md`).
+- Polynomial discriminants (see `docs/polynomial_invariants.md` and
+  `docs/benchmarks.md`).
+
+Potential work includes:
+
+- A general representation of number fields as
+  $\mathbb{Q}[x]/(f)$ for an irreducible polynomial $f$.
+- Exact arithmetic, inversion, minimal polynomials, trace and norm
+  for general represented number fields.
+- Computation and representation of rings of integers and integral
+  bases in general number fields.
+- General ideal arithmetic, prime-ideal factorisation and class groups.
+- Systematic treatment of embeddings, field extensions and composita.
+- Galois groups and concrete computational Galois theory.
+
+Before selecting implementation work, the existing algebraic number
+theory functionality must be inventoried. The inventory should identify
+what is implemented, what is mathematically established, what is tested
+and documented, and where the actual gaps lie.
+
+No general-purpose number-field architecture should be introduced
+without a concrete mathematical and computational need.
 
 ### 7.5 Extend Diophantine methods
 
@@ -491,39 +531,37 @@ computer algebra framework.
 - Zeta and L-functions.
 - Prime-counting functions and the prime number theorem.
 
-### 7.7 Systematic study of quadratic forms
+### 7.7 Review and extend quadratic forms and class groups
 
-A systematic review of binary quadratic forms and their connections
-with algebraic number theory and Diophantine equations is a future
-study area. This is a planning item, not an active implementation
-milestone.
+The library already contains implementations for positive-definite
+and indefinite binary quadratic forms, together with class-number
+computations for imaginary and real quadratic fields.
 
-Topics for theoretical and implementation review include:
+This area should now be reviewed as implemented functionality rather
+than treated as an entirely future topic.
 
-- Binary quadratic forms, discriminants, primitivity and equivalence.
-- Positive definite forms: reduction, proper equivalence, composition
-  and class groups.
-- Indefinite forms: reduction theory, reduction cycles and narrow
-  ideal class groups.
+The review should cover:
+
+- Mathematical conventions for discriminants, primitivity and
+  equivalence.
+- Positive-definite reduction, proper equivalence and composition.
+- Indefinite reduction, reduction cycles and narrow ideal classes.
 - Continued fractions, Pell equations and fundamental units.
 - Correspondence between quadratic forms and integral or fractional
   ideals, including orientation in real quadratic fields.
+- The relationship between ordinary and narrow class numbers.
 - Gauss genus theory, genus characters and the structure of the
   2-part of class groups.
 - Representation of integers and primes by quadratic forms.
 - Norm equations and related Diophantine applications.
 - Forms of non-fundamental discriminant and quadratic orders.
 
-The review should distinguish established mathematical results from
+The first task is an inventory of existing functionality, mathematical
+coverage, tests, examples and documentation. Further implementation
+should be selected only after that review.
+
+The review must distinguish established mathematical results from
 implementation-specific conventions and limitations.
-
-The first task will be an inventory of existing functionality,
-mathematical coverage, tests, examples and documentation. Further
-implementation should be divided into independently justified
-milestones only after that review.
-
-No implementation work in this area is implied by its inclusion
-in the roadmap.
 
 ### 7.8 Systematic review of elementary number theory
 
@@ -561,6 +599,132 @@ The outcome should be a prioritised list of possible future
 milestones, not an automatic commitment to implement every topic.
 
 No new implementation work is implied by this review.
+
+### 7.9 Algebraic structures: modules and vector spaces
+
+The existing structural algebra layer provides protocols and descriptors
+for selected algebraic structures. Further abstraction should be driven
+by concrete use cases in the number theory library.
+
+Potential topics include:
+
+- Vector spaces over $\mathbb{Q}$ and finite fields.
+- Bases, dimension, linear maps, kernels and images.
+- Matrices and exact linear algebra.
+- Modules over rings, submodules and module homomorphisms.
+- Quotient modules and finitely generated modules.
+- Smith and Hermite normal forms and their applications.
+- Connections between ideals, modules and class groups.
+
+The relationship between abstract mathematical structures, concrete
+number-theoretic domains and computational representations must remain
+clear. This work should not become a general-purpose algebra framework
+without demonstrated needs from the library.
+
+### 7.10 Local number theory and p-adic arithmetic
+
+A possible future direction is the implementation of local fields,
+starting with the p-adic integers and p-adic numbers.
+
+Topics include:
+
+- The p-adic valuation and absolute value.
+- Arithmetic modulo powers of a prime.
+- Finite-precision representations of p-adic integers and numbers.
+- Hensel lifting and p-adic root finding.
+- p-adic convergence and selected power series.
+- Extensions of p-adic fields.
+
+The mathematical model must make precision and truncation explicit.
+This area should be developed as a distinct domain rather than folded
+into ordinary rational or integer arithmetic.
+
+### 7.11 Global fields, adeles and ideles
+
+Adelic mathematics depends on a sound treatment of completions and
+local fields. It should therefore follow, rather than precede, the
+development of the relevant local arithmetic.
+
+Potential topics include:
+
+- Completions of number fields.
+- Archimedean and non-archimedean places.
+- Restricted products of local fields.
+- The adele ring and idele group.
+- Connections between local and global arithmetic.
+
+This is a long-term mathematical direction, not an immediate
+implementation milestone.
+
+### 7.12 Documentation and interactive mathematical handbook
+
+The documentation should progressively develop into a coherent
+mathematical handbook accompanying the library.
+
+The work should include:
+
+- Splitting the mathematical foundations document into a concise
+  introduction and an index linking to focused topic documents.
+- A systematic review of older documentation for mathematical
+  correctness, completeness and consistency with the public API.
+- Consistent Markdown mathematics and reliable MathJax rendering.
+- More complete explanations, derivations and proofs where appropriate.
+- Practical computational examples linked to the implemented API.
+- Exercises with executable Python verification.
+- Clear distinctions between mathematical theory, implementation
+  details, limitations and future directions.
+
+Documentation review should be systematic, but should not require
+unnecessary rewriting of material that is already correct and clear.
+
+### 7.13 Inventory of the existing library and architecture
+
+Before selecting the next substantial implementation milestone, the
+existing library must undergo a systematic inventory. This is the
+immediate next development activity after this project-plan update.
+
+The inventory should cover:
+
+- Source modules, package boundaries and dependencies.
+- Public APIs and the mathematical functionality they expose.
+- Mathematical definitions, algorithms, assumptions and limitations.
+- Tests, including the mathematical properties and edge cases they verify.
+- Practical examples and benchmark coverage.
+- Documentation completeness, mathematical accuracy and consistency
+  with the implementation.
+- Existing abstractions and their actual use across the codebase.
+
+The architectural review should evaluate whether the current source
+layout remains suitable as the library grows. Possible areas of
+separation include:
+
+- `arithmetic`: concrete number-theoretic algorithms and operations.
+- `algebra`: structures such as groups, rings, fields, modules and
+  vector spaces.
+- `local_fields`: p-adic and other local-field arithmetic.
+- `global_fields`: general number fields, completions, adeles and ideles.
+- `analytic`: analytic number-theoretic methods.
+- `computational`: shared exact algorithms and computational utilities.
+
+This is a conceptual target for evaluation, not a prescribed directory
+layout. Package boundaries should follow mathematical responsibilities
+and real dependencies. Avoid duplicate abstractions, premature
+generalisation and large-scale restructuring without demonstrated need.
+
+For each inventoried area, record:
+
+- What is implemented and publicly accessible.
+- What is mathematically verified by tests or independent comparisons.
+- What is documented and demonstrated by practical examples.
+- What is incomplete, uncertain or missing.
+- Which improvements would provide the greatest mathematical value.
+
+The inventory should produce a prioritised report and concrete
+recommendations for the next milestones. It must not automatically
+commit the project to implementing every identified topic.
+
+No major refactoring or new general-purpose abstraction should begin
+before the inventory has been reviewed and the next work item agreed.
 
 ## 8. How milestones are selected
 
