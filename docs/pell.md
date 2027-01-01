@@ -13,6 +13,7 @@ where D is a positive non-square integer and x and y are positive integers.
 The equation always has a non-trivial positive integer solution. Its solutions are closely connected to the periodic continued fraction expansion of the square root of D.
 
 This module provides:
+
 - The continued fraction expansion of the square root of D.
 - The fundamental positive solution of Pell's equation.
 - Generation of successive positive solutions.
@@ -43,7 +44,7 @@ Here L denotes the length of the period.
 
 ### 2.1 Computing the period
 
-The standard recurrence uses integer sequences m_n, d_n and a_n, initially
+The standard recurrence uses integer sequences $m_n$, $d_n$ and $a_n$, initially
 
 $$
 m_0=0,\qquad d_0=1,\qquad a_0=\lfloor\sqrt D\rfloor.
@@ -66,9 +67,9 @@ a_{n+1}=
 \left\lfloor\frac{a_0+m_{n+1}}{d_{n+1}}\right\rfloor.
 $$
 
-The period is complete when the coefficient 2a_0 is reached.
+The period is complete when the coefficient $2a_0$ is reached.
 
-The recurrence uses exact integer arithmetic. The division defining d_{n+1} is exact.
+The recurrence uses exact integer arithmetic. The division defining $d_{n+1}$ is exact.
 
 ### 2.2 Example
 
@@ -78,13 +79,13 @@ $$
 \sqrt{23}=[4;\overline{1,3,1,8}].
 $$
 
-Thus a_0=4 and the period length is L=4.
+Thus $a_0=4$ and the period length is $L=4$.
 
 ## 3. Convergents
 
 The convergents of a continued fraction are rational approximations obtained by truncating its expansion.
 
-Write the convergents as p_n/q_n. They satisfy
+Write the convergents as $p_n/q_n$. They satisfy
 
 $$
 p_{-2}=0,\qquad p_{-1}=1,
@@ -114,7 +115,7 @@ It follows by induction from the recurrence. In particular, every convergent is 
 
 ## 4. The fundamental solution
 
-The fundamental solution is the positive integer solution (x_1,y_1) of
+The fundamental solution is the positive integer solution $(x_1,y_1)$ of
 
 $$
 x^2-Dy^2=1
@@ -138,23 +139,114 @@ $$
 x_1=p_n,\qquad y_1=q_n.
 $$
 
-### 4.1 Why the period determines the index
+### 4.1 Proof of the fundamental-solution theorem
 
-The convergents provide exceptionally good rational approximations to the square root of D. A convergent p/q satisfying
+We first establish a norm identity for the convergents.
 
-$$
-\left|\sqrt D-\frac pq\right|<\frac{1}{2q^2}
-$$
-
-must be a convergent of the continued fraction.
-
-For a solution of Pell's equation,
+Write the complete quotients of $\sqrt D$ as
 
 $$
-x^2-Dy^2=1,
+\alpha_k=\frac{\sqrt D+P_k}{Q_k},
 $$
 
-we have
+where $P_0=0$, $Q_0=1$, and
+
+$$
+P_{k+1}=a_kQ_k-P_k,\qquad
+Q_{k+1}=\frac{D-P_{k+1}^2}{Q_k}.
+$$
+
+Here $a_k=\lfloor\alpha_k\rfloor$. The convergents satisfy the recurrences given above.
+
+The continued-fraction identity
+
+$$
+\sqrt D=
+\frac{p_k\alpha_{k+1}+p_{k-1}}
+{q_k\alpha_{k+1}+q_{k-1}}
+$$
+
+follows by iterating the continued-fraction expansion. Rearranging and using the determinant identity
+
+$$
+p_kq_{k-1}-p_{k-1}q_k=(-1)^{k-1}
+$$
+
+gives
+
+$$
+p_k-\sqrt Dq_k
+=
+\frac{(-1)^{k-1}}
+{q_k\alpha_{k+1}+q_{k-1}}.
+$$
+
+The recurrences also give
+
+$$
+p_k=P_{k+1}q_k+Q_{k+1}q_{k-1}.
+$$
+
+This follows by induction from the defining recurrences for the complete quotients and convergents. Since
+$Q_{k+1}\alpha_{k+1}=\sqrt D+P_{k+1}$, we obtain
+
+$$
+p_k+\sqrt Dq_k
+=
+Q_{k+1}(q_k\alpha_{k+1}+q_{k-1}).
+$$
+
+Multiplying the two identities yields the norm formula
+
+$$
+p_k^2-Dq_k^2=(-1)^{k-1}Q_{k+1}.
+$$
+
+**Lemma.** For every positive integer $r$,
+
+$$
+Q_r=1\quad\Longleftrightarrow\quad L\mid r.
+$$
+
+**Proof.** The complete quotients after the initial term are reduced quadratic surds. Their parameters satisfy
+
+$$
+0\leq P_r<\sqrt D<P_r+Q_r.
+$$
+
+If $Q_r=1$, these inequalities imply $P_r=\lfloor\sqrt D\rfloor=a_0$. Thus the state is $(P_r,Q_r)=(a_0,1)$.
+
+This state occurs at $r=L$. If it occurs at another positive index $r$, the deterministic complete-quotient recurrence produces the same subsequent coefficient sequence from both indices. Therefore $|r-L|$ is a period of the purely periodic coefficient sequence. Since its minimal period is $L$, we obtain $L\mid(r-L)$, and hence $L\mid r$.
+
+Conversely, periodicity implies that the state $(a_0,1)$ recurs at every positive multiple of $L$. Thus $Q_r=1$ if and only if $L\mid r$.
+
+We now determine the first convergent with norm $+1$. Taking $k=jL-1$ in the norm formula gives
+
+$$
+p_{jL-1}^2-Dq_{jL-1}^2=(-1)^{jL-2}.
+$$
+
+If $L$ is even, $j=1$ gives norm $+1$, so
+
+$$
+p_{L-1}^2-Dq_{L-1}^2=1.
+$$
+
+If $L$ is odd, $j=1$ gives norm $-1$, whereas $j=2$ gives norm $+1$:
+
+$$
+p_{2L-1}^2-Dq_{2L-1}^2=1.
+$$
+
+It remains to prove minimality.
+
+Suppose that positive integers $x,y$ satisfy $x^2-Dy^2=1$. Any common divisor of $x$ and $y$ must divide $1$, so $\gcd(x,y)=1$. Moreover,
+
+$$
+\frac xy>\sqrt D>a_0.
+$$
+
+Since $D>1$, this implies $\sqrt D+x/y>2$. Consequently,
 
 $$
 \left|\sqrt D-\frac xy\right|
@@ -164,15 +256,13 @@ $$
 \frac{1}{2y^2}.
 $$
 
-Thus every positive solution gives a convergent.
+By Legendre's criterion, the reduced fraction $x/y$ must therefore be a convergent $p_k/q_k$ of $\sqrt D$. Since $x/y>a_0$, its index satisfies $k\geq1$.
 
-The periodicity of the continued fraction determines the first convergent for which
+The norm formula and the assumed Pell equation imply $Q_{k+1}=1$. By the lemma, $k+1=jL$ for some positive integer $j$. The norm is consequently $(-1)^{jL-2}$. The smallest index giving norm $+1$ is therefore $L-1$ when $L$ is even and $2L-1$ when $L$ is odd.
 
-$$
-p_n^2-Dq_n^2=1.
-$$
+Finally, the denominators satisfy $q_{k+1}>q_k$ for every $k\geq1$. Hence the first convergent with norm $+1$ has the smallest possible positive denominator $y$. Since $x=\sqrt{Dy^2+1}$ increases strictly with $y$, it also has the smallest positive numerator $x$.
 
-The parity of the period gives the two indices in the theorem: L-1 for even period length and 2L-1 for odd period length.
+This proves the theorem.
 
 ### 4.2 Example: D = 13
 
@@ -208,20 +298,27 @@ $$
 
 ## 5. Generating all positive solutions
 
-Let x_1+y_1√D be the fundamental unit, so that
+Let
 
 $$
-x_1^2-Dy_1^2=1.
+\varepsilon=x_1+y_1\sqrt D
+$$
+
+be the fundamental positive unit, where $(x_1,y_1)$ is the fundamental solution. Its norm is
+
+$$
+N(\varepsilon)
+=(x_1+y_1\sqrt D)(x_1-y_1\sqrt D)
+=x_1^2-Dy_1^2=1.
 $$
 
 All positive solutions are generated by its positive integer powers:
 
 $$
-x_n+y_n\sqrt D=(x_1+y_1\sqrt D)^n,
-\qquad n\geq1.
+x_n+y_n\sqrt D=\varepsilon^n,\qquad n\geq1.
 $$
 
-Multiplying consecutive powers gives the recurrence
+Multiplication gives the recurrence
 
 $$
 x_{n+1}=x_nx_1+Dy_ny_1,
@@ -231,21 +328,51 @@ $$
 y_{n+1}=x_ny_1+y_nx_1.
 $$
 
-Starting with (x_0,y_0)=(1,0), this recurrence generates every positive solution in increasing order.
+Starting with $(x_0,y_0)=(1,0)$, this recurrence generates the solutions in increasing order.
 
-The equation is preserved because the norm is multiplicative:
-
-$$
-(a+b\sqrt D)(a-b\sqrt D)=a^2-Db^2.
-$$
-
-In particular,
+The norm is multiplicative, so every generated pair satisfies
 
 $$
 x_n^2-Dy_n^2
 =(x_1^2-Dy_1^2)^n
 =1.
 $$
+
+**Theorem.** Every positive integer solution of $x^2-Dy^2=1$ is obtained from a positive integer power of $\varepsilon$.
+
+**Proof.** Let $\alpha=x+y\sqrt D>1$ be any solution with positive integer coefficients. By the minimality of the fundamental unit, $\alpha\geq\varepsilon$.
+
+Since $\varepsilon>1$, there is an integer $k\geq1$ such that
+
+$$
+\varepsilon^k\leq\alpha<\varepsilon^{k+1}.
+$$
+
+Consider
+
+$$
+\beta=\frac{\alpha}{\varepsilon^k}.
+$$
+
+Then $1\leq\beta<\varepsilon$. The inverse of $\varepsilon$ is $x_1-y_1\sqrt D$, because its norm is $1$. Thus $\beta$ belongs to $\mathbb Z[\sqrt D]$. Its norm is also $1$.
+
+Write $\beta=A+B\sqrt D$, with integers $A,B$. Since $N(\beta)=1$, its conjugate is $\beta^{-1}$. If $\beta>1$, then
+
+$$
+A=\frac{\beta+\beta^{-1}}2>0,
+\qquad
+B=\frac{\beta-\beta^{-1}}{2\sqrt D}>0.
+$$
+
+Consequently, $\beta$ would be a unit of norm $1$ with positive integer coefficients, strictly between $1$ and the fundamental unit $\varepsilon$. This contradicts the minimality of $\varepsilon$.
+
+Therefore $\beta=1$, and hence
+
+$$
+\alpha=\varepsilon^k.
+$$
+
+Every positive solution is thus a positive integer power of the fundamental unit. This proves the theorem.
 
 ### 5.1 Example: D = 2
 
