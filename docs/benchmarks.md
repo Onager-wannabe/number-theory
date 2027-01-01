@@ -940,6 +940,41 @@ These measurements are environment-dependent and are not universal performance g
 
 Reproduce with `.venv/bin/python benchmarks/benchmark_ideals.py`.
 
+## General number fields
+
+The benchmark measures construction and exact arithmetic in general
+number fields of degrees 2, 3, 5 and 6. The defining polynomials are
+$x^2-2$, $x^3-2$, $x^5+x^2+1$ and $x^6+x+1$, respectively. Each field
+is constructed using a prime that certifies irreducibility modulo that
+prime.
+
+For arithmetic, the library is compared with SymPy 1.14.0 using
+selected elements with rational coefficients. Exact results are
+checked for agreement before timing. Measurements use Python 3.14.10,
+the median of five runs, and report microseconds per operation.
+
+| Degree | Construction (µs) | Addition: library (µs) | Addition: SymPy (µs) | Multiplication: library (µs) | Multiplication: SymPy (µs) | Inversion: library (µs) | Inversion: SymPy (µs) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 100.00 | 19.97 | 20.61 | 55.31 | 49.38 | 206.09 | 143.76 |
+| 3 | 159.03 | 20.33 | 17.00 | 74.29 | 90.45 | 319.98 | 190.54 |
+| 5 | 173.73 | 24.99 | 18.72 | 182.73 | 191.49 | 654.84 | 422.37 |
+| 6 | 263.37 | 34.95 | 23.84 | 267.69 | 259.58 | 924.90 | 618.10 |
+
+The ratio SymPy/library is 1.032, 0.836, 0.749 and 0.682 for addition
+in degrees 2, 3, 5 and 6, respectively. For multiplication the ratios
+are 0.893, 1.218, 1.048 and 0.970. For inversion they are 0.698,
+0.595, 0.645 and 0.668. A ratio above one favours the library; a ratio
+below one favours SymPy.
+
+The results show that multiplication is broadly comparable in the
+tested cases, while SymPy is faster for inversion in all four degrees.
+Construction time increases across these examples. These are small
+microbenchmarks using selected polynomials and elements; they do not
+establish general scaling behaviour or universal performance
+advantages.
+
+Reproduce with `.venv/bin/python benchmarks/benchmark_number_field.py`.
+
 ## Overall observations
 
 The latest measurements show strong results for several specialised

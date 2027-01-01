@@ -1,6 +1,8 @@
 from fractions import Fraction
 
 from number_theory import (
+    NumberField,
+    NumberFieldElement,
     chinese_remainder_theorem,
     extended_gcd,
     gcd_euclidean,
@@ -12,6 +14,10 @@ from number_theory import (
     modular_pow,
     polynomial_discriminant,
     solve_linear_diophantine,
+)
+from number_theory.arithmetic import NumberField as ArithmeticNumberField
+from number_theory.arithmetic import (
+    NumberFieldElement as ArithmeticNumberFieldElement,
 )
 from number_theory.arithmetic import (
     chinese_remainder_theorem as arithmetic_chinese_remainder_theorem,
@@ -44,6 +50,14 @@ from number_theory.arithmetic import (
 from number_theory.arithmetic import (
     solve_linear_diophantine as arithmetic_solve_linear_diophantine,
 )
+
+
+def test_number_field_public_api():
+    assert ArithmeticNumberField is NumberField
+    assert ArithmeticNumberFieldElement is NumberFieldElement
+
+    field = NumberField((-2, 0, 1), irreducibility_prime=3)
+    assert isinstance(field.generator, NumberFieldElement)
 
 
 def test_top_level_exports():
@@ -119,6 +133,8 @@ def test_top_level_all():
         "tau",
         "lcm",
         "mobius",
+        "NumberField",
+        "NumberFieldElement",
         "mod_inverse",
         "modular_pow",
         "p_adic_valuation",
@@ -214,6 +230,8 @@ def test_arithmetic_all():
         "tau",
         "lcm",
         "mobius",
+        "NumberField",
+        "NumberFieldElement",
         "mod_inverse",
         "modular_pow",
         "p_adic_valuation",

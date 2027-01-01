@@ -2,6 +2,8 @@
 
 from number_theory.arithmetic import (
     FractionalQuadraticIdeal,
+    NumberField,
+    NumberFieldElement,
     QuadraticIdeal,
     binomial_valuation,
     carmichael_lambda,
@@ -130,6 +132,8 @@ __all__ = [
     "tau",
     "lcm",
     "mobius",
+    "NumberField",
+    "NumberFieldElement",
     "mod_inverse",
     "modular_pow",
     "multiplicative_order",

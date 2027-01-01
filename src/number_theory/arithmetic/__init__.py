@@ -52,6 +52,10 @@ from number_theory.arithmetic.multiplicative_order import (
     multiplicative_order,
     primitive_roots,
 )
+from number_theory.arithmetic.number_field import (
+    NumberField,
+    NumberFieldElement,
+)
 from number_theory.arithmetic.pell import (
     continued_fraction_sqrt,
     pell_fundamental_solution,
@@ -148,6 +152,8 @@ __all__ = [
     "tau",
     "lcm",
     "mobius",
+    "NumberField",
+    "NumberFieldElement",
     "mod_inverse",
     "modular_pow",
     "multiplicative_order",
