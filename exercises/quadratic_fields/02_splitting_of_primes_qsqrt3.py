@@ -22,8 +22,7 @@ def main() -> None:
     for prime, expected in EXPECTED.items():
         result = quadratic_field_prime_splitting(d, prime)
         assert result == expected, (
-            f"Unexpected splitting for p={prime}: "
-            f"expected {expected}, got {result}"
+            f"Unexpected splitting for p={prime}: expected {expected}, got {result}"
         )
         print(f"p = {prime:2}: {result}")
 
