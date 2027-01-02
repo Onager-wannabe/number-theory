@@ -13,6 +13,10 @@ from number_theory.arithmetic.quadratic_field import (
     _validate_radicand,
     quadratic_integer_multiply,
 )
+from number_theory.linear_algebra import (
+    IntegerMatrix,
+    matrix_hermite_normal_form,
+)
 
 
 def _lattice_contains(a: int, b: int, c: int, element: tuple[int, int]) -> bool:
@@ -20,23 +24,6 @@ def _lattice_contains(a: int, b: int, c: int, element: tuple[int, int]) -> bool:
     if y % c != 0:
         return False
     return (x - (y // c) * b) % a == 0
-
-
-def _extended_gcd(a: int, b: int) -> tuple[int, int, int]:
-    """Return g, x, y with g >= 0 and ax + by = g."""
-    old_r, r = a, b
-    old_s, s = 1, 0
-    old_t, t = 0, 1
-
-    while r:
-        quotient = old_r // r
-        old_r, r = r, old_r - quotient * r
-        old_s, s = s, old_s - quotient * s
-        old_t, t = t, old_t - quotient * t
-
-    if old_r < 0:
-        return -old_r, -old_s, -old_t
-    return old_r, old_s, old_t
 
 
 def _hnf_from_generators(
@@ -49,28 +36,23 @@ def _hnf_from_generators(
             "At least two generators are required for a full-rank lattice."
         )
 
-    index = 0
-    for i, (x1, y1) in enumerate(vectors):
-        for x2, y2 in vectors[i + 1 :]:
-            index = gcd(index, abs(x1 * y2 - x2 * y1))
+    generator_matrix = IntegerMatrix(
+        (
+            tuple(x for x, _ in vectors),
+            tuple(y for _, y in vectors),
+        )
+    )
+    hnf = matrix_hermite_normal_form(generator_matrix)
 
-    if index == 0:
+    if hnf.shape != (2, 2):
         raise ValueError("The generators do not span a full-rank lattice.")
 
-    projection_gcd = 0
-    projected_x = 0
+    a, b = hnf.entries[0]
+    lower_left, c = hnf.entries[1]
 
-    for x, y in vectors:
-        new_gcd, coefficient_old, coefficient_new = _extended_gcd(projection_gcd, y)
-        projected_x = coefficient_old * projected_x + coefficient_new * x
-        projection_gcd = new_gcd
+    if lower_left != 0:
+        raise ArithmeticError("The computed rank-two HNF is not in canonical form.")
 
-    if projection_gcd == 0 or index % projection_gcd:
-        raise ArithmeticError("Could not construct a valid rank-two HNF.")
-
-    a = index // projection_gcd
-    c = projection_gcd
-    b = projected_x % a
     return a, b, c
 
 

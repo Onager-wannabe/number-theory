@@ -6,6 +6,7 @@ from fractions import Fraction
 from math import gcd, lcm
 
 from number_theory.arithmetic.polynomial_arithmetic import _polynomial_trim
+from number_theory.linear_algebra import RationalMatrix, matrix_determinant
 
 
 def _normalise_polynomial(
@@ -26,39 +27,8 @@ def _normalise_polynomial(
 
 
 def _determinant(matrix: list[list[Fraction]]) -> Fraction:
-    """Compute a determinant by exact Gaussian elimination."""
-    size = len(matrix)
-    determinant = Fraction(1)
-
-    for column in range(size):
-        pivot_row = next(
-            (row for row in range(column, size) if matrix[row][column] != 0),
-            None,
-        )
-
-        if pivot_row is None:
-            return Fraction(0)
-
-        if pivot_row != column:
-            matrix[column], matrix[pivot_row] = (
-                matrix[pivot_row],
-                matrix[column],
-            )
-            determinant = -determinant
-
-        pivot = matrix[column][column]
-        determinant *= pivot
-
-        for row in range(column + 1, size):
-            if matrix[row][column] == 0:
-                continue
-
-            factor = matrix[row][column] / pivot
-            for index in range(column + 1, size):
-                matrix[row][index] -= factor * matrix[column][index]
-            matrix[row][column] = Fraction(0)
-
-    return determinant
+    """Compute a determinant using the exact rational linear algebra layer."""
+    return matrix_determinant(RationalMatrix(matrix))
 
 
 def _polynomial_resultant_determinant(

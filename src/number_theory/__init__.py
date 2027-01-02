@@ -92,8 +92,32 @@ from number_theory.arithmetic import (
     solve_linear_diophantine,
     tau,
 )
+from number_theory.linear_algebra import (
+    IntegerMatrix,
+    LinearSystemSolution,
+    RationalMatrix,
+    matrix_determinant,
+    matrix_hermite_normal_form,
+    matrix_identity,
+    matrix_inverse,
+    matrix_kernel,
+    matrix_rank,
+    matrix_rref,
+    matrix_solve,
+)
 
 __all__ = [
+    "IntegerMatrix",
+    "LinearSystemSolution",
+    "RationalMatrix",
+    "matrix_determinant",
+    "matrix_inverse",
+    "matrix_identity",
+    "matrix_hermite_normal_form",
+    "matrix_kernel",
+    "matrix_rank",
+    "matrix_rref",
+    "matrix_solve",
     "binomial_valuation",
     "carmichael_lambda",
     "continued_fraction_sqrt",

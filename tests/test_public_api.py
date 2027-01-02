@@ -1,8 +1,11 @@
 from fractions import Fraction
 
 from number_theory import (
+    IntegerMatrix,
+    LinearSystemSolution,
     NumberField,
     NumberFieldElement,
+    RationalMatrix,
     chinese_remainder_theorem,
     extended_gcd,
     gcd_euclidean,
@@ -11,6 +14,14 @@ from number_theory import (
     is_prime,
     is_probable_prime,
     is_probable_prime_solovay_strassen,
+    matrix_determinant,
+    matrix_hermite_normal_form,
+    matrix_identity,
+    matrix_inverse,
+    matrix_kernel,
+    matrix_rank,
+    matrix_rref,
+    matrix_solve,
     modular_pow,
     polynomial_discriminant,
     solve_linear_diophantine,
@@ -49,6 +60,11 @@ from number_theory.arithmetic import (
 )
 from number_theory.arithmetic import (
     solve_linear_diophantine as arithmetic_solve_linear_diophantine,
+)
+from number_theory.linear_algebra import LinearSystemSolution as LinearAlgebraSolution
+from number_theory.linear_algebra import RationalMatrix as LinearAlgebraMatrix
+from number_theory.linear_algebra import (
+    matrix_determinant as linear_algebra_determinant,
 )
 
 
@@ -94,6 +110,17 @@ def test_top_level_all():
     from number_theory import __all__
 
     assert set(__all__) == {
+        "IntegerMatrix",
+        "LinearSystemSolution",
+        "RationalMatrix",
+        "matrix_determinant",
+        "matrix_inverse",
+        "matrix_identity",
+        "matrix_hermite_normal_form",
+        "matrix_kernel",
+        "matrix_rank",
+        "matrix_rref",
+        "matrix_solve",
         "binomial_valuation",
         "carmichael_lambda",
         "chinese_remainder_theorem",
@@ -660,3 +687,46 @@ def test_real_quadratic_class_group_public_api():
     assert top_cycles(2) == (((-1, 2, 1), (1, 2, -1)),)
     assert top_narrow_class_number(2) == 1
     assert top_class_number(2) == 1
+
+
+def test_linear_algebra_public_api():
+    matrix = RationalMatrix(((1, 2), (3, 4)))
+    integer_matrix = IntegerMatrix(((1, 2), (3, 4)))
+
+    assert integer_matrix.T == IntegerMatrix(((1, 3), (2, 4)))
+    assert matrix_hermite_normal_form(IntegerMatrix(((2, 0), (0, 3)))) == IntegerMatrix(
+        ((2, 0), (0, 3))
+    )
+    assert LinearAlgebraMatrix is RationalMatrix
+    assert LinearAlgebraSolution is LinearSystemSolution
+    assert linear_algebra_determinant is matrix_determinant
+    assert matrix_determinant(matrix) == -2
+    assert matrix_inverse(matrix) == RationalMatrix(
+        ((-2, 1), (Fraction(3, 2), Fraction(-1, 2)))
+    )
+    assert matrix_identity(2) == RationalMatrix(((1, 0), (0, 1)))
+    assert matrix_rank(matrix) == 2
+    assert matrix_rref(matrix)[1] == (0, 1)
+    assert matrix_kernel(matrix) == ()
+    assert matrix_solve(matrix, (5, 11)) == LinearSystemSolution(
+        particular=(Fraction(1), Fraction(2)),
+        kernel_basis=(),
+    )
+
+
+def test_linear_algebra_top_level_all():
+    from number_theory import __all__
+
+    assert {
+        "IntegerMatrix",
+        "LinearSystemSolution",
+        "RationalMatrix",
+        "matrix_determinant",
+        "matrix_inverse",
+        "matrix_identity",
+        "matrix_hermite_normal_form",
+        "matrix_kernel",
+        "matrix_rank",
+        "matrix_rref",
+        "matrix_solve",
+    }.issubset(set(__all__))

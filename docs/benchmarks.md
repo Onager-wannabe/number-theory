@@ -975,6 +975,105 @@ advantages.
 
 Reproduce with `.venv/bin/python benchmarks/benchmark_number_field.py`.
 
+## Exact rational linear algebra
+
+The benchmark compares exact rational matrix operations implemented by
+the library with SymPy 1.14.0. Determinants are also compared with the
+library's earlier private determinant implementation. The operations
+are determinant, reduced row-echelon form (RREF), rank and matrix
+inversion.
+
+The test matrices are deterministic, strictly diagonally dominant
+rational matrices of sizes 3, 5, 8 and 10. Exact results are checked
+against the reference implementations before timing. Measurements use
+Python 3.14.10 and the median of five repetitions. Matrix construction
+is excluded from the timed operations.
+
+Times are in microseconds per operation:
+
+| Size | Determinant: library | Determinant: legacy | Determinant: SymPy | RREF: library | RREF: SymPy | Rank: library | Rank: SymPy | Inverse: library | Inverse: SymPy |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3 | 14.94 | 14.54 | 34.69 | 43.30 | 122.95 | 41.80 | 349.77 | 81.32 | 241.06 |
+| 5 | 64.19 | 66.48 | 966.67 | 191.71 | 160.41 | 234.03 | 1174.47 | 514.58 | 642.63 |
+| 8 | 364.59 | 396.32 | 4364.92 | 753.32 | 351.47 | 767.50 | 1815.27 | 1600.85 | 867.35 |
+| 10 | 580.01 | 593.62 | 5732.00 | 1598.02 | 434.03 | 1600.57 | 3646.10 | 3414.00 | 1337.70 |
+
+Peak traced Python memory, in bytes, is reported separately. These
+figures are measured with `tracemalloc`; they are not process resident
+memory measurements.
+
+| Size | Determinant: library | Determinant: legacy | Determinant: SymPy | RREF: library | RREF: SymPy | Rank: library | Rank: SymPy | Inverse: library | Inverse: SymPy |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3 | 2,080 | 2,080 | 1,360 | 3,496 | 10,872 | 3,496 | 12,444 | 4,784 | 17,000 |
+| 5 | 4,476 | 4,476 | 33,329 | 8,824 | 16,760 | 8,824 | 28,045 | 12,400 | 33,796 |
+| 8 | 10,328 | 10,360 | 95,045 | 13,436 | 29,548 | 13,468 | 84,451 | 22,672 | 60,120 |
+| 10 | 14,356 | 14,356 | 166,289 | 18,484 | 35,784 | 18,516 | 153,131 | 33,416 | 90,280 |
+
+The input coefficient sizes and resulting determinant and inverse
+coefficient sizes, measured in bits, were:
+
+| Size | Input coefficients | Determinant | RREF | Inverse |
+|---:|---:|---:|---:|---:|
+| 3 | 8 | 23 | 1 | 23 |
+| 5 | 9 | 48 | 1 | 53 |
+| 8 | 9 | 84 | 1 | 85 |
+| 10 | 9 | 111 | 1 | 111 |
+
+All test matrices are nonsingular, so their RREF is the identity
+matrix. Consequently, the RREF coefficient sizes in this table do not
+measure intermediate coefficient growth.
+
+The library's determinant implementation is close to the legacy
+implementation and is faster than SymPy in these tested cases. The
+library's rank implementation is also faster in these measurements.
+RREF and inversion comparisons are mixed: SymPy is faster for the
+larger tested matrices. These are API-level comparisons, not claims
+that the implementations use identical internal algorithms. The
+small, dense test matrices do not establish asymptotic behaviour,
+sparse-matrix performance or general coefficient-growth behaviour.
+
+Reproduce with `.venv/bin/python benchmarks/benchmark_linear_algebra.py`.
+
+### Integer matrix column Hermite normal form
+
+The column HNF implementation is compared with SymPy 1.14.0 using
+deterministic full-row-rank integer matrices. The tested shapes are
+2 × 4, 4 × 7 and 6 × 10. Exact equality is checked before timing.
+
+Measurements use Python 3.14.10 and the median of five repetitions.
+Matrix construction and conversion to SymPy are excluded.
+
+Times are in microseconds per operation:
+
+| Matrix shape | Library | SymPy |
+|---:|---:|---:|
+| 2 × 4 | 5.76 | 26.16 |
+| 4 × 7 | 22.07 | 59.00 |
+| 6 × 10 | 67.83 | 139.58 |
+
+Peak traced Python memory, in bytes:
+
+| Matrix shape | Library | SymPy |
+|---:|---:|---:|
+| 2 × 4 | 1,792 | 3,880 |
+| 4 × 7 | 2,736 | 5,192 |
+| 6 × 10 | 4,136 | 6,952 |
+
+Coefficient sizes, measured in bits:
+
+| Matrix shape | Input | HNF output | HNF shape |
+|---:|---:|---:|---:|
+| 2 × 4 | 6 | 1 | 2 × 2 |
+| 4 × 7 | 7 | 1 | 4 × 4 |
+| 6 × 10 | 8 | 1 | 6 × 6 |
+
+The library is faster and uses less traced Python memory in these
+three cases. The inputs have small coefficients and the resulting
+HNFs have unit-sized coefficients. These measurements do not establish
+general scaling behaviour or performance for large coefficients.
+
+Reproduce with `.venv/bin/python benchmarks/benchmark_linear_algebra.py`.
+
 ## Overall observations
 
 The latest measurements show strong results for several specialised
